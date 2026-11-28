@@ -95,7 +95,7 @@
     <string name="widget_days_until">яшчэ дзён</string>
     <string name="widget_next">Наступная: %1$s</string>
     <string name="anniversary_title">%1$s-ая гадавіна</string>
-    <string name="msg_anniversary">Сёння ў вас %1$s! Вып\'ем за %2$s.</string>
+    <string name="msg_anniversary">Сёння ў вас %1$s! Няхай будуць разам %2$s.</string>
     <string name="msg_exact">Сёння вы разам роўна %1$s.</string>
     <string name="msg_together">Сёння вы разам ужо %1$s.</string>
     <string name="and_word">" і "</string>
