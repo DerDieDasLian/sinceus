@@ -92,4 +92,19 @@
     <string name="other_photo">Inšaje fota</string>
     <string name="reset">Skinuć</string>
     <string name="widget_manual_hint">Naciśnicie i ŭtrymlivajcie vaš hałoŭny ekran, adkryjcie menu vidžetaŭ i vybierycie «Since Us»</string>
+    <string name="test_notification">Tak buduć vyhladać apaviaščeńni ab asablivych dniach.</string>
+    <string name="widget_days_until">jašče dzion</string>
+    <string name="widget_next">Nastupnaja: %1$s</string>
+    <string name="anniversary_title">%1$s-ja hadavina</string>
+    <string name="msg_anniversary">Siońnia ŭ vas %1$s! Niachaj ža buduć razam %2$s.</string>
+    <string name="msg_exact">Siońnia vy razam roŭna %1$s.</string>
+    <string name="msg_together">Siońnia vy razam užo %1$s.</string>
+    <string name="and_word">" i "</string>
+    <string name="update_channel_name">Abnaŭleńni pragramy</string>
+    <string name="update_available">Dastupna versija %1$s</string>
+    <string name="update_tap_to_open">Naciśnicie, kab ustaliavać</string>
+    <string name="update_downloading">Spampoŭvańnie abnaŭleńnia…</string>
+    <string name="update_downloading_percent">Spampoŭvańnie abnaŭleńnia… %1$d%%</string>
+    <string name="update_download_failed">Nie ŭdałosia spampavać abnaŭleńnie. Pasprabujcie paźniej.</string>
+    <string name="section_updates">Abnaŭleńni</string>
 </resources>
