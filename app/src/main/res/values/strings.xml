@@ -485,6 +485,14 @@
     <string name="distance_zone">Where is the other side?</string>
     <string name="distance_zone_none">Same time as here</string>
     <string name="distance_zone_search">Search for a city</string>
+    <string name="distance_place_own">Add your own place</string>
+    <string name="distance_place_missing">Not on the list? Add your own place</string>
+    <string name="distance_place_name">Name of the place</string>
+    <string name="distance_place_country">Country</string>
+    <string name="distance_place_country_pick">Choose a country</string>
+    <string name="distance_place_country_search">Search for a country</string>
+    <string name="distance_place_zone">Time zone</string>
+    <string name="distance_place_map">Not sure? Look it up on the map</string>
     <string name="distance_meeting">Next meeting</string>
     <string name="distance_no_meeting">Add your next meeting in the settings under People &amp; relationships</string>
     <string name="distance_today">You meet today</string>
@@ -578,6 +586,8 @@
     <string name="licenses_fonts">Fonts</string>
     <string name="licenses_fonts_text">All fonts in the app are licensed under the SIL Open Font License 1.1.</string>
     <string name="licenses_fonts_show">Show font notices</string>
+    <string name="licenses_cities">City data</string>
+    <string name="licenses_cities_text">City names and time zones come from GeoNames (geonames.org) under the Creative Commons Attribution 4.0 license.</string>
     <string name="font_classic">Classic</string>
     <string name="section_privacy">Privacy</string>
     <string name="settings_group_love">You two</string>

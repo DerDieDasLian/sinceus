@@ -1,0 +1,1 @@
+• Fernbeziehung: Die Ortssuche kennt jetzt rund 34.000 Städte weltweit, mit Land und Zeitabstand. Die Zeitzone stellt sich von selbst ein. Fehlt ein Ort, kannst du ihn selbst anlegen: Name eingeben, Land wählen, fertig. Alles funktioniert ohne Internet.

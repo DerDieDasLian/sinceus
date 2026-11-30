@@ -22,4 +22,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://sinceus.de/privacy-en.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://sinceus.de/privacy-de.html"/>
   </url>
+  <url>
+    <loc>https://sinceus.de/timezones.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sinceus.de/timezones.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://sinceus.de/timezones-de.html"/>
+  </url>
+  <url>
+    <loc>https://sinceus.de/timezones-de.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sinceus.de/timezones.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://sinceus.de/timezones-de.html"/>
+  </url>
 </urlset>

@@ -1,0 +1,1 @@
+• Long distance: The place search now knows about 34,000 cities worldwide, with country and UTC offset. The time zone is set for you. If a place is missing, you can add it yourself: type the name, pick the country, done. Everything works without internet.

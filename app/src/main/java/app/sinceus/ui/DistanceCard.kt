@@ -98,7 +98,7 @@ internal fun DistanceCard(r: Relationship, today: LocalDate) {
                     Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
                     Column(Modifier.padding(start = 8.dp)) {
                         Text(
-                            stringResource(R.string.distance_time, Distance.cityName(far.id), time),
+                            stringResource(R.string.distance_time, r.farPlaceName ?: Distance.cityName(far.id), time),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                         )

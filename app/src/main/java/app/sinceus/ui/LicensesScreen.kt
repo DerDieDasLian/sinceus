@@ -155,6 +155,16 @@ fun LicensesScreen(onBack: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Text(
+                stringResource(R.string.licenses_cities),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            Text(
+                stringResource(R.string.licenses_cities_text),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.clickable { Feedback.openWeb(context, "https://www.geonames.org") },
+            )
             Spacer(Modifier.height(24.dp))
         }
     }

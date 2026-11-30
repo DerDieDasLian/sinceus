@@ -4,16 +4,10 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
-import java.util.Locale
-import java.util.TimeZone
+import kotlin.math.abs
 
 /** Fernbeziehung: Tage bis zum nächsten Treffen und die Uhrzeit am anderen Ort */
 object Distance {
-    /** Eine Stadt zur Auswahl: Zeitzone, Stadtname und Name der Zeitzone */
-    data class City(val zone: String, val name: String, val zoneName: String)
-
-    private val REGIONS = setOf("Africa", "America", "Antarctica", "Asia", "Atlantic", "Australia", "Europe", "Indian", "Pacific")
-
     fun isZone(id: String?): Boolean = id != null && runCatching { ZoneId.of(id) }.isSuccess
 
     /** Tage bis zum Treffen: 0 = heute, null = keins eingetragen oder schon vorbei */
@@ -27,16 +21,13 @@ object Distance {
     /** „America/New_York“ wird „New York“ */
     fun cityName(zone: String): String = zone.substringAfterLast('/').replace('_', ' ')
 
-    /** Alle Städte mit eigener Zeitzone, nach Namen sortiert */
-    fun cities(locale: Locale): List<City> = ZoneId.getAvailableZoneIds()
-        .filter { id -> id.substringBefore('/') in REGIONS && id.count { it == '/' } >= 1 }
-        .map { id -> City(id, cityName(id), TimeZone.getTimeZone(id).getDisplayName(false, TimeZone.LONG, locale)) }
-        .distinctBy { it.name to it.zoneName }
-        .sortedBy { it.name.lowercase(locale) }
-
-    /** Passt die Stadt zur Suche? Gesucht wird im Stadtnamen, im Namen der Zeitzone und in der ID */
-    fun matches(city: City, query: String): Boolean {
-        val q = query.trim()
-        return q.isEmpty() || listOf(city.name, city.zoneName, city.zone).any { it.contains(q, ignoreCase = true) }
+    /** Abstand zur Weltzeit im Moment [now], z. B. „UTC+5“, „UTC-3:30“ oder „UTC“ */
+    fun utcLabel(zone: ZoneId, now: Instant): String {
+        val minutes = zone.rules.getOffset(now).totalSeconds / 60
+        if (minutes == 0) return "UTC"
+        val sign = if (minutes > 0) "+" else "-"
+        val h = abs(minutes) / 60
+        val m = abs(minutes) % 60
+        return if (m == 0) "UTC$sign$h" else "UTC$sign$h:" + m.toString().padStart(2, '0')
     }
 }

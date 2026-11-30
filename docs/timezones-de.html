@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname.endsWith("github.io"))location.replace("https://sinceus.de/"+location.pathname.replace(/^\/sinceus\/?/,"")+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeitzone finden: Since Us</title>
+<meta name="description" content="Ort suchen oder auf die Karte tippen und Zeitzone, Abstand zur Weltzeit und die Uhrzeit dort sehen. Ohne Tracking, ohne Cookies.">
+<meta name="theme-color" content="#fff7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#150d0e" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Zeitzone finden: Since Us">
+<meta property="og:description" content="Ort suchen oder auf die Karte tippen und Zeitzone, Abstand zur Weltzeit und die Uhrzeit dort sehen. Ohne Tracking, ohne Cookies.">
+<meta property="og:url" content="https://sinceus.de/timezones-de.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://sinceus.de/img/og-de.jpg">
+<link rel="canonical" href="https://sinceus.de/timezones-de.html">
+<link rel="alternate" hreflang="en" href="https://sinceus.de/timezones.html">
+<link rel="alternate" hreflang="de" href="https://sinceus.de/timezones-de.html">
+<link rel="alternate" hreflang="x-default" href="https://sinceus.de/timezones.html">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="tz/tz-lookup.js" defer></script>
+<script src="tz/timezones.js" defer></script>
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="nav">
+  <div class="wrap"><a class="brand" href="index-de.html"><img src="img/icon.png" alt="">Since Us</a></div>
+</header>
+<div class="doc-top"></div>
+<main class="doc tz" id="main">
+<h1>Zeitzone finden</h1>
+<p><a href="timezones.html">English version</a></p>
+<p>Du weißt nicht, in welcher Zeitzone ein Ort liegt? Such ihn hier oder tippe auf der Karte dorthin, wo er liegt. Du siehst dann die Zeitzone, den Abstand zur Weltzeit (UTC) und wie spät es dort gerade ist. Wähle danach in Since Us dieselbe Zeitzone.</p>
+<label class="tz-label" for="tz-search">Stadt, Ort oder Dorf suchen</label>
+<input id="tz-search" class="tz-search" type="search" autocomplete="off" spellcheck="false" placeholder="Stadt, Ort oder Dorf suchen">
+<ul id="tz-results" class="tz-results" aria-live="polite"></ul>
+<p class="tz-hint">Oder tippe auf der Karte dorthin, wo der Ort liegt:</p>
+<div id="tz-map" class="tz-map" role="img" aria-label="Oder tippe auf der Karte dorthin, wo der Ort liegt:"><div id="tz-map-svg"></div><span id="tz-marker" class="tz-marker" hidden></span></div>
+<div id="tz-card" class="tz-card" aria-live="polite" hidden></div>
+<p class="tz-source">Orte von <a href="https://www.geonames.org">GeoNames</a> (CC BY 4.0). Karte von <a href="https://www.naturalearthdata.com">Natural Earth</a>. Zeitzonen aus <a href="https://github.com/evansiroky/timezone-boundary-builder">timezone-boundary-builder</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende (ODbL). Das Antippen der Karte ist eine gute Schätzung, direkt an einer Grenze lieber nachprüfen. Alles kommt von sinceus.de, ohne Tracking und ohne Cookies.</p>
+<p><a href="index-de.html">Zurück zu Since Us</a> · <a href="privacy-de.html">Datenschutz</a> · <a href="impressum.html">Impressum</a></p>
+</main>
+</body>
+</html>

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -156,10 +155,7 @@ import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.ui.platform.LocalConfiguration
-import app.sinceus.data.Distance
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -1379,54 +1375,6 @@ private fun PersonDialog(
             pickBirthday = false
         }
     }
-}
-
-/** Auswahl des Orts der anderen Seite: Liste aller Städte mit Zeitzone und Suchfeld */
-@Composable
-internal fun ZoneDialog(current: String?, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
-    val locale = LocalConfiguration.current.locales[0]
-    val cities = remember(locale) { Distance.cities(locale) }
-    var query by remember { mutableStateOf("") }
-    val shown = remember(query, cities) { cities.filter { Distance.matches(it, query) } }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.distance_zone)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    query,
-                    { query = it },
-                    placeholder = { Text(stringResource(R.string.distance_zone_search)) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                    if (query.isBlank()) {
-                        item {
-                            ListItem(
-                                headlineContent = { Text(stringResource(R.string.distance_zone_none)) },
-                                trailingContent = { RadioButton(selected = current == null, onClick = { onPick(null) }) },
-                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { onPick(null) },
-                            )
-                        }
-                    }
-                    items(shown, key = { it.zone }) { city ->
-                        ListItem(
-                            headlineContent = { Text(city.name) },
-                            supportingContent = { Text(city.zoneName) },
-                            trailingContent = { RadioButton(selected = current == city.zone, onClick = { onPick(city.zone) }) },
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            modifier = Modifier.clickable { onPick(city.zone) },
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

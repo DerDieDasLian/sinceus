@@ -64,7 +64,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import app.sinceus.data.Distance
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.PeopleCodec
 import app.sinceus.data.RelationKind
@@ -274,7 +273,7 @@ internal fun RelationshipPage(
                         headlineContent = { Text(stringResource(R.string.distance_zone)) },
                         supportingContent = {
                             Text(
-                                draft.farZone?.let(Distance::cityName) ?: stringResource(R.string.distance_zone_none),
+                                draft.farPlaceName ?: stringResource(R.string.distance_zone_none),
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         },
@@ -385,8 +384,8 @@ internal fun RelationshipPage(
             draft = draft.copy(startTime = it)
             pick = null
         }
-        "zone" -> ZoneDialog(current = draft.farZone, onDismiss = { pick = null }) {
-            draft = draft.copy(farZone = it)
+        "zone" -> ZoneDialog(current = draft.farZone, currentPlace = draft.farPlaceName, onDismiss = { pick = null }) { zone, place ->
+            draft = draft.copy(farZone = zone, farPlace = place)
             pick = null
         }
         "meet" -> DateDialog(
