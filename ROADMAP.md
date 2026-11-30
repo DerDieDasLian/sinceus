@@ -6,6 +6,7 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 
 ## Next version
 
+- Long distance: find the other place in a built-in list of about 34,000 cities with country and UTC offset, or add your own place by name and country. A [time zone map](https://sinceus.de/timezones.html) on the website helps if you are not sure ([#92](https://github.com/DerDieDasLian/sinceus/issues/92))
 - Moments over several days, for example a vacation: an optional end date, every day marked in the calendar, anniversaries still from the first day ([#77](https://github.com/DerDieDasLian/sinceus/issues/77))
 - Moments calendar: tap a day to see only its moments and add a new moment right on that day ([#69](https://github.com/DerDieDasLian/sinceus/issues/69))
 - New "Tips" page in the settings ("Help & info") explains the available actions, including the calendar ([#69](https://github.com/DerDieDasLian/sinceus/issues/69))

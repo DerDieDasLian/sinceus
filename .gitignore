@@ -9,3 +9,4 @@ captures/
 *.apk
 keystore.properties
 *.jks
+__pycache__/
