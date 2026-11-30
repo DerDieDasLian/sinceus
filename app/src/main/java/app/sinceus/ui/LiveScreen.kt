@@ -98,7 +98,7 @@ fun LiveScreen(settings: LoveSettings, active: Boolean, now: LocalDateTime? = nu
         }
     }
     val start = settings.startDateTime
-    val future = start.isAfter(current)
+    val future = start > current
     val span = liveSpan(start, current)
     // Angetippte Zeile zeigt kurz die Gesamtzahl, die anderen werden solange weichgezeichnet
     var focused by remember { mutableStateOf<String?>(null) }
