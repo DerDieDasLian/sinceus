@@ -771,4 +771,9 @@
     <string name="tip_calendar_day_summary">Tocca un giorno per vedere/aggiungere momenti in quel giorno</string>
     <string name="tip_swipe_back">Torna indietro</string>
     <string name="tip_swipe_back_summary">Trascina il dito da un bordo dello schermo per tornare indietro, visualizzando un\'anteprima della schermata precedente</string>
+    <string name="moment_field_from">Dal</string>
+    <string name="moment_field_end">Al</string>
+    <string name="moment_add_end">Più giorni? Aggiungi una data finale</string>
+    <string name="moment_remove_end">Rimuovi data finale</string>
+    <string name="moment_ongoing">adesso</string>
 </resources>
