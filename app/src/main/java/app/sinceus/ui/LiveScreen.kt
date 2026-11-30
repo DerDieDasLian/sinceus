@@ -64,9 +64,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.sinceus.data.LiveSpan
 import app.sinceus.data.LoveSettings
+import app.sinceus.data.isAfter
 import app.sinceus.data.liveSpan
+import app.sinceus.data.now
 import kotlinx.coroutines.delay
-import java.time.LocalDateTime
+import kotlinx.datetime.LocalDateTime
 
 /** So lange bleibt eine angetippte Gesamtzahl stehen */
 private const val FOCUS_MS = 4000L
@@ -114,7 +116,7 @@ fun LiveScreen(settings: LoveSettings, active: Boolean, now: LocalDateTime? = nu
             settings.names,
             span.rows().filter { it.value > 0 }.joinToString(", ") { Texts.count(context, it.unit, it.value) },
         )
-        ShareCard.share(context, settings, current.toLocalDate(), text)
+        ShareCard.share(context, settings, current.date, text)
     }
 
     Box(

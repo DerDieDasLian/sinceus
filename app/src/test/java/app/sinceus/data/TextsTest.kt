@@ -2,20 +2,21 @@ package app.sinceus.data
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.periodUntil
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.Period
 import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class TextsTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
-    private val period = Period.between(LocalDate.of(2024, 1, 1), LocalDate.of(2025, 3, 2))
+    private val period = LocalDate.of(2024, 1, 1).periodUntil(LocalDate.of(2025, 3, 2))
     private val day = LocalDate.of(2026, 3, 15)
 
     @Test
@@ -23,7 +24,7 @@ class TextsTest {
     fun german() {
         Locale.setDefault(Locale.GERMANY)
         assertEquals("1 Jahr, 2 Monate und 1 Tag", Texts.period(context, period))
-        assertEquals("5 Monaten", Texts.period(context, Period.ofMonths(5), dative = true))
+        assertEquals("5 Monaten", Texts.period(context, DatePeriod(months = 5), dative = true))
         assertEquals("1. Jahrestag", Texts.milestoneTitle(context, Milestone(MilestoneKind.YEARS, 1, day)))
         assertEquals(
             "Heute seid ihr genau 5 Monate zusammen.",

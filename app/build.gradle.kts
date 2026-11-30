@@ -161,6 +161,9 @@ kotlin {
 }
 
 dependencies {
+    // Daten und Rechnen, gemeinsam mit den anderen Plattformen (Ordner shared)
+    implementation(project(":shared"))
+
     val composeBom = platform("androidx.compose:compose-bom:2026.06.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")

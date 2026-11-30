@@ -10,6 +10,7 @@ on:
     branches: ["**"]
     paths:
       - "app/**"
+      - "shared/**"
       - "fastlane/metadata/android/*/changelogs/**"
       - "build.gradle.kts"
       - "settings.gradle.kts"

@@ -23,11 +23,12 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import java.time.LocalDate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import app.sinceus.data.monthValue
+import kotlinx.datetime.LocalDate
 import kotlin.math.atan2
 import kotlin.math.cbrt
 import kotlin.math.cos

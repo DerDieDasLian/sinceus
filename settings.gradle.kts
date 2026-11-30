@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "SinceUs"
 include(":app")
+include(":shared")

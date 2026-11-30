@@ -19,7 +19,7 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 - Launch on Google Play (the closed test is running, [testers wanted](README.md#help-test-on-google-play))
 - More languages once they are (almost) complete on [Weblate](https://hosted.weblate.org/engage/since-us/): Spanish and French are in progress
 - More reliable home screen widgets
-- An iOS version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)), once voluntary support on [Open Collective](https://opencollective.com/sinceus) covers the Apple developer fee. It starts with the same folder sync. Because iPhones have only a few folder sync apps, the iPhone version may later need the internet to sync with your own server ([why](SCOPE.md#an-honest-note-about-the-iphone-version)). The Android app stays offline
+- An iOS version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)): work has started. The first step moves calculations and storage into code that runs on Android and iPhone alike. The Apple developer fee is covered by voluntary support on [Open Collective](https://opencollective.com/sinceus). It starts with the same folder sync. Because iPhones have only a few folder sync apps, the iPhone version may later need the internet to sync with your own server ([why](SCOPE.md#an-honest-note-about-the-iphone-version)). The Android app stays offline
 
 ## Maybe, one day
 

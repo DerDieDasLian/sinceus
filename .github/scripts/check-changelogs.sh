@@ -29,7 +29,7 @@ while read -r file; do
   fi
 done <<< "$changed"
 
-app=$(grep -E '^app/' <<< "$changed" | grep -vE '^app/src/test/|^app/src/main/res/values-[^/]+/strings\.xml$' || true)
+app=$(grep -E '^(app|shared)/' <<< "$changed" | grep -vE '^app/src/test/|^shared/src/jvmTest/|^app/src/main/res/values-[^/]+/strings\.xml$' || true)
 if [ -n "$app" ]; then
   # Fehlt die Notiz, sagt check-release.sh genau welche
   .github/scripts/check-release.sh "$next" || ok=false

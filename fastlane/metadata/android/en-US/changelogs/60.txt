@@ -1,0 +1,1 @@
+• Rebuilt under the hood: calculations and storage now live in their own part that can later run on the iPhone too. Nothing changes for you, all data and backups stay as they are.

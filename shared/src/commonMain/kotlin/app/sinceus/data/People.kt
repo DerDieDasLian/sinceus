@@ -1,12 +1,13 @@
 package app.sinceus.data
 
-import org.json.JSONArray
-import org.json.JSONObject
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.temporal.ChronoUnit
-import java.util.UUID
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.atTime
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlin.random.Random
 
 /** Ein Mensch in der App, z. B. „Alex“ mit den Pronomen „sie/ihr“. */
 data class Person(
@@ -124,7 +125,8 @@ const val MAX_RELATIONSHIPS = 12
 /** Auswahl „alle Beziehungen“ auf der Startseite */
 const val ALL_RELATIONSHIPS = "*"
 
-fun newId(): String = UUID.randomUUID().toString().replace("-", "").take(12)
+/** Zufällige ID aus 12 Hex-Zeichen, wie bisher aus einer UUID */
+fun newId(): String = Random.nextBytes(6).joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
 
 object Names {
     /** „Alex & Sam“, „Alex, Sam & Kim“ */
@@ -138,32 +140,32 @@ object Names {
     fun initial(name: String): String {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return ""
-        val first = trimmed.codePointAt(0)
-        return String(Character.toChars(Character.toUpperCase(first))) + "."
+        // Ein Zeichen kann aus zwei Teilen bestehen (z. B. manche Schriftzeichen), dann beide nehmen
+        val length = if (trimmed[0].isHighSurrogate() && trimmed.length > 1) 2 else 1
+        return trimmed.take(length).uppercase() + "."
     }
 }
 
 /** Speichert Menschen und Beziehungen als JSON-Text. */
 object PeopleCodec {
-    fun encodePeople(people: List<Person>): String = JSONArray().apply {
-        people.forEach {
-            put(
-                JSONObject()
-                    .put("id", it.id)
-                    .put("name", it.name)
-                    .put("pronouns", it.pronouns)
-                    .put("birthday", it.birthday?.toEpochDay() ?: JSONObject.NULL)
-                    .put("updated", it.updatedAt),
-            )
-        }
-    }.toString()
+    fun encodePeople(people: List<Person>): String = JsonArray(
+        people.map {
+            buildJsonObject {
+                put("id", it.id)
+                put("name", it.name)
+                put("pronouns", it.pronouns)
+                put("birthday", it.birthday?.toEpochDay())
+                put("updated", it.updatedAt)
+            }
+        },
+    ).toString()
 
     /** null, wenn nichts gespeichert ist; unlesbare Einträge werden übersprungen */
     fun decodePeople(json: String?): List<Person>? {
-        val array = json?.let { runCatching { JSONArray(it) }.getOrNull() } ?: return null
-        return (0 until array.length()).mapNotNull { i ->
+        val array = json?.let { runCatching { parseArray(it) }.getOrNull() } ?: return null
+        return array.indices.mapNotNull { i ->
             runCatching {
-                val o = array.getJSONObject(i)
+                val o = array.getObject(i)
                 Person(
                     id = o.getString("id").take(64),
                     name = o.getString("name").trim().take(MAX_NAME),
@@ -175,39 +177,38 @@ object PeopleCodec {
         }.distinctBy { it.id }
     }
 
-    fun encodeRelationships(relationships: List<Relationship>): String = JSONArray().apply {
-        relationships.forEach { r ->
-            put(
-                JSONObject()
-                    .put("id", r.id)
-                    .put("members", JSONArray().apply { r.members.forEach { put(it) } })
-                    .put("start", r.startDate.toEpochDay())
-                    .put("time", r.startTime?.toSecondOfDay() ?: JSONObject.NULL)
-                    .put("label", r.label)
-                    .put("notify", r.notify)
-                    .put("distance", r.distance)
-                    .put("farZone", r.farZone ?: JSONObject.NULL)
-                    .put("meeting", r.nextMeeting?.toEpochDay() ?: JSONObject.NULL)
-                    .put("travel", r.travel.id)
-                    .put("kind", r.kind.id)
-                    .put("before", r.before?.id ?: JSONObject.NULL)
-                    .put("beforeStart", r.beforeStart?.toEpochDay() ?: JSONObject.NULL)
-                    .put("startTitle", r.startTitle)
-                    .put("color", r.color ?: JSONObject.NULL)
-                    .put("updated", r.updatedAt),
-            )
-        }
-    }.toString()
+    fun encodeRelationships(relationships: List<Relationship>): String = JsonArray(
+        relationships.map { r ->
+            buildJsonObject {
+                put("id", r.id)
+                put("members", stringArray(r.members))
+                put("start", r.startDate.toEpochDay())
+                put("time", r.startTime?.toSecondOfDay())
+                put("label", r.label)
+                put("notify", r.notify)
+                put("distance", r.distance)
+                put("farZone", r.farZone)
+                put("meeting", r.nextMeeting?.toEpochDay())
+                put("travel", r.travel.id)
+                put("kind", r.kind.id)
+                put("before", r.before?.id)
+                put("beforeStart", r.beforeStart?.toEpochDay())
+                put("startTitle", r.startTitle)
+                put("color", r.color)
+                put("updated", r.updatedAt)
+            }
+        },
+    ).toString()
 
     fun decodeRelationships(json: String?): List<Relationship>? {
-        val array = json?.let { runCatching { JSONArray(it) }.getOrNull() } ?: return null
-        return (0 until array.length()).mapNotNull { i ->
+        val array = json?.let { runCatching { parseArray(it) }.getOrNull() } ?: return null
+        return array.indices.mapNotNull { i ->
             runCatching {
-                val o = array.getJSONObject(i)
-                val members = o.getJSONArray("members")
+                val o = array.getObject(i)
+                val members = o.getArray("members")
                 Relationship(
                     id = o.getString("id").take(64),
-                    members = (0 until members.length()).map { members.getString(it) }.distinct(),
+                    members = members.indices.map { members.getString(it) }.distinct(),
                     startDate = LocalDate.ofEpochDay(o.getLong("start")),
                     startTime = if (o.isNull("time")) null else LocalTime.ofSecondOfDay(o.getLong("time")),
                     label = o.optString("label", "").trim().take(MAX_NAME),
@@ -324,7 +325,7 @@ object BirthdayMath {
      */
     fun halfLife(person: Person, start: LocalDate): LocalDate? {
         val b = person.birthday?.takeIf { it.isBefore(start) } ?: return null
-        return start.plusDays(ChronoUnit.DAYS.between(b, start))
+        return start.plusDays(daysBetween(b, start))
     }
 
     /** „Halbes Leben zusammen“, das genau auf [day] fällt; [title] ist der Name. */

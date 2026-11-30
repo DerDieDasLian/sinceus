@@ -54,11 +54,11 @@ import app.sinceus.data.FolderSync
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.Pairing
 import app.sinceus.data.Texts
+import app.sinceus.data.dateOfMillis
+import app.sinceus.data.dateTimeOfMillis
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
-import java.time.Instant
-import java.time.ZoneId
 
 /** Aktionen der Seite „Abgleich“ */
 class SyncActions(
@@ -158,11 +158,11 @@ internal fun SyncPage(settings: LoveSettings, pairing: Pairing?, actions: SyncAc
                     when {
                         folder.failed -> stringResource(R.string.sync_folder_error)
                         folder.last > 0 -> {
-                            val at = Instant.ofEpochMilli(folder.last).atZone(ZoneId.systemDefault())
+                            val at = dateTimeOfMillis(folder.last)
                             stringResource(
                                 R.string.sync_folder_last,
-                                Texts.mediumDate(at.toLocalDate()),
-                                Texts.time(LocalContext.current, at.toLocalTime()),
+                                Texts.mediumDate(at.date),
+                                Texts.time(LocalContext.current, at.time),
                             )
                         }
                         else -> stringResource(R.string.sync_folder_never)
@@ -284,7 +284,7 @@ internal fun SyncPage(settings: LoveSettings, pairing: Pairing?, actions: SyncAc
     }
 }
 
-private fun day(millis: Long) = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
+private fun day(millis: Long) = dateOfMillis(millis)
 
 @Composable
 private fun SyncCard(content: @Composable () -> Unit) {

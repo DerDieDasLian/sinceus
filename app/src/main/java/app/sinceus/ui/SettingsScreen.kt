@@ -86,10 +86,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.sinceus.data.LoveSettings
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneOffset
 import app.sinceus.BuildConfig
 import app.sinceus.R
 import androidx.compose.material.icons.rounded.Info
@@ -183,7 +179,18 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import app.sinceus.data.cities
+import app.sinceus.data.dateOfMillis
+import app.sinceus.data.minusYears
+import app.sinceus.data.now
+import app.sinceus.data.ofEpochDay
+import app.sinceus.data.ofUtcMillis
+import app.sinceus.data.plusDays
+import app.sinceus.data.toEpochDay
+import app.sinceus.data.toUtcMillis
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -443,7 +450,7 @@ fun SettingsScreen(
                             Row(
                                 Icons.Rounded.Schedule,
                                 stringResource(R.string.notify_time),
-                                Texts.time(context, LocalTime.of(settings.notifyHour, settings.notifyMinute)),
+                                Texts.time(context, LocalTime(settings.notifyHour, settings.notifyMinute)),
                             ) { dialog = "time" }
                             Divider()
                             Row(
@@ -553,7 +560,7 @@ fun SettingsScreen(
                                             R.string.backup_auto_last,
                                             autoBackup.folderName,
                                             Texts.mediumDate(
-                                                java.time.Instant.ofEpochMilli(autoBackup.last).atZone(java.time.ZoneId.systemDefault()).toLocalDate(),
+                                                dateOfMillis(autoBackup.last),
                                             ),
                                         )
                                         else -> stringResource(R.string.backup_auto_folder, autoBackup.folderName)
@@ -797,7 +804,7 @@ fun SettingsScreen(
         )
         "time" -> TimeDialog(
             stringResource(R.string.notify_time_title),
-            LocalTime.of(settings.notifyHour, settings.notifyMinute),
+            LocalTime(settings.notifyHour, settings.notifyMinute),
             onDismiss = { dialog = null },
         ) {
             onNotifyTime(it.hour, it.minute)
@@ -1135,7 +1142,7 @@ private fun Overview(
             !notificationsAllowed -> stringResource(R.string.notify_blocked)
             else -> stringResource(
                 R.string.notify_daily_at,
-                Texts.time(context, LocalTime.of(settings.notifyHour, settings.notifyMinute)),
+                Texts.time(context, LocalTime(settings.notifyHour, settings.notifyMinute)),
             )
         },
         SettingsPage.Home to stringResource(R.string.settings_home_summary),
@@ -1363,7 +1370,7 @@ private fun PersonDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(person.copy(name = name, pronouns = pronouns, birthday = birthday?.let(LocalDate::ofEpochDay))) },
+                onClick = { onSave(person.copy(name = name, pronouns = pronouns, birthday = birthday?.let { LocalDate.ofEpochDay(it) })) },
                 enabled = name.isNotBlank(),
             ) { Text(stringResource(R.string.save)) }
         },
@@ -1371,7 +1378,7 @@ private fun PersonDialog(
     )
     if (pickBirthday) {
         DateDialog(
-            birthday?.let(LocalDate::ofEpochDay) ?: LocalDate.now().minusYears(25),
+            birthday?.let { LocalDate.ofEpochDay(it) } ?: LocalDate.now().minusYears(25),
             onDismiss = { pickBirthday = false },
             title = R.string.birthday,
         ) {
@@ -1441,9 +1448,9 @@ internal fun DateDialog(
 ) {
     // Der DatePicker rechnet in UTC-Millisekunden
     val minYear = after?.year ?: Int.MIN_VALUE
-    val firstAllowed = after?.plusDays(1)?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+    val firstAllowed = after?.plusDays(1)?.toUtcMillis()
     val state = rememberDatePickerState(
-        initialSelectedDateMillis = current.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+        initialSelectedDateMillis = current.toUtcMillis(),
         selectableDates = if (firstAllowed == null) {
             DatePickerDefaults.AllDates
         } else {
@@ -1458,7 +1465,7 @@ internal fun DateDialog(
         confirmButton = {
             TextButton(onClick = {
                 state.selectedDateMillis?.let {
-                    onSave(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
+                    onSave(LocalDate.ofUtcMillis(it))
                 }
             }) { Text(stringResource(R.string.save)) }
         },
@@ -1487,7 +1494,7 @@ internal fun TimeDialog(
         title = { Text(title) },
         text = { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { TimePicker(state) } },
         confirmButton = {
-            TextButton(onClick = { onSave(LocalTime.of(state.hour, state.minute)) }) { Text(stringResource(R.string.save)) }
+            TextButton(onClick = { onSave(LocalTime(state.hour, state.minute)) }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
             Row {

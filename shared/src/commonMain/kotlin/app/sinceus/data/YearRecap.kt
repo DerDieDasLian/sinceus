@@ -1,9 +1,8 @@
 package app.sinceus.data
 
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.Month
-import java.time.temporal.ChronoUnit
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
 
 /**
  * Alles für den großen Jahresrückblick zum Durchwischen, nur aus den Daten auf dem Handy berechnet.
@@ -55,7 +54,7 @@ object YearRecapMath {
         val topPlace = places.values.maxByOrNull { it.size }?.takeIf { top -> top.size >= 2 && places.values.count { it.size == top.size } == 1 }
         return YearRecap(
             review = review,
-            days = ChronoUnit.DAYS.between(review.from, review.to) + 1,
+            days = daysBetween(review.from, review.to) + 1,
             weekends = FunFacts.count(before, review.to) { it.dayOfWeek == DayOfWeek.SATURDAY },
             fullMoons = FunFacts.fullMoons(before, review.to),
             photos = moments.sumOf { it.photos.size },

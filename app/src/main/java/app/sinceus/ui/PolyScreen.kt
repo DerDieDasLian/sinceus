@@ -60,7 +60,8 @@ import app.sinceus.data.MomentMath
 import app.sinceus.data.Names
 import app.sinceus.data.Relationship
 import app.sinceus.data.Texts
-import java.time.LocalDate
+import app.sinceus.data.isAfter
+import kotlinx.datetime.LocalDate
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min

@@ -7,13 +7,14 @@ import app.sinceus.data.LoveSettings
 import org.junit.Assert.assertEquals
 import app.sinceus.data.Moment
 import app.sinceus.data.YearReview
+import app.sinceus.data.of
+import kotlinx.datetime.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.time.LocalDate
 import java.util.Locale
 
 /** Rendert das Teilen-Bild nach app/build/screenshots/share. */

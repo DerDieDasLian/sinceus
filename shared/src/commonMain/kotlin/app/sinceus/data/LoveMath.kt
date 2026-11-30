@@ -1,12 +1,15 @@
 package app.sinceus.data
 
-import java.time.LocalDate
-import java.time.Period
-import java.time.temporal.ChronoUnit
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.periodUntil
+import kotlinx.datetime.toInstant
 
 /** Wie lange ihr schon zusammen seid, in verschiedenen Einheiten. */
 data class Together(
-    val period: Period,
+    val period: DatePeriod,
     val totalMonths: Long,
     val totalWeeks: Long,
     val totalDays: Long,
@@ -27,10 +30,10 @@ object LoveMath {
         val from = minOf(start, today)
         val to = maxOf(start, today)
         return Together(
-            period = Period.between(from, to),
-            totalMonths = ChronoUnit.MONTHS.between(from, to),
-            totalWeeks = ChronoUnit.WEEKS.between(from, to),
-            totalDays = ChronoUnit.DAYS.between(from, to),
+            period = from.periodUntil(to),
+            totalMonths = monthsBetween(from, to),
+            totalWeeks = weeksBetween(from, to),
+            totalDays = daysBetween(from, to),
         )
     }
 
@@ -40,7 +43,7 @@ object LoveMath {
         val result = mutableListOf<Milestone>()
         // plusMonths klemmt auf das Monatsende (31.01. + 1 Monat = 28.02.), MONTHS.between
         // zählt dort aber noch einen Monat weniger, daher auch den Folgemonat prüfen
-        val months = ChronoUnit.MONTHS.between(start, day).let { m ->
+        val months = monthsBetween(start, day).let { m ->
             if (start.plusMonths(m + 1) == day) m + 1 else m
         }
         if (months > 0 && start.plusMonths(months) == day) {
@@ -50,7 +53,7 @@ object LoveMath {
                 result += Milestone(MilestoneKind.MONTHS, months, day)
             }
         }
-        val days = ChronoUnit.DAYS.between(start, day)
+        val days = daysBetween(start, day)
         if (isSpecialDayCount(days)) result += Milestone(MilestoneKind.DAYS, days, day)
         if (days % 7 == 0L && isSpecialWeekCount(days / 7)) {
             result += Milestone(MilestoneKind.WEEKS, days / 7, day)
@@ -97,8 +100,6 @@ object LoveMath {
     }
 }
 
-fun formatNumber(n: Long): String = "%,d".format(java.util.Locale.getDefault(), n)
-
 /** Sekundengenauer Abstand zwischen zwei Zeitpunkten, für den Live-Zähler. */
 data class LiveSpan(
     val years: Int,
@@ -115,21 +116,21 @@ data class LiveSpan(
 )
 
 fun liveSpan(
-    a: java.time.LocalDateTime,
-    b: java.time.LocalDateTime,
-    zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+    a: LocalDateTime,
+    b: LocalDateTime,
+    zone: TimeZone = TimeZone.currentSystemDefault(),
 ): LiveSpan {
     val from = minOf(a, b)
     val to = maxOf(a, b)
     // Uhrzeit-Anteil: wenn die Uhrzeit "zurückliegt", zählt der letzte Tag noch nicht voll
-    var endDate = to.toLocalDate()
-    var secsOfDay = to.toLocalTime().toSecondOfDay() - from.toLocalTime().toSecondOfDay()
+    var endDate = to.date
+    var secsOfDay = to.time.toSecondOfDay() - from.time.toSecondOfDay()
     if (secsOfDay < 0) {
         endDate = endDate.minusDays(1)
         secsOfDay += 24 * 3600
     }
-    val p = Period.between(from.toLocalDate(), endDate)
-    val total = java.time.Duration.between(from.atZone(zone), to.atZone(zone)).seconds
+    val p = from.date.periodUntil(endDate)
+    val total = (to.toInstant(zone) - from.toInstant(zone)).inWholeSeconds
     return LiveSpan(
         years = p.years,
         months = p.months,
@@ -137,8 +138,8 @@ fun liveSpan(
         hours = secsOfDay / 3600,
         minutes = secsOfDay / 60 % 60,
         seconds = secsOfDay % 60,
-        totalMonths = ChronoUnit.MONTHS.between(from, to),
-        totalDays = ChronoUnit.DAYS.between(from, to),
+        totalMonths = monthsBetween(from, to),
+        totalDays = daysBetween(from, to),
         totalHours = total / 3600,
         totalMinutes = total / 60,
         totalSeconds = total,

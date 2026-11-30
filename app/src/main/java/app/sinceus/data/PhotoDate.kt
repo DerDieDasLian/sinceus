@@ -6,9 +6,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlinx.datetime.LocalDate
 
 /** Aufnahmedatum eines Fotos, damit ein neuer Moment gleich das richtige Datum bekommt */
 object PhotoDate {
@@ -39,6 +37,6 @@ object PhotoDate {
         context.contentResolver.query(uri, arrayOf(MediaStore.Images.Media.DATE_TAKEN), null, null, null)?.use { c ->
             if (!c.moveToFirst() || c.isNull(0)) return null
             val millis = c.getLong(0).takeIf { it > 0 } ?: return null
-            Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
+            dateOfMillis(millis)
         }
 }

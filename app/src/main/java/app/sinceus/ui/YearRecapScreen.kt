@@ -58,12 +58,13 @@ import app.sinceus.data.Names
 import app.sinceus.data.Texts
 import app.sinceus.data.YearRecap
 import app.sinceus.data.YearRecapMath
+import app.sinceus.data.daysBetween
 import app.sinceus.data.formatNumber
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toJavaMonth
 import java.io.File
-import java.time.LocalDate
 import java.time.format.TextStyle
-import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /** Die Seiten des Rückblicks; Seiten ohne Inhalt fallen weg */
@@ -251,7 +252,7 @@ private fun MomentsPage(w: YearRecap) {
         Line(pluralStringResource(R.plurals.recap_moments, w.moments.size), strong = true)
         if (w.photos > 0) Line(pluralStringResource(R.plurals.recap_photos, w.photos, formatNumber(w.photos.toLong())))
         w.topMonth?.let { month ->
-            val name = month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
+            val name = month.toJavaMonth().getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
             Line(pluralStringResource(R.plurals.recap_top_month, w.topMonthCount, name, formatNumber(w.topMonthCount.toLong())))
         }
     }
@@ -374,7 +375,7 @@ private fun NextPage(w: YearRecap, today: LocalDate, onShare: () -> Unit, onClos
             Label(stringResource(R.string.recap_next_label))
             Big(Texts.milestoneTitle(context, next))
             Line(Texts.longDate(next.date), strong = true)
-            val days = ChronoUnit.DAYS.between(today, next.date)
+            val days = daysBetween(today, next.date)
             if (days > 0) Line(pluralStringResource(R.plurals.recap_in_days, days.toInt(), formatNumber(days)))
             Spacer(Modifier.height(40.dp))
         }

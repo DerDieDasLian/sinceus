@@ -1,10 +1,11 @@
 package app.sinceus.widget
 
 import app.sinceus.data.Moment
+import app.sinceus.data.of
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.LocalDate
 
 class CountdownWidgetTest {
     private val today = LocalDate.of(2025, 8, 15)
