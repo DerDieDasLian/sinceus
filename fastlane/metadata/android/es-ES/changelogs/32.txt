@@ -1,0 +1,3 @@
+• El widget de la tarjeta de amor ahora utiliza la fuente que hayas elegido y el número ya no aparece cortado. 
+• Los ajustes se han reorganizado (Ustedes, Aplicación, Datos, Información) con una nueva página de Privacidad para el bloqueo de la aplicación y el modo discreto. 
+• La sección Acerca de incluye enlaces al sitio web, la política de privacidad y el aviso legal.

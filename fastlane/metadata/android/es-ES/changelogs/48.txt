@@ -1,0 +1,1 @@
+• Novedad en Ajustes, Acerca de la aplicación: informa de un error (en GitHub o por correo electrónico; la versión y el teléfono se rellenan automáticamente), sugiere una idea y ayuda con la traducción.

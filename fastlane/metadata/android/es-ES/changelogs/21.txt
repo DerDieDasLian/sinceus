@@ -1,0 +1,3 @@
+• Sincronización entre teléfonos: Empareja sus teléfonos una sola vez con un código QR, luego envía a cada uno un archivo encriptado. Al tocarlo se abre Since Us y se unen los nuevos recuerdos, el cambio más reciente prevalece y los recuerdos eliminados se mantienen eliminados. Sólo sus teléfonos emparejados pueden abrir el archivo. 
+• Ahora los recuerdos muestran quién los añadio. 
+• "Eliminar todos los datos" también remueve el emparejamiento.

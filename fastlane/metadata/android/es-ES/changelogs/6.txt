@@ -1,0 +1,1 @@
+El selector de modo y los ajustes se han movido a una barra en la parte inferior, para que nada tape tu foto. Se ha corregido un error que provocaba que el widget de fotos a veces perdiera la imagen.

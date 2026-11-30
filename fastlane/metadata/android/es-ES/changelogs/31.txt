@@ -1,0 +1,1 @@
+• Nueva fuente predeterminada: Space Grotesk. Si ya habías elegido tu propia fuente, la conservarás. La fuente anterior ahora se llama "Classic" y permanece en la lista.

@@ -1,0 +1,2 @@
+• Nuevo: Bloqueo de la aplicación. Si quieres, la aplicación te pide tu huella digital, reconocimiento facial o PIN cuando abres la aplicación, y se oculta su contenido en aplicaciones recientes (Ajustes, en Personas y relaciones). 
+• Las fotos se reducen de tamaño para que tengan una calidad adecuada para un teléfono cuando las añades. Las copias de seguridad y los archivos sincronizados se vuelven mucho más pequeños. Tus fotos originales en la galería permanecen intactas.

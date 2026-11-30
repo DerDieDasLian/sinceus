@@ -1,0 +1,1 @@
+• Menos permisos: "ver conexiones de red" y "ejecutar servicio en primer plano" han desaparecido. Ambos provenían únicamente de una biblioteca utilizada para los widgets y nunca se usaban.

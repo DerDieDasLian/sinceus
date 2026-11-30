@@ -1,0 +1,4 @@
+• Novedad: Sincroniza mediante una carpeta que otra aplicación mantiene igual en tus dispositivos. Since Us funciona sin conexión, también es compatible con varios dispositivos por persona. 
+• Los cambios en las fechas de inicio, cumpleaños y pronombres ahora se sincronizan. Los nombres y fotos se mantienen en cada dispositivo. 
+• Emparejamiento remoto: comparte el código, por ejemplo, en una aplicación de mensajería, y pégalo en el otro teléfono. 
+• Bases técnicas actualizadas.

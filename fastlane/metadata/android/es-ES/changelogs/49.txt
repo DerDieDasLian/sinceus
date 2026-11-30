@@ -1,0 +1,5 @@
+• Resumen del año: cerca de tu aniversario, la app repasa tu año página por página. Los años anteriores se encuentran en Momentos, y puedes desactivar esta función en Ajustes, Pantalla de inicio. 
+• Nuevo momento: la fecha ahora se obtiene de la primera foto. 
+• Se corrigieron errores. 
+• Menor consumo de batería, más rápido con muchos momentos, copia de seguridad semanal más fiable. Las copias de seguridad conservan todos los ajustes. 
+• Con la opción "Eliminar animaciones" activada, los corazones permanecen estáticos.

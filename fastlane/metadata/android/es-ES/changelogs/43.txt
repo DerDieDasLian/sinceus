@@ -1,0 +1,1 @@
+• Solución técnica para que F-Droid pueda reconstruir y verificar la aplicación nuevamente.

@@ -1,0 +1,1 @@
+• Ahora, la configuración incluye un botón claramente visible de "Restaurar una copia de seguridad". El selector de archivos también muestra todos los archivos, por lo que siempre aparece la copia de seguridad.

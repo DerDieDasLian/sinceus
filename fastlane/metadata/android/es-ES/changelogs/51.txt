@@ -1,0 +1,3 @@
+• Nuevos colores: Ajustes > Colores ahora ofrece Océano, Jade, Lavanda y un color personalizado además de Vino, y en Android 12 y versiones posteriores, los colores de tu fondo de pantalla. 
+• Cada relación puede tener su propio color, para que puedas distinguirlas fácilmente. 
+• Menos fuentes claramente diferentes, ahora en su propia página en lugar de una ventana pequeña. Si usabas una fuente eliminada, obtendrás una similar.

@@ -1,0 +1,1 @@
+• Los botones de la página de bienvenida ahora tienen el mismo tamaño y están bien ordenados.
