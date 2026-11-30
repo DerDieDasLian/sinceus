@@ -338,6 +338,7 @@ html, body { overflow-x: clip; }
 .involve-links b { font-size: 1.05rem; }
 .involve-links small { color: var(--muted); font-size: .9rem; }
 .involve-links .arrow { flex: none; width: 22px; height: 22px; fill: var(--muted); }
+.privacy-note { color: var(--muted); font-size: .92rem; }
 .involve-note { grid-column: 1 / -1; margin: 8px 0 0; color: var(--muted); font-size: .92rem; }
 #help { padding-bottom: 0; }
 @media (max-width: 960px) { .involve { grid-template-columns: 1fr; padding: 28px 20px; } }
