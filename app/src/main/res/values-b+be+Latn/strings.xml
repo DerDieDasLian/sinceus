@@ -107,4 +107,120 @@
     <string name="update_downloading_percent">Spampoŭvańnie abnaŭleńnia… %1$d%%</string>
     <string name="update_download_failed">Nie ŭdałosia spampavać abnaŭleńnie. Pasprabujcie paźniej.</string>
     <string name="section_updates">Abnaŭleńni</string>
+    <string name="update_auto">Praviarać abnaŭleńni aŭtamatyčna</string>
+    <string name="update_auto_summary">Štodzień pytajecca ŭ GitHub, ci jość novaja versija</string>
+    <string name="update_check_now">Pravieryć na abnaŭleńni zaraz</string>
+    <string name="update_none">U vas apošniaja versija</string>
+    <string name="update_failed">Nie ŭdałosia dasiahnuć GitHub</string>
+    <string name="version">Versija</string>
+    <string name="licenses">Licenzii adkrytaha koda</string>
+    <string name="licenses_app">Since Us — svabodnaje PZ pad GNU General Public License 3.0 abo paźniej. Zychodny kod jość na GitHub:</string>
+    <string name="licenses_libraries">Vykarystanyja biblijateki</string>
+    <string name="licenses_show_text">Pakazać licenziju Apache 2.0</string>
+    <string name="licenses_hide_text">Schavać śpis licenzij</string>
+    <string name="version_value">%1$s (%2$s)</string>
+    <plurals name="years">
+        <item quantity="one">%s hod</item>
+        <item quantity="few">%s hady</item>
+        <item quantity="many">%s hod</item>
+        <item quantity="other">%s years</item>
+    </plurals>
+    <plurals name="years_dative">
+        <item quantity="one">%s hod</item>
+        <item quantity="few">%s hady</item>
+        <item quantity="many">%s hod</item>
+        <item quantity="other">%s years</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%s miesiac</item>
+        <item quantity="few">%s miesiacy</item>
+        <item quantity="many">%s miesiacaŭ</item>
+        <item quantity="other">%s months</item>
+    </plurals>
+    <plurals name="months_dative">
+        <item quantity="one">%s miesiac</item>
+        <item quantity="few">%s miesiacy</item>
+        <item quantity="many">%s miesiacaŭ</item>
+        <item quantity="other">%s months</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%s dzień</item>
+        <item quantity="few">%s dni</item>
+        <item quantity="many">%s dzion</item>
+        <item quantity="other">%s days</item>
+    </plurals>
+    <plurals name="days_dative">
+        <item quantity="one">%s dzień</item>
+        <item quantity="few">%s dni</item>
+        <item quantity="many">%s dzion</item>
+        <item quantity="other">%s days</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%s tydzień</item>
+        <item quantity="few">%s tydni</item>
+        <item quantity="many">%s tydniaŭ</item>
+        <item quantity="other">%s weeks</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%s hadzina</item>
+        <item quantity="few">%s hadziny</item>
+        <item quantity="many">%s hadzin</item>
+        <item quantity="other">%s hours</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s chvilina</item>
+        <item quantity="few">%s chviliny</item>
+        <item quantity="many">%s chvilin</item>
+        <item quantity="other">%s minutes</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%s sekunda</item>
+        <item quantity="few">%s sekundy</item>
+        <item quantity="many">%s sekund</item>
+        <item quantity="other">%s seconds</item>
+    </plurals>
+    <plurals name="in_days">
+        <item quantity="one">praz %s dzień</item>
+        <item quantity="few">praz %s dni</item>
+        <item quantity="many">praz %s dzion</item>
+        <item quantity="other">in %s days</item>
+    </plurals>
+    <plurals name="unit_days_dative">
+        <item quantity="one">dzień</item>
+        <item quantity="few">dni</item>
+        <item quantity="many">dzion</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="unit_days_together">
+        <item quantity="one">dzień razam</item>
+        <item quantity="few">dni razam</item>
+        <item quantity="many">dzion razam</item>
+        <item quantity="other">days together</item>
+    </plurals>
+    <string name="tab_moments">Momanty</string>
+    <string name="moments_title">Vašyja momanty</string>
+    <string name="moment_add">Dadać momant</string>
+    <string name="moments_empty_title">Zachoŭvajcie vašyja asablivyja momanty</string>
+    <string name="moments_empty_sub">Pieršaje spatkańnie, pieršy pacałunak, pieršaje padarožža: zachoŭvajcie momanty, važnyja dla vas. Dla pačatku naciśnicie na prapanovu.</string>
+    <string name="suggest_met">Sustreča</string>
+    <string name="suggest_first_date">Pieršaje spatkańnie</string>
+    <string name="suggest_first_kiss">Pieršy pacałunak</string>
+    <string name="suggest_i_love_you">Pieršaje «Ja ciabie kachaju»</string>
+    <string name="suggest_first_trip">Pieršaje sumiesnaje padarožža</string>
+    <string name="suggest_moved_in">Pierajezd</string>
+    <string name="moment_together_start">Vy sustrelisia</string>
+    <string name="moment_new">Novy momant</string>
+    <string name="moment_edit">Redahavać momant</string>
+    <string name="moment_field_title">Što adbyłosia?</string>
+    <string name="moment_field_date">Data</string>
+    <string name="moment_date_from_photo">Data biarecca z fota</string>
+    <string name="moment_field_note">Natatka (nieabaviazkova)</string>
+    <string name="moment_add_photo">Dadać fota</string>
+    <string name="moment_more_photos">Dadać bolš fota</string>
+    <string name="moment_cover_hint">Pieršaje fota budzie na vokładcy. Naciśnicie na inšaje fota, kab pastavić jaho.</string>
+    <string name="moment_make_cover">Zrabić vokładkaj</string>
+    <string name="moment_photo_position">%1$d z %2$d fota</string>
+    <string name="moment_crop_pick">Naciśnicie na fota, kab vybrać, jakaja častka budzie adlustroŭvacca. Heta vykarystoŭvajecca ŭsiudy, a jašče ŭ fotaalbomie.</string>
+    <string name="photo_show_full">Pakazać fota poŭnściu</string>
+    <string name="moment_remove_photo">Prybrać fota</string>
 </resources>

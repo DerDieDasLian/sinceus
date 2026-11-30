@@ -132,13 +132,13 @@
     </plurals>
     <plurals name="months">
         <item quantity="one">%s месяц</item>
-        <item quantity="few">%s месяца</item>
+        <item quantity="few">%s месяцы</item>
         <item quantity="many">%s месяцаў</item>
         <item quantity="other">%s месяцаў</item>
     </plurals>
     <plurals name="months_dative">
         <item quantity="one">%s месяц</item>
-        <item quantity="few">%s месяца</item>
+        <item quantity="few">%s месяцы</item>
         <item quantity="many">%s месяцаў</item>
         <item quantity="other">%s месяцаў</item>
     </plurals>
@@ -646,7 +646,7 @@
     <string name="widget_memory_description">Момант з вашага часу разам кожны дзень</string>
     <string name="widget_memory_empty">Памятных момантаў пакуль што няма</string>
     <string name="widget_memory_empty_hint">Дадавайце моманты і гэты віджэт будзе паказваць які-небудзь з іх штодзень</string>
-    <string name="widget_memory_preview_title">Першае спадканне</string>
+    <string name="widget_memory_preview_title">Першае спатканне</string>
     <string name="widget_memory_preview_when">2 гажы таму</string>
     <plurals name="memory_years_ago">
         <item quantity="one">%s год таму</item>
