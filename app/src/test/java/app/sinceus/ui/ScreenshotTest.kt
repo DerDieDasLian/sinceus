@@ -261,7 +261,7 @@ class ScreenshotTest {
         "moments_calendar",
         lang = "de",
         before = { compose.onNodeWithText("Kalender").performClick() },
-    ) { MomentsScreen(withMoments, today.withDayOfMonth(20).minusMonths(5), {}, {}) }
+    ) { MomentsScreen(withMoments, LocalDate(today.year, today.month, 20).minusMonths(5), {}, {}) }
 
     @Test
     fun momentsEnglish() = shot("moments") {
