@@ -37,6 +37,8 @@ Every feature, fix and reply here comes from one person who really cares about t
 
 <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/why-dark.png"><img src=".github/readme/why-light.png" width="880" alt="Why Since Us: poly friendly, queer at its core, private by design (no account, no server, no tracking), free forever (no ads, no subscription, no premium version), open source under the GPL, and available in English, German, Spanish, Italian, Dutch, Belarusian and Chinese with more on the way."></picture>
 
+**A promise, and an honest note:** Since Us on Android has no internet access in the F-Droid and Google Play versions (the GitHub version only checks for updates), and that will stay that way. The planned iPhone version may need the internet to sync with storage you run yourself, encrypted and only if you turn it on, because folder sync is hard on iPhones. More in [SCOPE.md](SCOPE.md#an-honest-note-about-the-iphone-version).
+
 ## Support the project
 
 <a href="https://opencollective.com/sinceus">

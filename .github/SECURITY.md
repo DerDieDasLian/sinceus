@@ -18,3 +18,5 @@ Please describe what you found, how to reproduce it and which version you used. 
 ## Good to know
 
 Since Us stores all data on the device and has no server. The GitHub version only connects to GitHub to check for updates. Sync between phones uses encrypted files (AES-256-GCM) that only paired phones can open.
+
+This is true for the Android app. The planned iPhone version may sync directly with storage you run yourself over the internet (for example WebDAV), only if you turn it on and with the data encrypted on the phone first. It will never use a Since Us server. More in [SCOPE.md](https://github.com/DerDieDasLian/sinceus/blob/main/SCOPE.md#an-honest-note-about-the-iphone-version).

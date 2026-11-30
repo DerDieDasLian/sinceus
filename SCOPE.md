@@ -13,6 +13,16 @@ Every idea is welcome. If one doesn't fit, that's never about you, it just means
 - **Private by design.** No account, no server, no tracking. Everything stays on your phone. Syncing between phones works with an encrypted file, without any cloud. Automatic sync goes through a folder that another app of your choice keeps in sync, so Since Us itself never needs internet access.
 - **Calm and simple.** A quiet design without emojis, clutter or pressure. The app is there for you, not the other way around.
 
+### An honest note about the iPhone version
+
+The promise above, that Since Us never needs internet access, was made for Android. On Android it stays exactly like that: the versions from F-Droid and Google Play have no internet access at all, and the GitHub version only checks for updates.
+
+For the planned iPhone version I may not be able to keep it. iPhones have only a few apps that keep a folder in sync, so syncing through a folder may not work well there. The iPhone version will try the folder sync first. If that is not enough, the iPhone version may get a way to sync directly with storage you run yourself, for example WebDAV on your own server ([#46](https://github.com/DerDieDasLian/sinceus/issues/46)). Then the iPhone app would use the internet for that.
+
+If it comes, it will only work if you turn it on, your data will be encrypted on your phone before it leaves it, and it will never go to a Since Us server or cloud. It would only be in the iPhone version. The Android app stays offline.
+
+I'm honestly sad about this, because this promise matters to me. That is why the old promise stays on this page as it is, and why I'm telling you openly where and why it may not hold.
+
 ## What Since Us is
 
 An app for couples and polycules. It counts how long you have been together and reminds you of the days that matter to you.
@@ -24,7 +34,7 @@ You can mark a relationship as a friendship or as family in the settings. The te
 ## What won't be added
 
 - **Anything that costs money:** ads, subscriptions, premium features or in-app purchases. Support on Open Collective stays voluntary and never unlocks anything
-- **Accounts, servers or a Since Us cloud.** If syncing over the internet ever comes, it will only work with storage you control yourself, using open, privacy-friendly tools
+- **Accounts, servers or a Since Us cloud.** If syncing over the internet ever comes, it will only work with storage you control yourself, using open, privacy-friendly tools. This may happen first in the iPhone version, see [the honest note above](#an-honest-note-about-the-iphone-version)
 - **Tracking or analytics** of any kind
 - **A chat between partners.** There are great apps for that already
 - **Streaks, points or other game mechanics** that make you feel like you have to open the app

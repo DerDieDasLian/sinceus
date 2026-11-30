@@ -23,7 +23,7 @@ When you change the app:
 - Add new texts to both `app/src/main/res/values/strings.xml` (English) and `values-de/strings.xml` (German). Other languages come through Weblate.
 - Add a short line about the change to the changelog for the next version in `fastlane/metadata/android/en-US/changelogs/` and `de-DE/changelogs/` (at most 500 characters per file).
 - Run the tests: `./gradlew testGithubDebugUnitTest`
-- Keep the app offline: no new internet access, no tracking, no new permissions without a good reason.
+- Keep the app offline: no new internet access, no tracking, no new permissions without a good reason. This promise is for the Android app. The planned iPhone version may get optional, encrypted sync with your own server, see [SCOPE.md](SCOPE.md#an-honest-note-about-the-iphone-version).
 - No emojis in the app. Icons are drawn as vectors.
 
 ## Code of conduct

@@ -2,7 +2,7 @@
 
 What is planned for Since Us. This list is a plan, not a promise, and it changes when new ideas come in. Why some ideas won't be added is explained in [SCOPE.md](SCOPE.md).
 
-*Last updated: November 27, 2026*
+*Last updated: November 30, 2026*
 
 ## Next version
 
@@ -19,11 +19,11 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 - Launch on Google Play (the closed test is running, [testers wanted](README.md#help-test-on-google-play))
 - More languages once they are (almost) complete on [Weblate](https://hosted.weblate.org/engage/since-us/): Spanish and French are in progress
 - More reliable home screen widgets
-- An iOS version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)), once voluntary support on [Open Collective](https://opencollective.com/sinceus) covers the Apple developer fee
+- An iOS version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)), once voluntary support on [Open Collective](https://opencollective.com/sinceus) covers the Apple developer fee. It starts with the same folder sync. Because iPhones have only a few folder sync apps, the iPhone version may later need the internet to sync with your own server ([why](SCOPE.md#an-honest-note-about-the-iphone-version)). The Android app stays offline
 
 ## Maybe, one day
 
-- Syncing with your own server right inside the app, only if the folder sync is not enough. Never with a Since Us cloud
+- Syncing with your own server right inside the app, only if the folder sync is not enough. Never with a Since Us cloud. If it comes, possibly only in the iPhone version (for example WebDAV), encrypted and only if you turn it on. The Android app keeps its promise and stays offline
 - A countdown in the status bar (Live Updates on Android 16) when you are on your way to each other or a planned moment is coming up today
 
 ## Recently done
