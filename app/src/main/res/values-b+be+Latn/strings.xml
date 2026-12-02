@@ -223,4 +223,44 @@
     <string name="moment_crop_pick">Naciśnicie na fota, kab vybrać, jakaja častka budzie adlustroŭvacca. Heta vykarystoŭvajecca ŭsiudy, a jašče ŭ fotaalbomie.</string>
     <string name="photo_show_full">Pakazać fota poŭnściu</string>
     <string name="moment_remove_photo">Prybrać fota</string>
+    <string name="moment_field_from">Ad</string>
+    <string name="moment_field_end">Pa</string>
+    <string name="moment_add_end">Išło niekalki dzion? Dadajcie datu skančeńnia</string>
+    <string name="moment_remove_end">Prybrać datu skančeńnia</string>
+    <string name="moment_ongoing">zaraz</string>
+    <string name="moment_remind">Štohadavy nahad</string>
+    <string name="moment_remind_summary">Atrymajcie apaviaščeńnie na hadavinu</string>
+    <string name="moment_delete">Prybrać momant</string>
+    <string name="moment_delete_question">Vydalić hety momant?</string>
+    <string name="moment_delete_text">Momant i jaho fota buduć vydalenyja z pryłady.</string>
+    <string name="delete">Vydalić</string>
+    <string name="moment_next_anniversary">Nastupnaja hadavina: %1$s</string>
+    <string name="moment_anniversary_title">%1$s (%2$s)</string>
+    <string name="notify_moment">Siońnia %1$s tamu: %2$s</string>
+    <plurals name="moments_count">
+        <item quantity="one">%s momant</item>
+        <item quantity="few">%s momanta</item>
+        <item quantity="many">%s momantaŭ</item>
+        <item quantity="other">%s moments</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">%s dzień tamu</item>
+        <item quantity="few">%s dni tamu</item>
+        <item quantity="many">%s dzion tamu</item>
+        <item quantity="other">%s days ago</item>
+    </plurals>
+    <string name="moments_show">Pakazać momanty</string>
+    <string name="live_show">Pakazać žyvy padlik</string>
+    <string name="live_show_summary">Padličvaje vaš čas razam z dakładnaściu da sekundy</string>
+    <string name="moments_show_summary">Chronika važnych momantaŭ. Vašyja momanty zastanucca, kali vy jaje schavajecie.</string>
+    <string name="slideshow">Slide-show</string>
+    <string name="slideshow_off">Vyklučana: tolki hałoŭnaje fota</string>
+    <plurals name="slideshow_count">
+        <item quantity="one">Jašče %s fota</item>
+        <item quantity="few">Jašče %s fota</item>
+        <item quantity="many">Jašče %s fota</item>
+        <item quantity="other">%s more photos</item>
+    </plurals>
+    <string name="slideshow_hint">Vaš zahałoŭny vidarys pieraklučajecca pamiž hałoŭnym fota i hetymi fota kožnyja niekalki sekund.</string>
+    <string name="slideshow_empty">Pakul što niama fota. Dadajcie niekalki, kab stvaryć slide-show.</string>
 </resources>
