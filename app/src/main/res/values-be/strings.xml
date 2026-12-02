@@ -254,7 +254,7 @@
         <item quantity="other">Яшчэ %s фота</item>
     </plurals>
     <string name="slideshow_hint">Ваш загалоўны відарыс пераключаецца паміж галоўным фота і гэтымі фота кожныя некалькі секунд.</string>
-    <string name="slideshow_empty">Фота пакуль што няма. Дадайце некалькі, каб стварыць слайд-шоу.</string>
+    <string name="slideshow_empty">Пакуль што няма фота. Дадайце некалькі, каб стварыць слайд-шоу.</string>
     <string name="slideshow_add">Дадаць фота</string>
     <string name="slideshow_remove">Прыбраць фота</string>
     <string name="section_backup">Рэзервовае капіраванне</string>
@@ -814,4 +814,9 @@
     <string name="tip_calendar_day_summary">Націсніце на дзень, каб пабачыць толькі яго моманты і дадаць новы прама на той дзень</string>
     <string name="tip_swipe_back">Чырканне назад</string>
     <string name="tip_swipe_back_summary">Правядзіце пальцам з краю экрана, каб вярнуцца. Вам будзе паказаны папярэдні экран</string>
+    <string name="moment_field_from">Ад</string>
+    <string name="moment_field_end">Па</string>
+    <string name="moment_add_end">Ішло некалькі дзён? Дадайце дату сканчэння</string>
+    <string name="moment_remove_end">Прыбраць дату сканчэння</string>
+    <string name="moment_ongoing">зараз</string>
 </resources>
