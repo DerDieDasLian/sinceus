@@ -259,6 +259,7 @@
     <string name="all_couples_text">Since Us ist für alle da, die sich lieben, egal wer ihr seid, wen ihr liebt und wie viele ihr seid.</string>
     <string name="pride_title">Happy Pride Month!</string>
     <string name="credit_heart">Liebe</string>
+    <string name="credit_brand">Ein Projekt von</string>
     <string name="reset_summary">Einrichtung wiederholen oder alles löschen</string>
     <string name="reset_intro">Vorsicht: Hier werden eure Daten verändert oder gelöscht. Speichert vorher eine Sicherung, wenn ihr etwas behalten wollt.</string>
     <string name="reset_backup_summary">Empfohlen, bevor ihr neu anfangt</string>

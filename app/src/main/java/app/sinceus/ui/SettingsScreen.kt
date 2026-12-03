@@ -8,6 +8,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -913,6 +915,27 @@ private fun Credit() {
                 .then(if (LocalPrideMonth.current) Modifier.rainbow() else Modifier),
         )
         Text(stringResource(R.string.credit_after), style = style, color = color)
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.credit_brand),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Image(
+            painterResource(R.drawable.whirlybyte_mascot),
+            contentDescription = null,
+            modifier = Modifier
+                .padding(start = 6.dp, end = 3.dp)
+                .size(24.dp),
+        )
+        Image(painterResource(R.drawable.whirlybyte_wordmark), contentDescription = "whirlybyte")
     }
 }
 

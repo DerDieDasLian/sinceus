@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wortmarke whirlybyte, Farbe folgt Hell/Dunkel (values/whirlybyte.xml) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="62dp"
+    android:height="16dp"
+    android:viewportWidth="588"
+    android:viewportHeight="152">
+    <group android:translateX="14">
+        <group android:translateX="0">
+            <path android:pathData="M0 50 C0 82 5 100 15 100 C25 100 24 76 24 66 C24 76 23 100 33 100 C43 100 48 82 48 50" android:strokeColor="@color/whirlybyte_ink" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </group>
+        <group android:translateX="74">
+            <path android:pathData="M0 18 L0 100 M0 74 C0 59 9 50 21 50 C33 50 40 59 40 73 L40 100" android:strokeColor="@color/whirlybyte_ink" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </group>
+        <group android:translateX="140">
+            <path android:pathData="M0 54 L0 100" android:strokeColor="@color/whirlybyte_ink" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </group>
+        <group android:translateX="166">
+            <path android:pathData="M0 54 L0 100 M0 76 C0 60 11 51 29 53" android:strokeColor="@color/whirlybyte_ink" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </group>
+        <group android:translateX="220">
+            <path android:pathData="M0 18 L0 86 C0 95 5 100 13 100" android:strokeColor="@color/whirlybyte_ink" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </group>
+        <group android:translateX="258">
+            <path android:pathData="M0 50 L0 72 C0 89 8 100 20 100 C32 100 40 89 40 72 L40 50 M40 72 L40 114 C40 131 28 140 15 138 C2 136 -2 124 6 118 C13 113 22 118 19 125" android:strokeColor="@color/whirlybyte_ink" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </group>
+        <group android:translateX="324">
+            <path android:pathData="M0 18 L0 100 M0 75 C0 61 11 50 25 50 C39 50 50 61 50 75 C50 89 39 100 25 100 C11 100 0 89 0 75" android:strokeColor="@color/whirlybyte_ink" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </group>
+        <group android:translateX="400">
+            <path android:pathData="M0 50 L0 72 C0 89 8 100 20 100 C32 100 40 89 40 72 L40 50 M40 72 L40 116 C40 130 31 139 17 137" android:strokeColor="@color/whirlybyte_ink" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </group>
+        <group android:translateX="478">
+            <path android:pathData="M0 28 L0 86 C0 95 5 100 14 100 M-13 52 L17 52" android:strokeColor="@color/whirlybyte_ink" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </group>
+        <group android:translateX="518">
+            <path android:pathData="M2 76 L48 76 C48 61 38 50 25 50 C11 50 0 61 0 75 C0 89 11 100 25 100 C34 100 41 97 46 91" android:strokeColor="@color/whirlybyte_ink" android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </group>
+        <path android:pathData="M140.00 15.00 L143.29 23.47 L152.36 23.98 L145.33 29.73 L147.64 38.52 L140.00 33.60 L132.36 38.52 L134.67 29.73 L127.64 23.98 L136.71 23.47 Z" android:fillColor="#FFD166" android:strokeColor="#FFD166" android:strokeWidth="3" android:strokeLineJoin="round" />
+    </group>
+</vector>
