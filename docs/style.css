@@ -185,6 +185,10 @@ section { padding: 100px 0; }
 .store .badge { display: inline-block; font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; margin-bottom: 14px; background: var(--accent-soft); color: var(--accent); }
 .store .badge.later { background: var(--butter); color: var(--fg); }
 .store h3 { margin: 0 0 8px; font-size: 1.4rem; }
+.store-wide { grid-column: 1 / -1; scroll-margin-top: 100px; }
+.store-wide p { max-width: 62ch; }
+.store-links { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: center; }
+.store-links .more { margin-top: 0; }
 .store p { color: var(--muted); margin: 0 0 20px; flex: 1; }
 .help-note { text-align: center; color: var(--muted); margin: 32px auto 0; max-width: 640px; }
 .store .more { display: block; margin-top: 12px; font-size: .9rem; color: var(--muted); }
