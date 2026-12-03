@@ -10,3 +10,5 @@ captures/
 keystore.properties
 *.jks
 __pycache__/
+iosApp/*.xcodeproj/
+xcuserdata/

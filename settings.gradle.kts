@@ -17,3 +17,5 @@ dependencyResolutionManagement {
 rootProject.name = "SinceUs"
 include(":app")
 include(":shared")
+// Bildschirme für iPhone (und später Mac und Linux), die Android-App nutzt sie noch nicht
+include(":ui")

@@ -1,0 +1,1 @@
+• Under the hood: backups are now read by the shared part that the upcoming iPhone version uses too. Nothing changes for you, all backups restore just like before.
