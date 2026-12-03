@@ -12,14 +12,19 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.compose
 import androidx.test.core.app.ApplicationProvider
 import app.sinceus.data.LoveRepository
+import app.sinceus.data.minusDays
+import app.sinceus.data.minusMonths
+import app.sinceus.data.minusYears
+import app.sinceus.data.now
+import app.sinceus.data.plusDays
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.time.LocalDate
 
 /** Rendert die Widgets als PNG nach app/build/screenshots/widgets. */
 @RunWith(RobolectricTestRunner::class)

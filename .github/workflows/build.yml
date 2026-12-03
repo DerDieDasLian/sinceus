@@ -28,7 +28,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           last_tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
-          if [ -n "$last_tag" ] && ! git diff --quiet "$last_tag" HEAD -- app/ ':!app/src/test'; then
+          if [ -n "$last_tag" ] && ! git diff --quiet "$last_tag" HEAD -- app/ shared/ ':!app/src/test' ':!shared/src/jvmTest'; then
             next=$(( $(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts) + 1 ))
             .github/scripts/check-release.sh "$next" 2>&1 | sed 's/^::error/::warning/' || true
           fi
@@ -40,7 +40,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
       - name: Tests
-        run: ./gradlew testGithubDebugUnitTest
+        run: ./gradlew testGithubDebugUnitTest :shared:jvmTest
       - name: Build all variants
         run: ./gradlew assembleGithubRelease assembleFdroidRelease bundlePlayRelease
       # Findet z. B. Aufrufe, die auf älteren Android-Versionen abstürzen, und kaputte Platzhalter

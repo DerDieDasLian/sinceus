@@ -74,7 +74,6 @@ import androidx.compose.ui.text.input.ImeAction
 import app.sinceus.data.Texts
 import app.sinceus.data.formatNumber
 import java.io.File
-import java.time.LocalDate
 import java.util.UUID
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -90,6 +89,10 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import app.sinceus.data.ofEpochDay
+import app.sinceus.data.plusDays
+import app.sinceus.data.toEpochDay
+import kotlinx.datetime.LocalDate
 
 /**
  * Neuen Moment anlegen ([existing] = null, optional mit [suggestedTitle]) oder bestehenden bearbeiten.
@@ -180,7 +183,7 @@ fun MomentEditorScreen(
             id = existing?.id ?: UUID.randomUUID().toString(),
             title = title.trim(),
             date = LocalDate.ofEpochDay(epochDay),
-            endDate = endDay?.takeIf { it > epochDay }?.let(LocalDate::ofEpochDay),
+            endDate = endDay?.takeIf { it > epochDay }?.let { LocalDate.ofEpochDay(it) },
             note = note.trim(),
             yearlyReminder = remind,
             relationshipId = relationship?.takeIf { id -> relationships.any { it.first == id } },
@@ -459,7 +462,7 @@ fun MomentEditorScreen(
     if (endDialog) {
         val first = LocalDate.ofEpochDay(epochDay)
         DateDialog(
-            endDay?.let(LocalDate::ofEpochDay) ?: first.plusDays(1),
+            endDay?.let { LocalDate.ofEpochDay(it) } ?: first.plusDays(1),
             onDismiss = { endDialog = false },
             title = R.string.moment_field_end,
             after = first,

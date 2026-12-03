@@ -45,9 +45,11 @@ import app.sinceus.data.LoveRepository
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.Names
 import app.sinceus.data.Texts
+import app.sinceus.data.daysBetween
 import app.sinceus.data.formatNumber
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import app.sinceus.data.isAfter
+import app.sinceus.data.now
+import kotlinx.datetime.LocalDate
 
 /** Kompaktes Widget in den Systemfarben (Material You): Tage zusammen + Weg zum nächsten besonderen Tag. */
 class LoveWidget : GlanceAppWidget() {
@@ -129,8 +131,8 @@ private fun DaysContent(settings: LoveSettings) {
         if (tall && next != null && !future) {
             // Fortschritt vom letzten bis zum nächsten besonderen Tag
             val previous = LoveMath.previousMilestoneDate(settings.startDate, today)
-            val total = ChronoUnit.DAYS.between(previous, next.date).coerceAtLeast(1)
-            val done = ChronoUnit.DAYS.between(previous, today)
+            val total = daysBetween(previous, next.date).coerceAtLeast(1)
+            val done = daysBetween(previous, today)
             Spacer(GlanceModifier.height(10.dp))
             LinearProgressIndicator(
                 progress = done.toFloat() / total,
@@ -254,8 +256,8 @@ private fun CardContent(settings: LoveSettings) {
             if (tall && next != null && !future) {
                 // Fortschritt vom letzten bis zum nächsten besonderen Tag
                 val previous = LoveMath.previousMilestoneDate(settings.startDate, today)
-                val total = ChronoUnit.DAYS.between(previous, next.date).coerceAtLeast(1)
-                val done = ChronoUnit.DAYS.between(previous, today)
+                val total = daysBetween(previous, next.date).coerceAtLeast(1)
+                val done = daysBetween(previous, today)
                 Spacer(GlanceModifier.height(10.dp))
                 LinearProgressIndicator(
                     progress = done.toFloat() / total,

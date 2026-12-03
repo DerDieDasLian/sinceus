@@ -9,12 +9,16 @@ import org.junit.Rule
 import org.junit.Test
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import app.sinceus.data.minusMonths
+import app.sinceus.data.of
+import app.sinceus.data.plusDays
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.time.LocalDate
 
 /**
  * Rendert die Screens als PNG nach app/build/screenshots, um das Design ohne
@@ -45,7 +49,7 @@ class ScreenshotTest {
 
     @Test
     fun liveGerman() = shot("live", lang = "de") {
-        LiveScreen(settings, active = false, now = java.time.LocalDateTime.of(2025, 8, 15, 12, 46, 33))
+        LiveScreen(settings, active = false, now = LocalDateTime(2025, 8, 15, 12, 46, 33))
     }
 
     @Test
@@ -143,7 +147,7 @@ class ScreenshotTest {
         lang = "de",
         before = { compose.onNodeWithText("33 Sekunden").performClick() },
     ) {
-        LiveScreen(settings, active = false, now = java.time.LocalDateTime.of(2025, 8, 15, 12, 46, 33))
+        LiveScreen(settings, active = false, now = LocalDateTime(2025, 8, 15, 12, 46, 33))
     }
 
     @Test
@@ -152,7 +156,7 @@ class ScreenshotTest {
         org.robolectric.RuntimeEnvironment.setQualifiers("+de")
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            LoveTheme { LiveScreen(settings, active = false, now = java.time.LocalDateTime.of(2025, 8, 15, 12, 46, 33)) }
+            LoveTheme { LiveScreen(settings, active = false, now = LocalDateTime(2025, 8, 15, 12, 46, 33)) }
         }
         compose.mainClock.advanceTimeBy(500)
         compose.onNodeWithText("33 Sekunden").performClick()
@@ -177,7 +181,7 @@ class ScreenshotTest {
 
     @Test
     fun live() = shot("live") {
-        LiveScreen(settings, active = false, now = java.time.LocalDateTime.of(2025, 8, 15, 12, 46, 33))
+        LiveScreen(settings, active = false, now = LocalDateTime(2025, 8, 15, 12, 46, 33))
     }
 
     @Test
@@ -257,7 +261,7 @@ class ScreenshotTest {
         "moments_calendar",
         lang = "de",
         before = { compose.onNodeWithText("Kalender").performClick() },
-    ) { MomentsScreen(withMoments, today.withDayOfMonth(20).minusMonths(5), {}, {}) }
+    ) { MomentsScreen(withMoments, LocalDate(today.year, today.month, 20).minusMonths(5), {}, {}) }
 
     @Test
     fun momentsEnglish() = shot("moments") {
@@ -319,12 +323,12 @@ class ScreenshotTest {
 
     @Test
     fun websiteLiveDark() = shot("live_dark", dark = true) {
-        LiveScreen(settings, active = false, now = java.time.LocalDateTime.of(2025, 8, 15, 12, 46, 33))
+        LiveScreen(settings, active = false, now = LocalDateTime(2025, 8, 15, 12, 46, 33))
     }
 
     @Test
     fun websiteLiveDarkGerman() = shot("live_dark", dark = true, lang = "de") {
-        LiveScreen(settings, active = false, now = java.time.LocalDateTime.of(2025, 8, 15, 12, 46, 33))
+        LiveScreen(settings, active = false, now = LocalDateTime(2025, 8, 15, 12, 46, 33))
     }
 
     @Test

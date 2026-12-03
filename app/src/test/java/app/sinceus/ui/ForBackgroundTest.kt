@@ -1,10 +1,11 @@
 package app.sinceus.ui
 
 import app.sinceus.data.LoveSettings
+import app.sinceus.data.of
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
-import java.time.LocalDate
 
 class ForBackgroundTest {
     private val base = LoveSettings.couple("Alex", "Sam", LocalDate.of(2025, 3, 15))

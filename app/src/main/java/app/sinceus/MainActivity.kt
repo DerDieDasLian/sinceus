@@ -49,6 +49,8 @@ import app.sinceus.data.Backup
 import app.sinceus.ui.ChangelogDialog
 import app.sinceus.data.Changelog
 import app.sinceus.data.MAX_SLIDES
+import app.sinceus.data.ofEpochDay
+import app.sinceus.data.toEpochDay
 import app.sinceus.notify.Notifier
 import app.sinceus.share.ShareCard
 import app.sinceus.ui.HomeScreen
@@ -62,6 +64,7 @@ import app.sinceus.ui.LoveViewModel
 import app.sinceus.ui.SettingsScreen
 import app.sinceus.widget.PhotoWidgetReceiver
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 class MainActivity : ComponentActivity() {
     private val vm: LoveViewModel by viewModels()
@@ -294,7 +297,7 @@ class MainActivity : ComponentActivity() {
                                 "moment" -> MomentEditorScreen(
                                     existing = s.moments.firstOrNull { it.id == editingMoment },
                                     suggestedTitle = momentSuggestion,
-                                    defaultDate = momentDay?.let(java.time.LocalDate::ofEpochDay) ?: today,
+                                    defaultDate = momentDay?.let { LocalDate.ofEpochDay(it) } ?: today,
                                     onClose = { editingMoment = null },
                                     onSave = { moment, photos ->
                                         vm.saveMoment(moment, photos)

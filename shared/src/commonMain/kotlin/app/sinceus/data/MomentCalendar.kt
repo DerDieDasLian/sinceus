@@ -1,8 +1,9 @@
 package app.sinceus.data
 
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.isoDayNumber
 
 /** Rechnungen für die Kalenderansicht der Momente */
 object MomentCalendar {
@@ -15,7 +16,7 @@ object MomentCalendar {
      */
     fun cells(month: YearMonth, firstDay: DayOfWeek): List<LocalDate?> {
         val first = month.atDay(1)
-        val leading = (first.dayOfWeek.value - firstDay.value + 7) % 7
+        val leading = (first.dayOfWeek.isoDayNumber - firstDay.isoDayNumber + 7) % 7
         val days = (1..month.lengthOfMonth()).map { month.atDay(it) }
         val filled = List(leading) { null } + days
         return filled + List((7 - filled.size % 7) % 7) { null }

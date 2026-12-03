@@ -106,8 +106,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.sinceus.data.FunFacts
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import app.sinceus.data.daysBetween
+import app.sinceus.data.isAfter
+import kotlinx.datetime.LocalDate
 
 
 @Composable
@@ -668,7 +669,7 @@ internal fun UpcomingCard(upcoming: List<Pair<Milestone, String?>>, today: Local
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
             upcoming.forEach { (m, who) ->
-                val inDays = ChronoUnit.DAYS.between(today, m.date)
+                val inDays = daysBetween(today, m.date)
                 // Bildschirmleser lesen Anlass, Datum und Abstand als eine Zeile vor
                 Row(
                     Modifier

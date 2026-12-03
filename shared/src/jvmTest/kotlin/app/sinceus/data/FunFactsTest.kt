@@ -1,9 +1,9 @@
 package app.sinceus.data
 
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
 
 class FunFactsTest {
     private fun value(kind: FunFacts.Kind, start: LocalDate, today: LocalDate) =

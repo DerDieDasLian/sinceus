@@ -45,7 +45,7 @@ private data class Library(val name: String, val author: String, val url: String
 
 private val Libraries = listOf(
     Library("Android Jetpack (AndroidX, Jetpack Compose, Material 3, Glance, DataStore)", "The Android Open Source Project", "https://developer.android.com/jetpack"),
-    Library("Kotlin, kotlinx.coroutines", "JetBrains", "https://kotlinlang.org"),
+    Library("Kotlin, kotlinx.coroutines, kotlinx-datetime, kotlinx.serialization", "JetBrains", "https://kotlinlang.org"),
     Library("Compose Multiplatform", "JetBrains", "https://github.com/JetBrains/compose-multiplatform"),
     Library("Coil", "Coil Contributors", "https://coil-kt.github.io/coil/"),
     Library("ZXing, ZXing Android Embedded", "ZXing authors, JourneyApps", "https://github.com/journeyapps/zxing-android-embedded"),

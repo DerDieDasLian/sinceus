@@ -2,6 +2,7 @@ package app.sinceus.data
 
 import android.content.Context
 import android.util.Base64
+import kotlinx.datetime.LocalDate
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.DataInputStream
@@ -209,7 +210,7 @@ object SyncCodec {
     const val MIME = "application/vnd.sinceus.sync"
     const val EXTENSION = "sinceus"
 
-    fun fileName(today: java.time.LocalDate) = "since-us-$today.$EXTENSION"
+    fun fileName(today: LocalDate) = "since-us-$today.$EXTENSION"
 
     fun encode(d: SyncData): String = JSONObject()
         .put("app", APP)

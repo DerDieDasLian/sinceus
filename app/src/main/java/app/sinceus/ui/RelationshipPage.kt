@@ -70,6 +70,11 @@ import app.sinceus.data.RelationKind
 import app.sinceus.data.Relationship
 import app.sinceus.data.Texts
 import app.sinceus.data.Travel
+import app.sinceus.data.isBefore
+import app.sinceus.data.minusYears
+import app.sinceus.data.now
+import app.sinceus.data.plusDays
+import kotlinx.datetime.LocalDate
 
 /**
  * Eine Beziehung bearbeiten, als eigene Seite mit Abschnitten
@@ -389,7 +394,7 @@ internal fun RelationshipPage(
             pick = null
         }
         "meet" -> DateDialog(
-            draft.nextMeeting ?: java.time.LocalDate.now().plusDays(7),
+            draft.nextMeeting ?: LocalDate.now().plusDays(7),
             onDismiss = { pick = null },
             title = R.string.distance_meeting,
         ) {

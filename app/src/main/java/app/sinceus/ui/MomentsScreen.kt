@@ -35,7 +35,6 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.ui.platform.LocalConfiguration
-import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.temporal.WeekFields
 import androidx.compose.foundation.clickable
@@ -97,10 +96,21 @@ import app.sinceus.data.LoveSettings
 import app.sinceus.data.Moment
 import app.sinceus.data.MomentMath
 import app.sinceus.data.Texts
+import app.sinceus.data.atDay
+import app.sinceus.data.daysBetween
 import app.sinceus.data.formatNumber
+import app.sinceus.data.from
+import app.sinceus.data.isAfter
+import app.sinceus.data.isBefore
+import app.sinceus.data.monthValue
+import app.sinceus.data.of
+import app.sinceus.data.ofEpochDay
+import app.sinceus.data.toEpochDay
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinDayOfWeek
 import java.io.File
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 
 /** Vorschläge im leeren Zustand, in der Reihenfolge einer typischen Beziehung */
 val MomentSuggestions = listOf(
@@ -395,7 +405,7 @@ fun MomentsScreen(
                         today = today,
                         entries = entries,
                         anniversaries = MomentCalendar.anniversaries(shown, month),
-                        selected = selectedDay?.let(LocalDate::ofEpochDay)?.takeIf { YearMonth.from(it) == month },
+                        selected = selectedDay?.let { LocalDate.ofEpochDay(it) }?.takeIf { YearMonth.from(it) == month },
                         onSelect = { selectedDay = it?.toEpochDay() },
                         onMonth = {
                             monthIndex += it
@@ -517,7 +527,7 @@ private fun CalendarView(
                 IconButton(onClick = { onMonth(-1) }) {
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(R.string.calendar_previous))
                 }
-                val title = month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
+                val title = month.atDay(1).toJavaLocalDate().format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
                     .replaceFirstChar { it.titlecase(locale) }
                 Text(
                     title,
@@ -545,7 +555,7 @@ private fun CalendarView(
                     )
                 }
             }
-            MomentCalendar.cells(month, firstDay).chunked(7).forEach { week ->
+            MomentCalendar.cells(month, firstDay.toKotlinDayOfWeek()).chunked(7).forEach { week ->
                 Row(Modifier.padding(top = 4.dp)) {
                     week.forEach { day ->
                         Box(
@@ -580,7 +590,7 @@ private fun CalendarView(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
-                                        day.dayOfMonth.toString(),
+                                        day.day.toString(),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = if (filled || day == today || isSelected) FontWeight.Bold else FontWeight.Normal,
                                         color = when {
@@ -609,7 +619,7 @@ private fun CalendarView(
     }
 
     if (selected != null) {
-        val dayText = selected.format(
+        val dayText = selected.toJavaLocalDate().format(
             DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale),
         )
         FilledTonalButton(
@@ -695,7 +705,7 @@ private fun relativeText(context: android.content.Context, entry: TimelineEntry,
     if (moment != null && moment.isRange && moment.date.isBefore(today) && moment.covers(today)) {
         return context.getString(R.string.moment_ongoing)
     }
-    val days = ChronoUnit.DAYS.between(entry.date, today)
+    val days = daysBetween(entry.date, today)
     return when {
         days == 0L -> context.getString(R.string.today_word)
         days > 0 -> context.resources.getQuantityString(R.plurals.days_ago, days.toInt(), formatNumber(days))

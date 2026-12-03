@@ -20,14 +20,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -209,7 +209,7 @@ private object Keys {
  * und ein Datum, daraus wird hier ein Paar mit einer Beziehung.
  */
 private fun Preferences.model(): Pair<List<Person>, List<Relationship>> {
-    val start = this[Keys.start]?.let(LocalDate::ofEpochDay) ?: LocalDate.now()
+    val start = this[Keys.start]?.let { LocalDate.ofEpochDay(it) } ?: LocalDate.now()
     val people = PeopleCodec.decodePeople(this[Keys.people]) ?: listOf(
         Person(PeopleCodec.FIRST_ID, this[Keys.name1].orEmpty()),
         Person(PeopleCodec.SECOND_ID, this[Keys.name2].orEmpty()),

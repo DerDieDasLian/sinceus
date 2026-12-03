@@ -1,11 +1,12 @@
 package app.sinceus.notify
 
 import app.sinceus.data.LoveSettings
+import app.sinceus.data.of
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
-import java.time.LocalDateTime
 
 class NotifierTest {
     private val settings = LoveSettings.couple("Alex", "Sam", LocalDate.of(2025, 3, 15)).copy(
@@ -14,7 +15,7 @@ class NotifierTest {
         notifyMinute = 30,
     )
 
-    private fun at(hour: Int, minute: Int) = LocalDateTime.of(2026, 3, 15, hour, minute)
+    private fun at(hour: Int, minute: Int) = LocalDateTime(2026, 3, 15, hour, minute)
 
     @Test
     fun `not before the chosen time`() {

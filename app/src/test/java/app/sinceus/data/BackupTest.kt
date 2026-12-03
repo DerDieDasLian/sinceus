@@ -3,6 +3,8 @@ package app.sinceus.data
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,8 +18,6 @@ import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.time.LocalDate
-import java.time.LocalTime
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -27,7 +27,7 @@ import java.util.zip.ZipOutputStream
 class BackupTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
-    private val sample = LoveSettings.couple("Alex", "Sam", LocalDate.of(2025, 3, 15), LocalTime.of(20, 30)).copy(
+    private val sample = LoveSettings.couple("Alex", "Sam", LocalDate.of(2025, 3, 15), LocalTime(20, 30)).copy(
         photoPath = "/data/x/files/photos/photo_1.jpg",
         presetIndex = 2,
         colors = "jade",
