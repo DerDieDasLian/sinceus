@@ -399,3 +399,22 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .tz-card dd { margin: 0; }
 .tz-card .tz-big { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; }
 .tz-source { font-size: .85rem; margin-top: 1.6rem; }
+
+/* Über mich */
+section#about { padding-bottom: 0; }
+.about { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: start; padding: 44px; border-radius: 36px; }
+.about-avatar { width: 132px; height: 132px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font: 700 4rem/1 var(--serif); }
+.about-text h2 { font: 700 clamp(1.9rem, 4vw, 2.6rem)/1.05 var(--serif); letter-spacing: -.03em; margin: 0 0 16px; }
+.about-text p { margin: 0 0 12px; color: var(--muted); max-width: 64ch; }
+.about-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 22px; padding: 0; }
+.about-chips li { font-size: .85rem; font-weight: 600; padding: 5px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.about-sign { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.about-sign .sig { font: 700 1.5rem/1 var(--serif); display: inline-flex; align-items: center; gap: 8px; margin-right: 6px; }
+.about-sign .sig svg { width: 22px; height: 22px; fill: var(--accent); }
+.about-sign a { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font-weight: 600; text-decoration: none; }
+.about-sign a:hover { color: var(--accent); }
+.about-sign a svg { width: 20px; height: 20px; fill: currentColor; }
+@media (max-width: 640px) {
+  .about { grid-template-columns: 1fr; gap: 22px; padding: 28px 22px; }
+  .about-avatar { width: 88px; height: 88px; font-size: 2.6rem; }
+}
