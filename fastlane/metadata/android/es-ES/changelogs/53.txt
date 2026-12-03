@@ -1,0 +1,2 @@
+• Ahora, las fotos en Momentos muestran la parte que deseas: toca la foto mientras la editas, luego arrastra y amplía. Tu selección se aplica en todas partes, también en el álbum de fotos y al compartir. 
+• Toca una foto en la línea de tiempo para verla a tamaño completo. Al tocar el texto debajo, se seguirá abriendo el editor.

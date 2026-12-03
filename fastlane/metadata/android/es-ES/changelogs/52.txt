@@ -1,0 +1,2 @@
+• Al deslizar hacia atrás, ahora también se muestra una vista previa dentro de la aplicación. 
+• Más traducciones al italiano, gracias a todos los que colaboraron en Weblate.

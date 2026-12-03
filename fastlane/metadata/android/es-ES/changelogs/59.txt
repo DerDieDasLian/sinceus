@@ -1,0 +1,5 @@
+• Novedad en Ajustes, en "Acerca de la aplicación": "Cómo se crea esta aplicación" explica claramente que Since Us se desarrolla con la ayuda de IA y que una persona revisa, prueba y corrige cada cambio. 
+
+• Since Us ya está disponible en ruso. ¡Gracias a todos los que colaboraron con la traducción en Weblate! 
+
+• Ahora los recuerdos pueden durar varios días, por ejemplo, unas vacaciones: opcionalmente, puedes seleccionar una fecha de finalización. El calendario marca cada día.

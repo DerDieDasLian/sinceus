@@ -1,0 +1,3 @@
+• Calendario de Recuerdos: al tocar un día, se selecciona. Debajo, verás solo los momentos de ese día y un botón para añadir uno nuevo directamente en ese día. Esto facilita mucho añadir momentos anteriores. 
+• Novedad en Ajustes, en "Ayuda e información": "Consejos" muestra las acciones más importantes de un vistazo. 
+• Since Us ya está disponible también en español y bielorruso. ¡Gracias a todos los traductores de Weblate!

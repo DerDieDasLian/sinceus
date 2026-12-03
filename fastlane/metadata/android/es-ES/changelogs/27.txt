@@ -1,0 +1,1 @@
+• Solucionado: Con el bloqueo de la aplicación encendido, la aplicación fallaba al abrirse. El bloqueo funciona ahora, y si la comprobación falla en un teléfono, la aplicación se abre en lugar de bloquearse.

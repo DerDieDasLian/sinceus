@@ -1,0 +1,3 @@
+• Ahora puedes elegir el idioma en los ajustes: Igual que tu celular, Alemán o Inglés.
+• "Para todo tipo de amor" se muestra ahora directamente en la descripción general de los ajustes.
+• "Empezar de nuevo" tiene su propia página. La configuración se repite luego de preguntar, y eliminar todos los datos necesita ser presionado por tres segundos. Una copia de seguridad se ofrece primero.

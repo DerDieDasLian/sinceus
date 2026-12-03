@@ -1,0 +1,3 @@
+• La configuración se ha reorganizado y ahora se puede buscar. Los días festivos, los números divertidos, el confeti y el resumen del año se encuentran ahora en "Días especiales". 
+• Cada relación tiene su propia página en lugar de una ventana larga. 
+• La configuración ahora también pregunta sobre la distancia, los cumpleaños y los días festivos. Puedes omitir todo esto.

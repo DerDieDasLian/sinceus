@@ -1,0 +1,2 @@
+• Larga distancia: Elija cómo viajarán juntos, por ejemplo, en tren, coche o avión. El icono aparecerá en la pantalla de inicio. 
+• Ahora disponible en italiano y chino, gracias a los traductores de Weblate.

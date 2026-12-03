@@ -1,0 +1,1 @@
+Las actualizaciones de la versión de GitHub ahora se instalan directamente en la aplicación: toca la notificación o la entrada en la configuración, y Android te preguntará si deseas instalarlas. Versión preparada para F-Droid.

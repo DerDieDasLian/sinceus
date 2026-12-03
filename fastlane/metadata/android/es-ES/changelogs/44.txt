@@ -1,0 +1,1 @@
+• Solucionado: la aplicación se bloqueaba cuando un momento contenía más de una foto y luego no se volvía a abrir. Tus momentos y fotos no se han perdido; todo ha vuelto a la normalidad tras la actualización.

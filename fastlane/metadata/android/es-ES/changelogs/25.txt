@@ -1,0 +1,1 @@
+• Solucionado: la tarjeta de amor en la pantalla de inicio a veces cambiaba al aspecto del widget de contador y viceversa.

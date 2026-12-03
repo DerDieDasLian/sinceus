@@ -1,0 +1,2 @@
+• Nuevo widget: Una cuenta atrás hacia tu próximo recuerdo planeado. 
+• Los recuerdos ahora pueden ser mostrados en un calendario, mes a mes con todos los aniversarios. Cambia entre vista de lista y calendario arriba.

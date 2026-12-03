@@ -1,0 +1,5 @@
+• Los recordatorios perdidos se actualizan: si tu teléfono estaba apagado a la hora seleccionada, la notificación llega en cuanto se enciende. 
+• Al editar un momento, la app pregunta antes de que se pierdan los cambios. 
+• Restaurar una copia de seguridad ahora es seguro incluso cuando el almacenamiento está casi lleno. 
+• Más fácil de usar con un lector de pantalla, botones más grandes en la barra inferior. 
+• Ahora disponible en neerlandés. ¡Gracias a todos los que traducen!

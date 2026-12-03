@@ -1,0 +1,1 @@
+• Recuerdos: Un botón situado encima de la línea de tiempo coloca los recuerdos más recientes en la parte superior. La aplicación recuerda tu elección.

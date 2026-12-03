@@ -1,0 +1,1 @@
+Primera versión de código abierto: inglés y alemán, widget de fotos, contador en tiempo real.

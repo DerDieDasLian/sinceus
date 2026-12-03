@@ -1,0 +1,6 @@
+• Cumpleaños: Puedes añadir el cumpleaños de cada persona. Se muestra en "Próximo" y serás notificado ese día. 
+• Desde 8 recuerdos puedes buscar y filtrar por año (y relación). 
+• Mantén pulsado el icono de la aplicación para añadir un nuevo momento o abre el contador en directo. 
+• El widget de contador ahora tiene una vista previa en el selector de widgets. 
+• Funciona mejor con lectores de pantalla y textos largos. 
+• La nota de privacidad ahora explica copias de seguridad y sincronización.
