@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 200" role="img" aria-label="whirlybyte"><svg x="0" y="0" width="200" height="200" viewBox="0 0 200 200" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs>
+<g id="wb-mochi-final">
+<g><path d="M86 64 C84 50 78 40 73 31 L80 28 C85 38 91 49 93 63 Z" /><path d="M107 63 C109 51 114 42 119 35 L125 38 C120 45 116 53 114 64 Z" /><circle cx="75" cy="27" r="10" /><circle cx="124" cy="32" r="8.5" /></g>
+<g><path d="M44 102 C34 82 32 60 38 48 C44 36 58 36 70 43 C80 49 87 56 92 62 Z" /><path d="M156 102 C166 82 168 60 162 48 C156 36 142 36 130 43 C120 49 113 56 108 62 Z" /></g>
+<path d="M100 54 C146 54 174 82 174 118 C174 152 144 176 100 176 C56 176 26 152 26 118 C26 82 54 54 100 54 Z" />
+<path d="M95 57 C91 47 97 39 105 42 C100 45 100 50 104 57 Z" />
+<circle cx="29" cy="128" r="15" />
+<circle cx="39" cy="151" r="13" />
+<circle cx="171" cy="134" r="14" />
+<circle cx="161" cy="155" r="12" />
+</g>
+<mask id="wb-mochi-shade-final" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+<use href="#wb-mochi-final" fill="#FFFFFF" />
+<use href="#wb-mochi-final" fill="#000000" transform="translate(-7 -9)" />
+</mask>
+<filter id="wb-mochi-wobble" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+<feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n" />
+<feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" />
+</filter>
+</defs>
+<g transform="rotate(-4 100 120)">
+<use href="#wb-mochi-final" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="22" />
+<g filter="url(#wb-mochi-wobble)">
+<use href="#wb-mochi-final" fill="#0E3B2A" stroke="#0E3B2A" stroke-width="10" transform="translate(1.6 2.6)" />
+<use href="#wb-mochi-final" fill="#0E3B2A" stroke="#0E3B2A" stroke-width="9" />
+<use href="#wb-mochi-final" fill="#3FAE6A" />
+<rect x="0" y="0" width="200" height="200" fill="#2F8F57" mask="url(#wb-mochi-shade-final)" />
+<g><path d="M50 88 C45 74 44 60 48 54 C52 48 60 48 67 52 C72 56 76 59 80 62 Z" fill="#B6F06A" /><path d="M150 88 C155 74 156 60 152 54 C148 48 140 48 133 52 C128 56 124 59 120 62 Z" fill="#B6F06A" /></g>
+<g><circle cx="72" cy="24" r="3" fill="#F4FFE6" /></g><circle cx="88" cy="73" r="2.6" fill="#B6F06A" />
+<circle cx="95" cy="68" r="1.8" fill="#B6F06A" />
+<circle cx="82" cy="79" r="1.6" fill="#B6F06A" />
+<circle cx="119" cy="71" r="2.2" fill="#B6F06A" />
+<ellipse cx="102" cy="153" rx="20" ry="12" fill="#8FDDA0" />
+<path d="M62 93 Q70 87 80 89" stroke="#0E3B2A" stroke-width="3.5" />
+<path d="M120 89 Q130 87 138 93" stroke="#0E3B2A" stroke-width="3.5" />
+<ellipse cx="74" cy="120" rx="19" ry="23" transform="rotate(-8 74 120)" fill="#0D1117" />
+<ellipse cx="126" cy="120" rx="19" ry="23" transform="rotate(8 126 120)" fill="#0D1117" />
+<path d="M63 131 Q74 140 85 131" stroke="#2F9459" stroke-width="3" />
+<path d="M115 131 Q126 140 137 131" stroke="#2F9459" stroke-width="3" />
+<ellipse cx="68" cy="110" rx="6" ry="7.5" transform="rotate(-20 68 110)" fill="#FFFFFF" />
+<ellipse cx="120" cy="110" rx="6" ry="7.5" transform="rotate(-20 120 110)" fill="#FFFFFF" />
+<circle cx="80" cy="128" r="2.6" fill="#FFFFFF" />
+<circle cx="132" cy="128" r="2.6" fill="#FFFFFF" />
+<path d="M55 112 Q57 104 63 99" stroke="#0E3B2A" stroke-width="4" />
+<path d="M145 112 Q143 104 137 99" stroke="#0E3B2A" stroke-width="4" />
+<path d="M47 141 L51 134 M54 142 L58 135 M61 143 L65 136" stroke="#F27BA0" stroke-width="3" />
+<path d="M136 143 L140 136 M143 142 L147 135 M150 141 L154 134" stroke="#F27BA0" stroke-width="3" />
+<path d="M96 141 Q100 139 104 141 Q102 145 100 146 Q98 145 96 141 Z" fill="#0E3B2A" stroke="#0E3B2A" stroke-width="1.5" />
+<path d="M100 150 Q106 160 112 149 Q106 152 100 150 Z" fill="#0B3B1E" />
+<ellipse cx="106" cy="155" rx="3" ry="1.8" fill="#F27BA0" />
+<path d="M89 150 Q94 156 100 150 Q106 154 112 149" stroke="#0E3B2A" stroke-width="3.5" />
+<g transform="translate(-13 5)">
+<g><path d="M176.0 40.0 L178.0 45.2 L183.6 45.5 L179.2 49.1 L180.7 54.5 L176.0 51.4 L171.3 54.5 L172.8 49.1 L168.4 45.5 L174.0 45.2 Z" fill="#FFD166" stroke="#0E3B2A" stroke-width="1.8" /></g>
+</g>
+</g>
+</g>
+</svg><svg x="222" y="47" width="470" height="121.5" viewBox="-14 0 588 152"><g fill="none" stroke="#0D1117" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M0 50 C0 82 5 100 15 100 C25 100 24 76 24 66 C24 76 23 100 33 100 C43 100 48 82 48 50"/><path transform="translate(74 0)" d="M0 18 L0 100 M0 74 C0 59 9 50 21 50 C33 50 40 59 40 73 L40 100"/><path transform="translate(140 0)" d="M0 54 L0 100"/><path transform="translate(166 0)" d="M0 54 L0 100 M0 76 C0 60 11 51 29 53"/><path transform="translate(220 0)" d="M0 18 L0 86 C0 95 5 100 13 100"/><path transform="translate(258 0)" d="M0 50 L0 72 C0 89 8 100 20 100 C32 100 40 89 40 72 L40 50 M40 72 L40 114 C40 131 28 140 15 138 C2 136 -2 124 6 118 C13 113 22 118 19 125"/><path transform="translate(324 0)" d="M0 18 L0 100 M0 75 C0 61 11 50 25 50 C39 50 50 61 50 75 C50 89 39 100 25 100 C11 100 0 89 0 75"/><path transform="translate(400 0)" d="M0 50 L0 72 C0 89 8 100 20 100 C32 100 40 89 40 72 L40 50 M40 72 L40 116 C40 130 31 139 17 137"/><path transform="translate(478 0)" d="M0 28 L0 86 C0 95 5 100 14 100 M-13 52 L17 52"/><path transform="translate(518 0)" d="M2 76 L48 76 C48 61 38 50 25 50 C11 50 0 61 0 75 C0 89 11 100 25 100 C34 100 41 97 46 91"/></g><path d="M140.00 15.00 L143.29 23.47 L152.36 23.98 L145.33 29.73 L147.64 38.52 L140.00 33.60 L132.36 38.52 L134.67 29.73 L127.64 23.98 L136.71 23.47 Z" fill="#FFD166" stroke="#FFD166" stroke-width="3" stroke-linejoin="round"/></svg></svg>

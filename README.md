@@ -33,6 +33,10 @@ I started it because the app that I and everyone I know used no longer exists. I
 
 Every feature, fix and reply here comes from one person who really cares about this app. Because it is just me, answers and new features can sometimes take a little while, so thank you for your patience and for being here.
 
+Since Us is part of **whirlybyte**, the new home for my apps. Its own website is coming soon at whirlybyte.dev.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/whirlybyte-dark.svg"><img src=".github/readme/whirlybyte-light.svg" width="210" alt="whirlybyte logo: a cute green alien next to the word whirlybyte"></picture>
+
 ## Why Since Us
 
 <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/why-dark.png"><img src=".github/readme/why-light.png" width="880" alt="Why Since Us: poly friendly, queer at its core, private by design (no account, no server, no tracking), free forever (no ads, no subscription, no premium version), open source under the GPL, and available in English, German, Spanish, Italian, Dutch, Belarusian and Chinese with more on the way."></picture>
@@ -93,6 +97,8 @@ The money is held by the nonprofit Open Source Europe. Working time is not paid 
 </p>
 
 The GitHub version checks for a new release once a day, notifies you and installs it with one tap (can be turned off). It also works with [Obtainium](https://github.com/ImranR98/Obtainium). The three versions are signed differently, so switching between them requires uninstalling first.
+
+**iPhone:** an iPhone version is in the works ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)). A first test version via TestFlight is planned for early 2027, no fixed date yet. If you'd like to help with the Apple developer fee (99 euros a year), you can [support Since Us on Open Collective](https://opencollective.com/sinceus).
 
 Tip: if notifications arrive late, set *Settings → Apps → Since Us → Battery* to "Unrestricted".
 
