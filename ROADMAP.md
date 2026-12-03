@@ -2,7 +2,7 @@
 
 What is planned for Since Us. This list is a plan, not a promise, and it changes when new ideas come in. Why some ideas won't be added is explained in [SCOPE.md](SCOPE.md).
 
-*Last updated: November 30, 2026*
+*Last updated: December 3, 2026*
 
 ## Next version
 
@@ -20,7 +20,7 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 - Launch on Google Play (the closed test is running, [testers wanted](README.md#help-test-on-google-play))
 - More languages once they are (almost) complete on [Weblate](https://hosted.weblate.org/engage/since-us/): Spanish and French are in progress
 - More reliable home screen widgets
-- An iOS version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)): work has started. The first step moves calculations and storage into code that runs on Android and iPhone alike. The Apple developer fee is covered by voluntary support on [Open Collective](https://opencollective.com/sinceus). It starts with the same folder sync. Because iPhones have only a few folder sync apps, the iPhone version may later need the internet to sync with your own server ([why](SCOPE.md#an-honest-note-about-the-iphone-version)). The Android app stays offline
+- An iOS version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)): work has started, a first test version via TestFlight is planned for early 2027 (no fixed date yet). The first step moves calculations and storage into code that runs on Android and iPhone alike. The Apple developer fee is covered by voluntary support on [Open Collective](https://opencollective.com/sinceus). It starts with the same folder sync. Because iPhones have only a few folder sync apps, the iPhone version may later need the internet to sync with your own server ([why](SCOPE.md#an-honest-note-about-the-iphone-version)). The Android app stays offline
 
 ## Maybe, one day
 
