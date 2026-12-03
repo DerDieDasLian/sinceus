@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 Zeichnet die Weltkarte für die Zeitzonen-Seite (docs/tz/world.svg) aus Natural Earth (gemeinfrei),
-als TopoJSON aus dem npm-Paket world-atlas (land-50m.json).
+als TopoJSON aus dem npm-Paket world-atlas (countries-50m.json: Land und Ländergrenzen).
 
 Die Karte ist eine einfache Plattkarte: x = Länge, y = Breite (84° Nord bis 60° Süd, ohne Antarktis).
 docs/tz/timezones.js rechnet mit denselben Grenzen, beim Ändern beide anpassen.
 
-Aufruf: world-map.py land-50m.json
+Aufruf: world-map.py countries-50m.json
 """
 import json
 import sys
@@ -14,7 +14,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "docs/tz/world.svg"
 NORTH, SOUTH = 84, -60
-SCALE = 10  # Punkte pro Grad
+SCALE = 20  # Punkte pro Grad, fein genug zum Hineinzoomen
 W, H = 360 * SCALE, (NORTH - SOUTH) * SCALE
 
 
@@ -80,6 +80,47 @@ def path(points: list[tuple[float, float]]) -> str:
     return "M" + "L".join(f"{x} {y}" for x, y in out) + "Z"
 
 
+def line(points: list[tuple[float, float]]) -> str:
+    """Eine Grenzlinie als offener SVG-Pfad, an der Datumsgrenze aufgeteilt"""
+    out = []
+    last = None
+    for lon, lat in points:
+        p = (round((lon + 180) * SCALE), round((NORTH - max(SOUTH, min(NORTH, lat))) * SCALE))
+        if last is not None and abs(p[0] - last[0]) > 180 * SCALE:
+            out.append(None)
+        if p != last:
+            out.append(p)
+            last = p
+    d = ""
+    pen = False
+    for p in out:
+        if p is None:
+            pen = False
+            continue
+        d += ("L" if pen else "M") + f"{p[0]} {p[1]}"
+        pen = True
+    return d
+
+
+def borders(topo: dict, arcs: list) -> str:
+    """Grenzen zwischen Ländern: Bögen, die zu mehr als einem Land gehören"""
+    users: dict[int, set[int]] = {}
+
+    def walk(node, owner: int) -> None:
+        if isinstance(node, int):
+            users.setdefault(node if node >= 0 else ~node, set()).add(owner)
+        else:
+            for child in node:
+                walk(child, owner)
+
+    for n, geometry in enumerate(topo["objects"]["countries"]["geometries"]):
+        walk(geometry.get("arcs", []), n)
+    return "".join(
+        line(arcs[i]) for i, owners in sorted(users.items())
+        if len(owners) > 1 and max(lat for _, lat in arcs[i]) >= SOUTH
+    )
+
+
 def main(source: str) -> None:
     topo = json.loads(Path(source).read_text())
     arcs = arcs_of(topo)
@@ -100,6 +141,8 @@ def main(source: str) -> None:
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">'
         f'<g fill="currentColor" fill-opacity=".07">{stripes}</g>'
         f'<path fill="currentColor" fill-opacity=".5" fill-rule="evenodd" d="{"".join(parts)}"/>'
+        f'<path class="tz-borders" fill="none" stroke="#fff" stroke-width="1" '
+        f'vector-effect="non-scaling-stroke" stroke-linejoin="round" d="{borders(topo, arcs)}"/>'
         "</svg>\n"
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
