@@ -108,7 +108,7 @@ jobs:
 
       - name: Build
         if: steps.version.outputs.release == 'true'
-        run: ./gradlew testGithubDebugUnitTest assembleGithubRelease assembleFdroidRelease bundlePlayRelease
+        run: ./gradlew testGithubDebugUnitTest :shared:jvmTest assembleGithubRelease assembleFdroidRelease bundlePlayRelease
 
       # Erst wenn Tests und Build durchgelaufen sind, wird die neue Version festgeschrieben.
       # Der Tag zeigt immer auf genau den Stand, der gebaut wurde (wichtig für F-Droid).

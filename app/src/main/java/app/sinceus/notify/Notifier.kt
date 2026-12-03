@@ -28,9 +28,12 @@ import app.sinceus.data.MomentMath
 import app.sinceus.data.Names
 import app.sinceus.data.Relationship
 import app.sinceus.data.LoveRepository
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
+import app.sinceus.data.isBefore
+import app.sinceus.data.now
+import app.sinceus.data.plusDays
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 
 object Notifier {
     /** Öffnet die App und startet dort Download und Installation des Updates */
@@ -156,7 +159,7 @@ object Notifier {
         now: LocalDateTime = LocalDateTime.now(),
     ) {
         if (!isTime(settings, now)) return
-        val today = now.toLocalDate()
+        val today = now.date
         val due = dueToday(context, settings, today) ?: return
         if (repo.markNotified(today)) show(context, due.first, due.second)
     }
@@ -164,7 +167,7 @@ object Notifier {
     /** Mitteilungen sind an, die App ist eingerichtet und die gewählte Uhrzeit ist heute schon erreicht */
     internal fun isTime(settings: LoveSettings, now: LocalDateTime): Boolean =
         settings.notificationsEnabled && settings.onboardingDone &&
-            !now.toLocalTime().isBefore(LocalTime.of(settings.notifyHour, settings.notifyMinute))
+            now.time >= LocalTime(settings.notifyHour, settings.notifyMinute)
 
     fun show(context: Context, title: String, lines: List<String>) {
         if (lines.isEmpty() || !canNotify(context)) return

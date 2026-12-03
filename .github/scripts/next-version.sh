@@ -28,7 +28,7 @@ fi
 last_name=${last_tag#v}
 last_code=$(git show "$last_tag:$FILE" | grep -oP 'versionCode = \K[0-9]+')
 
-if [ "$FORCE" != "true" ] && git diff --quiet "$last_tag" HEAD -- app/ ':!app/src/test'; then
+if [ "$FORCE" != "true" ] && git diff --quiet "$last_tag" HEAD -- app/ shared/ ':!app/src/test' ':!shared/src/jvmTest'; then
   echo "release=false"; echo "version=$last_name"; echo "code=$last_code"; echo "changed=false"
   exit 0
 fi

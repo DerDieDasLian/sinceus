@@ -16,6 +16,7 @@ import app.sinceus.data.FolderSync
 import app.sinceus.data.Pairing
 import app.sinceus.data.PairingStore
 import app.sinceus.data.SyncCodec
+import app.sinceus.data.now
 import app.sinceus.notify.DailyScheduler
 import app.sinceus.notify.Notifier
 import app.sinceus.widget.LoveWidget
@@ -32,7 +33,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 class LoveViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = LoveRepository(app)
@@ -85,7 +87,7 @@ class LoveViewModel(app: Application) : AndroidViewModel(app) {
     fun setWidgetRelationship(id: String) = viewModelScope.launch { repo.setWidgetRelationship(id) }
     fun setDiscreet(on: Boolean) = viewModelScope.launch { repo.setDiscreet(on) }
     fun setStartDate(date: LocalDate) = viewModelScope.launch { repo.setStartDate(date) }
-    fun setStartTime(time: java.time.LocalTime?) = viewModelScope.launch { repo.setStartTime(time) }
+    fun setStartTime(time: LocalTime?) = viewModelScope.launch { repo.setStartTime(time) }
     fun resetAll() = viewModelScope.launch {
         repo.resetAll()
         _pairing.value = null

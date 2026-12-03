@@ -1,11 +1,12 @@
 package app.sinceus.data
 
-import org.json.JSONArray
-import org.json.JSONObject
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.periodUntil
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /** Ein wichtiger Moment der Beziehung, z. B. „Erstes Date“. */
 data class Moment(
@@ -39,7 +40,7 @@ data class Moment(
     val isRange: Boolean get() = lastDay != date
 
     /** Wie viele Tage der Moment dauert, mindestens 1 */
-    val dayCount: Long get() = ChronoUnit.DAYS.between(date, lastDay) + 1
+    val dayCount: Long get() = daysBetween(date, lastDay) + 1
 
     /** Liegt [day] im Zeitraum des Moments (erster und letzter Tag eingeschlossen)? */
     fun covers(day: LocalDate): Boolean = !day.isBefore(date) && !day.isAfter(lastDay)
@@ -65,37 +66,36 @@ data class Moment(
 }
 
 object MomentCodec {
-    fun encode(moments: List<Moment>): String = JSONArray().apply {
-        moments.forEach { m ->
-            put(
-                JSONObject()
-                    .put("id", m.id)
-                    .put("title", m.title)
-                    .put("date", m.date.toEpochDay())
-                    .put("note", m.note)
-                    // "photo" für ältere Versionen, die nur ein Foto kennen
-                    .put("photo", m.photoPath ?: JSONObject.NULL)
-                    .put("photos", JSONArray().apply { m.photos.forEach { put(it) } })
-                    .put("remind", m.yearlyReminder)
-                    .put("rel", m.relationshipId ?: JSONObject.NULL)
-                    .put("updated", m.updatedAt)
-                    .put("by", m.addedBy ?: JSONObject.NULL)
-                    .put("tags", JSONArray().apply { m.tags.forEach { put(it) } })
-                    .put("place", m.place)
-                    // Nur bei mehreren Tagen; ältere Versionen kennen "end" nicht und zeigen den ersten Tag
-                    .apply { if (m.isRange) put("end", m.lastDay.toEpochDay()) }
-                    .apply { PhotoFrame.encode(m.photos, m.frames)?.let { put("frames", it) } },
-            )
-        }
-    }.toString()
+    fun encode(moments: List<Moment>): String = JsonArray(
+        moments.map { m ->
+            buildJsonObject {
+                put("id", m.id)
+                put("title", m.title)
+                put("date", m.date.toEpochDay())
+                put("note", m.note)
+                // "photo" für ältere Versionen, die nur ein Foto kennen
+                put("photo", m.photoPath)
+                put("photos", stringArray(m.photos))
+                put("remind", m.yearlyReminder)
+                put("rel", m.relationshipId)
+                put("updated", m.updatedAt)
+                put("by", m.addedBy)
+                put("tags", stringArray(m.tags))
+                put("place", m.place)
+                // Nur bei mehreren Tagen; ältere Versionen kennen "end" nicht und zeigen den ersten Tag
+                if (m.isRange) put("end", m.lastDay.toEpochDay())
+                PhotoFrame.encode(m.photos, m.frames)?.let { put("frames", it) }
+            }
+        },
+    ).toString()
 
     /** Unlesbare Einträge werden übersprungen, statt alle Momente zu verlieren. */
     fun decode(json: String?): List<Moment> {
         if (json.isNullOrBlank()) return emptyList()
-        val array = runCatching { JSONArray(json) }.getOrNull() ?: return emptyList()
-        return (0 until array.length()).mapNotNull { i ->
+        val array = runCatching { parseArray(json) }.getOrNull() ?: return emptyList()
+        return array.indices.mapNotNull { i ->
             runCatching {
-                val o = array.getJSONObject(i)
+                val o = array.getObject(i)
                 val photos = decodePhotos(o)
                 Moment(
                     id = o.getString("id"),
@@ -109,7 +109,7 @@ object MomentCodec {
                     addedBy = if (o.isNull("by")) null else o.optString("by").ifBlank { null },
                     tags = decodeTags(o),
                     place = o.optString("place", "").trim(),
-                    frames = PhotoFrame.decode(photos, o.optJSONArray("frames")),
+                    frames = PhotoFrame.decode(photos, o.optArray("frames")),
                     endDate = decodeEnd(o),
                 )
             }.getOrNull()
@@ -117,21 +117,21 @@ object MomentCodec {
     }
 
     /** Enddatum, nur wenn es nach dem ersten Tag liegt; fehlt es (ältere Daten), ist es ein Tag */
-    private fun decodeEnd(o: JSONObject): LocalDate? {
+    private fun decodeEnd(o: JsonObject): LocalDate? {
         if (!o.has("end") || o.isNull("end")) return null
         val start = LocalDate.ofEpochDay(o.getLong("date"))
         return runCatching { LocalDate.ofEpochDay(o.getLong("end")) }.getOrNull()?.takeIf { it.isAfter(start) }
     }
 
-    private fun decodeTags(o: JSONObject): List<String> {
-        val array = o.optJSONArray("tags") ?: return emptyList()
-        return MomentTags.clean((0 until array.length()).map { array.optString(it) })
+    private fun decodeTags(o: JsonObject): List<String> {
+        val array = o.optArray("tags") ?: return emptyList()
+        return MomentTags.clean(array.indices.map { array.optString(it) })
     }
 
     /** Liest "photos"; Daten aus älteren Versionen haben nur ein Foto unter "photo" */
-    private fun decodePhotos(o: JSONObject): List<String> {
-        val array = o.optJSONArray("photos")
-        if (array != null) return (0 until array.length()).mapNotNull { array.optString(it).ifBlank { null } }.distinct()
+    private fun decodePhotos(o: JsonObject): List<String> {
+        val array = o.optArray("photos")
+        if (array != null) return array.indices.mapNotNull { array.optString(it).ifBlank { null } }.distinct()
         return listOfNotNull(if (o.isNull("photo")) null else o.optString("photo").ifBlank { null })
     }
 }
@@ -183,13 +183,13 @@ object MomentMath {
      * Momente auf [day], die schon vorher eingetragen wurden, also wirklich geplant waren.
      * Ein Moment, den man am selben Tag nachträgt, ist keine Überraschung mehr.
      */
-    fun plannedOn(moments: List<Moment>, day: LocalDate, zone: ZoneId = ZoneId.systemDefault()): List<Moment> =
+    fun plannedOn(moments: List<Moment>, day: LocalDate, zone: TimeZone = TimeZone.currentSystemDefault()): List<Moment> =
         moments.filter { m ->
-            m.date == day && m.updatedAt > 0 && Instant.ofEpochMilli(m.updatedAt).atZone(zone).toLocalDate().isBefore(day)
+            m.date == day && m.updatedAt > 0 && dateOfMillis(m.updatedAt, zone).isBefore(day)
         }
 
     /** Tage zwischen [m] und [today]: positiv = vergangen, negativ = in der Zukunft. */
-    fun daysSince(m: Moment, today: LocalDate): Long = ChronoUnit.DAYS.between(m.date, today)
+    fun daysSince(m: Moment, today: LocalDate): Long = daysBetween(m.date, today)
 }
 
 /** Suche und Filter in der Zeitleiste, erst sinnvoll ab einigen Momenten */
@@ -254,16 +254,16 @@ object MemoryPick {
 
     /** Wie lange [date] her ist, in der größten passenden Einheit, z. B. 2 Jahre oder 3 Monate */
     fun ago(date: LocalDate, today: LocalDate): Pair<Span, Int> {
-        val period = java.time.Period.between(date, today)
+        val period = date.periodUntil(today)
         return when {
             period.years > 0 -> Span.YEARS to period.years
-            period.toTotalMonths() > 0 -> Span.MONTHS to period.toTotalMonths().toInt()
-            else -> Span.DAYS to ChronoUnit.DAYS.between(date, today).toInt()
+            period.years * 12 + period.months > 0 -> Span.MONTHS to period.years * 12 + period.months
+            else -> Span.DAYS to daysBetween(date, today).toInt()
         }
     }
 
     /** Springt von Tag zu Tag durch die Liste, damit nicht nur der nächste Moment drankommt */
-    private fun dayIndex(today: LocalDate, size: Int): Int = Math.floorMod(today.toEpochDay() * 7919L, size.toLong()).toInt()
+    private fun dayIndex(today: LocalDate, size: Int): Int = (today.toEpochDay() * 7919L).mod(size.toLong()).toInt()
 }
 
 /** Rückblick auf ein Beziehungsjahr: Nummer des Jahres, Zeitraum und die Momente darin */
@@ -277,7 +277,7 @@ object YearReviewMath {
     fun reviewFor(start: LocalDate, today: LocalDate, moments: List<Moment>): YearReview? {
         val years = fullYears(start, today)
         if (years < 1) return null
-        if (ChronoUnit.DAYS.between(start.plusYears(years.toLong()), today) >= DAYS_SHOWN) return null
+        if (daysBetween(start.plusYears(years.toLong()), today) >= DAYS_SHOWN) return null
         return reviewOf(start, years, moments)
     }
 

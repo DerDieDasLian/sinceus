@@ -1,9 +1,7 @@
 package app.sinceus.data
 
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.MonthDay
-import java.time.temporal.ChronoUnit
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import kotlin.math.floor
 
 /** Lustige Zahlen zu eurer gemeinsamen Zeit, nur aus dem Startdatum berechnet */
@@ -26,7 +24,7 @@ object FunFacts {
     private const val LUNAR_MONTH = 29.530588853
 
     /** Ein bekannter Vollmond als Bezugspunkt: 21. Januar 2000 */
-    private val REFERENCE_FULL_MOON: LocalDate = LocalDate.of(2000, 1, 21)
+    private val REFERENCE_FULL_MOON: LocalDate = LocalDate(2000, 1, 21)
 
     /** Ruhepuls, mit dem die Herzschläge geschätzt werden */
     const val BEATS_PER_MINUTE = 70L
@@ -37,7 +35,8 @@ object FunFacts {
     /** So viele Kilometer legt die Erde pro Tag auf ihrer Bahn um die Sonne zurück */
     const val EARTH_KM_PER_DAY = 2_573_000L
 
-    private val SEASON_STARTS = listOf(MonthDay.of(3, 20), MonthDay.of(6, 21), MonthDay.of(9, 22), MonthDay.of(12, 21))
+    /** Beginn der Jahreszeiten als Monat und Tag */
+    private val SEASON_STARTS = listOf(3 to 20, 6 to 21, 9 to 22, 12 to 21)
 
     /**
      * Alle Zahlen zwischen [start] und [today]; leer, wenn ihr noch nicht zusammen seid. Valentinstage nur bei [love],
@@ -52,22 +51,22 @@ object FunFacts {
         people: List<Person> = emptyList(),
     ): List<Fact> {
         if (!today.isAfter(start)) return emptyList()
-        val days = ChronoUnit.DAYS.between(start, today)
+        val days = daysBetween(start, today)
         val shares = people.mapNotNull { p ->
             val b = p.birthday?.takeIf { it.isBefore(start) } ?: return@mapNotNull null
-            Fact(Kind.LIFE_SHARE, days * 100 / ChronoUnit.DAYS.between(b, today), p.name)
+            Fact(Kind.LIFE_SHARE, days * 100 / daysBetween(b, today), p.name)
         }
         return (
             shares + listOf(
                 Fact(Kind.WEEKENDS, count(start, today) { it.dayOfWeek == DayOfWeek.SATURDAY }),
                 Fact(Kind.FULL_MOONS, fullMoons(start, today)),
-                Fact(Kind.VALENTINES, count(start, today) { it.monthValue == 2 && it.dayOfMonth == 14 }),
-                Fact(Kind.PRIDE_MONTHS, count(start, today) { it.monthValue == 6 && it.dayOfMonth == 1 }),
-                Fact(Kind.HALLOWEENS, count(start, today) { it.monthValue == 10 && it.dayOfMonth == 31 }),
-                Fact(Kind.CHRISTMAS, count(start, today) { it.monthValue == 12 && it.dayOfMonth == 24 }),
+                Fact(Kind.VALENTINES, count(start, today) { it.monthValue == 2 && it.day == 14 }),
+                Fact(Kind.PRIDE_MONTHS, count(start, today) { it.monthValue == 6 && it.day == 1 }),
+                Fact(Kind.HALLOWEENS, count(start, today) { it.monthValue == 10 && it.day == 31 }),
+                Fact(Kind.CHRISTMAS, count(start, today) { it.monthValue == 12 && it.day == 24 }),
                 Fact(Kind.NEW_YEARS, count(start, today) { it.dayOfYear == 1 }),
-                Fact(Kind.FRIDAY_13TH, count(start, today) { it.dayOfMonth == 13 && it.dayOfWeek == DayOfWeek.FRIDAY }),
-                Fact(Kind.SEASONS, count(start, today) { MonthDay.from(it) in SEASON_STARTS }),
+                Fact(Kind.FRIDAY_13TH, count(start, today) { it.day == 13 && it.dayOfWeek == DayOfWeek.FRIDAY }),
+                Fact(Kind.SEASONS, count(start, today) { (it.monthValue to it.day) in SEASON_STARTS }),
                 Fact(Kind.EARTH_KM, days * EARTH_KM_PER_DAY),
                 Fact(Kind.HEARTBEATS, days * 24 * 60 * BEATS_PER_MINUTE),
                 Fact(Kind.BREATHS, days * 24 * 60 * BREATHS_PER_MINUTE),
@@ -88,7 +87,7 @@ object FunFacts {
 
     /** Vollmonde nach [start] bis einschließlich [today], auf den Tag genau gerechnet */
     internal fun fullMoons(start: LocalDate, today: LocalDate): Long {
-        fun cycles(d: LocalDate) = floor(ChronoUnit.DAYS.between(REFERENCE_FULL_MOON, d) / LUNAR_MONTH).toLong()
+        fun cycles(d: LocalDate) = floor(daysBetween(REFERENCE_FULL_MOON, d) / LUNAR_MONTH).toLong()
         return cycles(today) - cycles(start)
     }
 }

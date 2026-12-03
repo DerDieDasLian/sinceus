@@ -24,13 +24,14 @@ import app.sinceus.data.Names
 import app.sinceus.data.PhotoFrame
 import app.sinceus.data.Texts
 import app.sinceus.data.YearReview
+import app.sinceus.data.daysBetween
 import app.sinceus.data.formatNumber
+import app.sinceus.data.isAfter
 import app.sinceus.ui.AppFonts
 import app.sinceus.widget.WidgetPhoto
 import app.sinceus.widget.WidgetText
+import kotlinx.datetime.LocalDate
 import java.io.File
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 
 /**
  * Teilen als Bild: euer Foto mit Namen, Tagen und gemeinsamer Zeit im Hochformat (4:5),
@@ -284,7 +285,7 @@ object ShareCard {
         brand(canvas)
         var y = HEIGHT - MARGIN
 
-        val days = ChronoUnit.DAYS.between(m.date, today)
+        val days = daysBetween(m.date, today)
         val relative = when {
             days == 0L -> context.getString(R.string.today_word)
             days > 0 -> context.resources.getQuantityString(R.plurals.days_ago, days.toInt(), formatNumber(days))

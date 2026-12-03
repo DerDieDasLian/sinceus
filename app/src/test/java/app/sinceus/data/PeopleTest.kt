@@ -4,6 +4,10 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import app.sinceus.notify.Notifier
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -12,8 +16,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.LocalDate
-import java.time.LocalTime
 
 /** Poly-Modus: mehrere Menschen und Beziehungen */
 @RunWith(RobolectricTestRunner::class)
@@ -24,7 +26,7 @@ class PeopleTest {
     private val poly = LoveSettings(
         people = listOf(Person("a", "Alex"), Person("s", "Sam", "they/them", LocalDate.of(1998, 8, 20)), Person("k", "Kim")),
         relationships = listOf(
-            Relationship("r1", listOf("a", "s"), LocalDate.of(2025, 3, 15), LocalTime.of(20, 0)),
+            Relationship("r1", listOf("a", "s"), LocalDate.of(2025, 3, 15), LocalTime(20, 0)),
             Relationship("r2", listOf("a", "k"), LocalDate.of(2024, 6, 1), label = "Nesting", notify = false),
         ),
         selected = ALL_RELATIONSHIPS,
@@ -182,7 +184,7 @@ class PeopleTest {
         assertEquals(listOf("Morgen: 6 Monate"), Notifier.dueToday(context, day, LocalDate.of(2025, 9, 14))!!.second)
 
         // Geplanter Moment: am Tag selbst und vorab
-        val millis = LocalDate.of(2025, 8, 1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val millis = LocalDate.of(2025, 8, 1).atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds()
         val trip = Moment("t", "Urlaub", LocalDate.of(2025, 8, 20), updatedAt = millis)
         val planned = couple.copy(moments = listOf(trip), remindBefore = 1)
         assertEquals(listOf("Morgen: Urlaub"), Notifier.dueToday(context, planned, LocalDate.of(2025, 8, 19))!!.second)

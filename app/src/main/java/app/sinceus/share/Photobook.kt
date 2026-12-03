@@ -19,8 +19,8 @@ import app.sinceus.data.Texts
 import app.sinceus.ui.AppFonts
 import app.sinceus.widget.WidgetPhoto
 import app.sinceus.widget.WidgetText
+import kotlinx.datetime.LocalDate
 import java.io.OutputStream
-import java.time.LocalDate
 
 /**
  * Fotobuch als PDF im Format A5: ein Titelblatt mit eurer Teilen-Karte, danach eine Seite pro Moment

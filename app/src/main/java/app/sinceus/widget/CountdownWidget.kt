@@ -32,9 +32,11 @@ import app.sinceus.data.LoveRepository
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.Moment
 import app.sinceus.data.Texts
+import app.sinceus.data.daysBetween
 import app.sinceus.data.formatNumber
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import app.sinceus.data.isBefore
+import app.sinceus.data.now
+import kotlinx.datetime.LocalDate
 
 /** Countdown bis zum nächsten geplanten Moment, im Stil der Liebeskarte */
 class CountdownWidget : GlanceAppWidget() {
@@ -102,7 +104,7 @@ private fun CountdownContent(settings: LoveSettings) {
                 TextImage(line(hint, body, 12f, SOFT), hint)
                 return@Column
             }
-            val days = ChronoUnit.DAYS.between(today, next.date)
+            val days = daysBetween(today, next.date)
             TextImage(line(next.title, heading, 13f, SOFT), next.title)
             Spacer(GlanceModifier.height(if (flat) 4.dp else 6.dp))
             val numberText = if (days == 0L) context.getString(R.string.widget_today) else formatNumber(days)

@@ -73,10 +73,6 @@ import app.sinceus.data.MAX_PEOPLE
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material3.IconButton
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneOffset
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Home
@@ -88,6 +84,13 @@ import app.sinceus.data.Distance
 import app.sinceus.data.FunFacts
 import app.sinceus.data.Person
 import app.sinceus.data.Relationship
+import app.sinceus.data.minusYears
+import app.sinceus.data.now
+import app.sinceus.data.ofUtcMillis
+import app.sinceus.data.plusDays
+import app.sinceus.data.toUtcMillis
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 private const val STEPS = 7
 
@@ -129,7 +132,7 @@ fun OnboardingScreen(
     var pick by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val date = rememberDatePickerState(
-        initialSelectedDateMillis = settings.startDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+        initialSelectedDateMillis = settings.startDate.toUtcMillis(),
     )
 
     BackHandler(enabled = step > 0) { onStep(step - 1) }
@@ -138,7 +141,7 @@ fun OnboardingScreen(
         when (step) {
             1 -> onNames(names)
             2 -> date.selectedDateMillis?.let {
-                onStartDate(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
+                onStartDate(LocalDate.ofUtcMillis(it))
             }
         }
         if (step == STEPS - 1) onFinish() else onStep(step + 1)
@@ -399,7 +402,7 @@ fun OnboardingScreen(
                             Text(
                                 stringResource(
                                     R.string.time_label,
-                                    Texts.time(context, LocalTime.of(settings.notifyHour, settings.notifyMinute)),
+                                    Texts.time(context, LocalTime(settings.notifyHour, settings.notifyMinute)),
                                 ),
                                 Modifier.padding(start = 8.dp),
                             )
@@ -459,7 +462,7 @@ fun OnboardingScreen(
     if (time) {
         TimeDialog(
             stringResource(R.string.notify_time_title),
-            LocalTime.of(settings.notifyHour, settings.notifyMinute),
+            LocalTime(settings.notifyHour, settings.notifyMinute),
             onDismiss = { time = false },
         ) {
             onNotifyTime(it.hour, it.minute)

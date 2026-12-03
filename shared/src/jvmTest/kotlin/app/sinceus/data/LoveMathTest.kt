@@ -1,9 +1,12 @@
 package app.sinceus.data
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
 
 class LoveMathTest {
 
@@ -62,8 +65,8 @@ class LoveMathTest {
 
     @Test
     fun liveSpan() {
-        val zone = java.time.ZoneOffset.UTC
-        val s = liveSpan(start.atStartOfDay(), java.time.LocalDateTime.of(2025, 8, 15, 12, 46, 33), zone)
+        val zone = TimeZone.UTC
+        val s = liveSpan(start.atTime(0, 0), LocalDateTime(2025, 8, 15, 12, 46, 33), zone)
         assertEquals(listOf(0, 5, 0, 12, 46, 33), listOf(s.years, s.months, s.days, s.hours, s.minutes, s.seconds))
         assertEquals(153, s.totalDays)
         assertEquals(153L * 24 + 12, s.totalHours)
@@ -73,9 +76,9 @@ class LoveMathTest {
     @Test
     fun liveSpanCountdown() {
         val s = liveSpan(
-            java.time.LocalDateTime.of(2025, 8, 15, 22, 0),
-            java.time.LocalDate.of(2025, 8, 17).atStartOfDay(),
-            java.time.ZoneOffset.UTC,
+            LocalDateTime(2025, 8, 15, 22, 0),
+            LocalDate(2025, 8, 17).atTime(0, 0),
+            TimeZone.UTC,
         )
         assertEquals(listOf(0, 0, 1, 2, 0, 0), listOf(s.years, s.months, s.days, s.hours, s.minutes, s.seconds))
     }

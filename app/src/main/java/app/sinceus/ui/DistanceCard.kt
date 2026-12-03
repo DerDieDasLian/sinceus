@@ -31,9 +31,11 @@ import app.sinceus.data.Distance
 import app.sinceus.data.Relationship
 import app.sinceus.data.Texts
 import app.sinceus.data.formatNumber
+import app.sinceus.data.offsetMinutes
 import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toKotlinLocalTime
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.abs
 
@@ -80,7 +82,7 @@ internal fun DistanceCard(r: Relationship, today: LocalDate) {
             )
             if (far != null) {
                 val here = ZoneId.systemDefault()
-                val time = Texts.time(context, now.atZone(far).toLocalTime())
+                val time = Texts.time(context, now.atZone(far).toLocalTime().toKotlinLocalTime())
                 val offset = Distance.offsetMinutes(far, here, now)
                 val diff = when {
                     offset == 0 -> stringResource(R.string.distance_same_time)

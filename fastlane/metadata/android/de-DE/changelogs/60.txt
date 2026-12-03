@@ -1,0 +1,1 @@
+• Unter der Haube umgebaut: Rechnen und Speichern liegen jetzt in einem eigenen Teil, der später auch auf dem iPhone laufen kann. Für dich ändert sich nichts, alle Daten und Sicherungen bleiben wie sie sind.

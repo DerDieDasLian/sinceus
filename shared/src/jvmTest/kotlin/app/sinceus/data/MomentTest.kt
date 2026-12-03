@@ -1,17 +1,17 @@
 package app.sinceus.data
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import java.time.LocalDate
 
-// Robolectric wegen org.json (in reinen JVM-Tests nur als Attrappe vorhanden)
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
 class MomentTest {
     private val firstDate = Moment("a", "Erstes Date", LocalDate.of(2024, 5, 10), "Kino", listOf("/x/a.jpg", "/x/b.jpg"), true)
     private val leap = Moment("b", "Schaltjahr", LocalDate.of(2024, 2, 29), yearlyReminder = true)
@@ -122,9 +122,9 @@ class MomentTest {
     @Test
     fun newJsonKeepsCoverForOlderVersions() {
         // Ältere Versionen lesen nur "photo" und sehen so wenigstens das Titelbild
-        val json = org.json.JSONArray(MomentCodec.encode(listOf(firstDate))).getJSONObject(0)
-        assertEquals("/x/a.jpg", json.getString("photo"))
-        assertEquals(2, json.getJSONArray("photos").length())
+        val json = Json.parseToJsonElement(MomentCodec.encode(listOf(firstDate))).jsonArray[0].jsonObject
+        assertEquals("/x/a.jpg", json["photo"]!!.jsonPrimitive.content)
+        assertEquals(2, json["photos"]!!.jsonArray.size)
     }
 
     @Test
@@ -198,8 +198,8 @@ class MomentTest {
     @Test
     fun plannedMoments() {
         val today = LocalDate.of(2026, 5, 1)
-        val zone = java.time.ZoneOffset.UTC
-        val millis = { d: LocalDate -> d.atStartOfDay(zone).toInstant().toEpochMilli() }
+        val zone = TimeZone.UTC
+        val millis = { d: LocalDate -> d.atStartOfDayIn(zone).toEpochMilliseconds() }
         val trip = Moment("t", "Urlaub", LocalDate.of(2026, 5, 20), updatedAt = millis(LocalDate.of(2026, 4, 1)))
         val party = Moment("p", "Party", LocalDate.of(2026, 5, 3), updatedAt = millis(LocalDate.of(2026, 4, 2)))
         val list = MomentMath.planned(listOf(firstDate, trip, party), today)
@@ -227,21 +227,6 @@ class MomentTest {
         assertNull(YearReviewMath.reviewFor(start, LocalDate.of(2024, 3, 20), moments))
         // Start am 29.02.: Jahrestag am 28.02.
         assertEquals(1, YearReviewMath.reviewFor(LocalDate.of(2024, 2, 29), LocalDate.of(2025, 2, 28), moments)?.year)
-    }
-
-    @Test
-    fun autoBackupKeepsNewestThree() {
-        val names = listOf("since-us-auto-2026-09-01.zip", "since-us-auto-2026-09-22.zip", "since-us-auto-2026-09-08.zip", "since-us-auto-2026-09-15.zip")
-        assertEquals(listOf("since-us-auto-2026-09-01.zip"), AutoBackup.oldOnes(names))
-        assertTrue(AutoBackup.oldOnes(names.take(3)).isEmpty())
-    }
-
-    @Test
-    fun changelogLines() {
-        assertEquals(
-            listOf("Geburtstage", "Suche ab 8 Momenten"),
-            Changelog.parse(listOf("• Geburtstage", "", "  • Suche ab 8 Momenten  ")),
-        )
     }
 
     @Test
