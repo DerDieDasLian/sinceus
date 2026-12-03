@@ -3,14 +3,12 @@ package app.sinceus.data
 import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Instant
 import java.time.ZoneId
-import java.util.Locale
 
 // JSON braucht die echte Android-Umgebung, daher Robolectric
 @RunWith(RobolectricTestRunner::class)
@@ -37,21 +35,27 @@ class DistanceTest {
     }
 
     @Test
-    fun citiesCanBeFound() {
-        val cities = Distance.cities(Locale.GERMANY)
-        assertTrue(cities.any { it.zone == "America/New_York" && it.name == "New York" })
-        assertTrue(cities.filter { Distance.matches(it, "tokyo") }.any { it.zone == "Asia/Tokyo" })
-        assertTrue(cities.none { it.zone.startsWith("Etc/") })
+    fun utcLabelShowsTheOffset() {
+        val summer = Instant.parse("2026-07-01T12:00:00Z")
+        assertEquals("UTC+5", Distance.utcLabel(ZoneId.of("Asia/Yekaterinburg"), summer))
+        assertEquals("UTC+2", Distance.utcLabel(ZoneId.of("Europe/Berlin"), summer))
+        assertEquals("UTC-2:30", Distance.utcLabel(ZoneId.of("America/St_Johns"), summer))
+        assertEquals("UTC+5:30", Distance.utcLabel(ZoneId.of("Asia/Kolkata"), summer))
+        assertEquals("UTC", Distance.utcLabel(ZoneId.of("UTC"), summer))
     }
 
     @Test
     fun relationshipKeepsDistanceSettings() {
-        val r = Relationship("r", listOf("a", "b"), today, distance = true, farZone = "Asia/Tokyo", nextMeeting = today.plusDays(5))
+        val r = Relationship("r", listOf("a", "b"), today, distance = true, farZone = "Asia/Yekaterinburg", farPlace = "Ufa", nextMeeting = today.plusDays(5))
         val back = PeopleCodec.decodeRelationships(PeopleCodec.encodeRelationships(listOf(r)))!!.single()
         assertEquals(r, back)
         val old = PeopleCodec.decodeRelationships("""[{"id":"r","members":["a","b"],"start":0}]""")!!.single()
         assertEquals(false, old.distance)
         assertNull(old.farZone)
+        assertEquals("", old.farPlace)
+        assertNull(old.farPlaceName)
+        assertEquals("Ufa", r.farPlaceName)
+        assertEquals("Tokyo", r.copy(farZone = "Asia/Tokyo", farPlace = "").farPlaceName)
         assertNull(old.nextMeeting)
     }
 }

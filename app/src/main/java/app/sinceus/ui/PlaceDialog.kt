@@ -1,0 +1,277 @@
+package app.sinceus.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.sinceus.R
+import app.sinceus.data.Distance
+import app.sinceus.data.Places
+import app.sinceus.data.utcLabel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.ZoneId
+
+/** Karte mit allen Zeitzonen auf sinceus.de, für alle, die ihre Zeitzone nicht kennen */
+private fun mapUrl(language: String) =
+    if (language == "de") "https://sinceus.de/timezones-de.html" else "https://sinceus.de/timezones.html"
+
+/**
+ * Auswahl des Orts der anderen Seite: Suche in der eingebauten Städteliste. Wer seinen Ort nicht
+ * findet, legt ihn selbst an (Name, Land und Zeitzone). [onPick] bekommt Zeitzone und Ortsnamen,
+ * null = gleiche Zeit wie hier.
+ */
+@Composable
+internal fun ZoneDialog(current: String?, currentPlace: String?, onDismiss: () -> Unit, onPick: (String?, String) -> Unit) {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    var places by remember { mutableStateOf<List<Places.Place>?>(null) }
+    LaunchedEffect(Unit) { places = Places.load(context) }
+    var query by remember { mutableStateOf("") }
+    var own by remember { mutableStateOf(false) }
+    val now = remember { Instant.now() }
+    val hits by produceState(emptyList<Places.Hit>(), query, places) {
+        val list = places ?: return@produceState
+        delay(120) // erst suchen, wenn kurz nicht getippt wird
+        value = withContext(Dispatchers.Default) { Places.search(list, query) }
+    }
+    val clear = ListItemDefaults.colors(containerColor = Color.Transparent)
+
+    if (own && places != null) {
+        OwnPlaceDialog(
+            initialName = query.trim(),
+            places = places!!,
+            onDismiss = { own = false },
+            onSave = { zone, name -> onPick(zone, name) },
+        )
+        return
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.distance_zone)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    query,
+                    { query = it },
+                    placeholder = { Text(stringResource(R.string.distance_zone_search)) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (places == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    if (query.isBlank()) {
+                        item {
+                            ListItem(
+                                headlineContent = { Text(stringResource(R.string.distance_zone_none)) },
+                                trailingContent = { RadioButton(selected = current == null, onClick = { onPick(null, "") }) },
+                                colors = clear,
+                                modifier = Modifier.clickable { onPick(null, "") },
+                            )
+                        }
+                        if (current != null) {
+                            item {
+                                ListItem(
+                                    headlineContent = { Text(currentPlace ?: Distance.cityName(current)) },
+                                    supportingContent = { Text(Distance.utcLabel(ZoneId.of(current), now)) },
+                                    trailingContent = { RadioButton(selected = true, onClick = onDismiss) },
+                                    colors = clear,
+                                    modifier = Modifier.clickable(onClick = onDismiss),
+                                )
+                            }
+                        }
+                    }
+                    items(hits) { hit ->
+                        val p = hit.place
+                        ListItem(
+                            headlineContent = { Text(hit.shown) },
+                            supportingContent = {
+                                Text(Places.countryName(p.country, locale) + " · " + Distance.utcLabel(ZoneId.of(p.zone), now))
+                            },
+                            colors = clear,
+                            modifier = Modifier.clickable { onPick(p.zone, hit.shown) },
+                        )
+                    }
+                    if (places != null) {
+                        item {
+                            ListItem(
+                                headlineContent = {
+                                    Text(
+                                        stringResource(if (query.isBlank()) R.string.distance_place_own else R.string.distance_place_missing),
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                },
+                                leadingContent = { Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary) },
+                                colors = clear,
+                                modifier = Modifier.clickable { own = true },
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Eigener Ort: Name eingeben, Land wählen, und bei Ländern mit mehreren Zeitzonen die passende */
+@Composable
+private fun OwnPlaceDialog(initialName: String, places: List<Places.Place>, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    var name by remember { mutableStateOf(initialName) }
+    var country by remember { mutableStateOf<String?>(null) }
+    var zone by remember { mutableStateOf<String?>(null) }
+    var pickCountry by remember { mutableStateOf(false) }
+    val now = remember { Instant.now() }
+    val zones = remember(country) {
+        country?.let { c ->
+            Places.zonesOf(places, c).sortedBy { ZoneId.of(it.zone).rules.getOffset(now).totalSeconds }
+        }.orEmpty()
+    }
+    LaunchedEffect(zones) { zone = zones.singleOrNull()?.zone }
+    val clear = ListItemDefaults.colors(containerColor = Color.Transparent)
+
+    if (pickCountry) {
+        CountryDialog(places, onDismiss = { pickCountry = false }) {
+            country = it
+            pickCountry = false
+        }
+        return
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.distance_place_own)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    name,
+                    { name = it.take(40) },
+                    label = { Text(stringResource(R.string.distance_place_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.distance_place_country)) },
+                    supportingContent = {
+                        Text(
+                            country?.let { Places.countryName(it, locale) } ?: stringResource(R.string.distance_place_country_pick),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    },
+                    colors = clear,
+                    modifier = Modifier.clickable { pickCountry = true },
+                )
+                if (zones.size > 1) {
+                    Text(stringResource(R.string.distance_place_zone), style = MaterialTheme.typography.titleSmall)
+                    LazyColumn(Modifier.heightIn(max = 220.dp)) {
+                        items(zones, key = { it.zone }) { z ->
+                            ListItem(
+                                headlineContent = { Text(Distance.utcLabel(ZoneId.of(z.zone), now)) },
+                                supportingContent = { Text(z.city) },
+                                trailingContent = { RadioButton(selected = zone == z.zone, onClick = { zone = z.zone }) },
+                                colors = clear,
+                                modifier = Modifier.clickable { zone = z.zone },
+                            )
+                        }
+                    }
+                } else if (zones.size == 1) {
+                    Text(
+                        stringResource(R.string.distance_place_zone) + ": " + Distance.utcLabel(ZoneId.of(zones[0].zone), now),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+                Box(Modifier.fillMaxWidth()) {
+                    TextButton(onClick = { Feedback.openWeb(context, mapUrl(locale.language)) }) {
+                        Icon(Icons.Rounded.Map, null)
+                        Text(stringResource(R.string.distance_place_map), Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            val z = zone
+            TextButton(
+                enabled = name.isNotBlank() && z != null,
+                onClick = { if (z != null) onSave(z, name.trim()) },
+            ) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Länderauswahl mit Suchfeld, Namen in der Sprache der App */
+@Composable
+private fun CountryDialog(places: List<Places.Place>, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val countries = remember(locale) { Places.countries(places, locale).map { it to Places.countryName(it, locale) } }
+    var query by remember { mutableStateOf("") }
+    val shown = remember(query, countries) {
+        val q = Places.fold(query)
+        countries.filter { (code, name) -> q.isEmpty() || Places.fold(name).contains(q) || code.equals(q, ignoreCase = true) }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.distance_place_country_pick)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    query,
+                    { query = it },
+                    placeholder = { Text(stringResource(R.string.distance_place_country_search)) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(shown, key = { it.first }) { (code, name) ->
+                        ListItem(
+                            headlineContent = { Text(name) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable { onPick(code) },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}

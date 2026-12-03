@@ -373,3 +373,29 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .skip { position: fixed; top: 12px; left: 12px; z-index: 40; padding: 10px 18px; border-radius: 999px;
   background: var(--fg); color: var(--bg); font-weight: 600; text-decoration: none; transform: translateY(-200%); }
 .skip:focus { transform: none; }
+
+/* Zeitzonen-Seite (timezones.html, timezones-de.html) */
+.doc.tz { max-width: 960px; }
+.tz-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tz-search { width: 100%; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 999px; padding: 14px 20px; margin-top: 8px; }
+.tz-search:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tz-results { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.tz-results button { width: 100%; text-align: left; font: inherit; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 18px; padding: 10px 16px; cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.tz-results button:hover, .tz-results button:focus-visible { background: var(--accent-soft); }
+.tz-results button span { color: var(--muted); font-size: .92rem; }
+.tz-note { color: var(--muted); }
+.tz-hint { margin-top: 1.6rem; }
+.tz-map { position: relative; aspect-ratio: 360 / 144; color: var(--accent); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 20px; overflow: hidden; cursor: crosshair; }
+.tz-map svg { display: block; width: 100%; height: 100%; }
+.tz-marker { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--fg);
+  box-shadow: 0 0 0 4px var(--bg); pointer-events: none; }
+.tz-card { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px 22px; }
+.tz-card h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.tz-card dl { margin: 0; display: grid; gap: 2px; }
+.tz-card dt { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+.tz-card dd { margin: 0; }
+.tz-card .tz-big { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; }
+.tz-source { font-size: .85rem; margin-top: 1.6rem; }

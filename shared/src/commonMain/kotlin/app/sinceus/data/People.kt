@@ -78,6 +78,8 @@ data class Relationship(
     val distance: Boolean = false,
     /** Zeitzone am anderen Ort, z. B. „America/New_York“, null = wie hier */
     val farZone: String? = null,
+    /** Name des Orts dort, z. B. „Ufa“, leer = Name der Zeitzone */
+    val farPlace: String = "",
     /** Nächstes Treffen, null = keins eingetragen */
     val nextMeeting: LocalDate? = null,
     /** Wie man zueinander reist, nur für das Symbol der Fernbeziehung */
@@ -103,6 +105,9 @@ data class Relationship(
 
     /** Übernimmt die gemeinsamen Angaben von [other], die eigenen Einstellungen bleiben */
     fun withSharedFrom(other: Relationship): Relationship = other.copy(label = label, notify = notify, color = color)
+
+    /** Name des Orts am anderen Ende, null = keine Zeitzone eingetragen */
+    val farPlaceName: String? get() = farZone?.let { zone -> farPlace.ifBlank { Distance.cityName(zone) } }
 
     val startDateTime: LocalDateTime get() = startDate.atTime(startTime ?: LocalTime.MIDNIGHT)
 
@@ -188,6 +193,8 @@ object PeopleCodec {
                 put("notify", r.notify)
                 put("distance", r.distance)
                 put("farZone", r.farZone)
+                // Nur wenn gesetzt, damit ältere Daten genau gleich bleiben
+                if (r.farPlace.isNotEmpty()) put("farPlace", r.farPlace)
                 put("meeting", r.nextMeeting?.toEpochDay())
                 put("travel", r.travel.id)
                 put("kind", r.kind.id)
@@ -215,6 +222,7 @@ object PeopleCodec {
                     notify = o.optBoolean("notify", true),
                     distance = o.optBoolean("distance", false),
                     farZone = if (o.isNull("farZone")) null else o.optString("farZone").takeIf { Distance.isZone(it) },
+                    farPlace = o.optString("farPlace", "").trim().take(MAX_NAME),
                     nextMeeting = if (o.isNull("meeting")) null else LocalDate.ofEpochDay(o.getLong("meeting")),
                     travel = Travel.of(o.optString("travel")),
                     kind = RelationKind.of(o.optString("kind")),

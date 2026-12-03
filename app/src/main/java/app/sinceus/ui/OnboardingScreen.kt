@@ -80,7 +80,6 @@ import androidx.compose.material.icons.rounded.Public
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import app.sinceus.data.Distance
 import app.sinceus.data.FunFacts
 import app.sinceus.data.Person
 import app.sinceus.data.Relationship
@@ -271,7 +270,7 @@ fun OnboardingScreen(
                             ) {
                                 Icon(Icons.Rounded.Public, null)
                                 Text(
-                                    rel.farZone?.let(Distance::cityName) ?: stringResource(R.string.distance_zone),
+                                    rel.farPlaceName ?: stringResource(R.string.distance_zone),
                                     Modifier.padding(start = 8.dp),
                                 )
                             }
@@ -471,8 +470,12 @@ fun OnboardingScreen(
     }
     val current = pick
     when {
-        current == "zone" -> ZoneDialog(current = settings.relationships.first().farZone, onDismiss = { pick = null }) {
-            onSaveRelationship(settings.relationships.first().copy(farZone = it))
+        current == "zone" -> ZoneDialog(
+            current = settings.relationships.first().farZone,
+            currentPlace = settings.relationships.first().farPlaceName,
+            onDismiss = { pick = null },
+        ) { zone, place ->
+            onSaveRelationship(settings.relationships.first().copy(farZone = zone, farPlace = place))
             pick = null
         }
         current == "meet" -> DateDialog(
