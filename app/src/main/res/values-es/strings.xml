@@ -776,4 +776,15 @@
     <string name="support_notice_text">La aplicación se mantiene gratis. Si lo deseas, puedes apoyar con los costos del proyecto en Open Collective:</string>
     <string name="support_notice_where">Sólo los gastos del proyecto, no el tiempo de trabajo. Cada gasto es público. Siempre puedes encontrarlo en la Configuración, justo abajo de \"Acerca de la aplicación\".</string>
     <string name="how_made">Cómo se desarrolla la aplicación</string>
+    <string name="credit_brand">Un proyecto de</string>
+    <string name="distance_place_own">Agrega tu propio sitio</string>
+    <string name="distance_place_missing">¿No está en la lista? Agrega tu propio sitio</string>
+    <string name="distance_place_name">Nombre del sitio</string>
+    <string name="distance_place_country">País</string>
+    <string name="distance_place_country_pick">Elige un país</string>
+    <string name="distance_place_country_search">Busca un país</string>
+    <string name="distance_place_zone">Zona horaria</string>
+    <string name="distance_place_map">¿No está seguro? Búscalo en el mapa</string>
+    <string name="licenses_cities">Datos de la ciudad</string>
+    <string name="licenses_cities_text">Los nombres de las ciudades y sus zonas horarias vienen de GeoNames (geonames.org) bajo la licencia Creative Commons Attribution 4.0.</string>
 </resources>
