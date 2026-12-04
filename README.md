@@ -33,9 +33,9 @@ I started it because the app that I and everyone I know used no longer exists. I
 
 Every feature, fix and reply here comes from one person who really cares about this app. Because it is just me, answers and new features can sometimes take a little while, so thank you for your patience and for being here.
 
-Since Us is part of **whirlybyte**, the new home for my apps. Its own website is coming soon at whirlybyte.dev.
+Since Us is part of **whirlybyte**, the new home for my apps. Its website is now online at [whirlybyte.dev](https://whirlybyte.dev).
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/whirlybyte-dark.svg"><img src=".github/readme/whirlybyte-light.svg" width="210" alt="whirlybyte logo: a cute green alien next to the word whirlybyte"></picture>
+<a href="https://whirlybyte.dev"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/whirlybyte-dark.svg"><img src=".github/readme/whirlybyte-light.svg" width="210" alt="whirlybyte logo: a cute green alien next to the word whirlybyte"></picture></a>
 
 ## Why Since Us
 
