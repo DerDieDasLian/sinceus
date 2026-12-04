@@ -422,5 +422,5 @@ section#about { padding-bottom: 0; }
   .about { grid-template-columns: 1fr; gap: 22px; padding: 28px 22px; }
   .about-avatar { width: 88px; height: 88px; font-size: 2.6rem; }
 }
-footer .brand-by { display: inline-flex; align-items: center; gap: 10px; }
+footer .brand-by { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
 footer .brand-by img { height: 40px; width: auto; display: block; }
