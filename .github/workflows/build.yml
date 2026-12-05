@@ -40,7 +40,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
       - name: Tests
-        run: ./gradlew testGithubDebugUnitTest :shared:jvmTest
+        run: ./gradlew testGithubDebugUnitTest :shared:jvmTest :ui:compileKotlinJvm
       - name: Build all variants
         run: ./gradlew assembleGithubRelease assembleFdroidRelease bundlePlayRelease
       # Findet z. B. Aufrufe, die auf älteren Android-Versionen abstürzen, und kaputte Platzhalter

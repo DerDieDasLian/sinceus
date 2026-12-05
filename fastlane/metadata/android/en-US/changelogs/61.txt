@@ -1,1 +1,3 @@
 • At the very bottom of the settings you can now see which project Since Us belongs to: whirlybyte, the new home for my apps. Its own website is coming soon at whirlybyte.dev.
+
+• Under the hood: backups are now read by the shared part that the upcoming iPhone version uses too. Nothing changes for you, all backups restore just like before.
