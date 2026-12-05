@@ -916,26 +916,37 @@ private fun Credit() {
         )
         Text(stringResource(R.string.credit_after), style = style, color = color)
     }
+    val context = LocalContext.current
     Row(
         Modifier
             .fillMaxWidth()
             .padding(top = 6.dp),
         horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            stringResource(R.string.credit_brand),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Image(
-            painterResource(R.drawable.whirlybyte_mascot),
-            contentDescription = null,
-            modifier = Modifier
-                .padding(start = 6.dp, end = 3.dp)
-                .size(24.dp),
-        )
-        Image(painterResource(R.drawable.whirlybyte_wordmark), contentDescription = "whirlybyte")
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(
+                    onClickLabel = stringResource(R.string.credit_brand_open),
+                    role = Role.Button,
+                ) { Feedback.openWeb(context, "https://whirlybyte.dev") }
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.credit_brand),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Image(
+                painterResource(R.drawable.whirlybyte_mascot),
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(start = 6.dp, end = 3.dp)
+                    .size(24.dp),
+            )
+            Image(painterResource(R.drawable.whirlybyte_wordmark), contentDescription = "whirlybyte")
+        }
     }
 }
 

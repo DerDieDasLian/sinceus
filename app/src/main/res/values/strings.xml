@@ -263,6 +263,7 @@
     <string name="credit_heart">love</string>
     <string name="credit_after" translatable="false">by Lian</string>
     <string name="credit_brand">A project by</string>
+    <string name="credit_brand_open">Open whirlybyte.dev</string>
     <string name="reset_summary">Run setup again or delete everything</string>
     <string name="reset_intro">Careful: these steps change or delete your data. Save a backup first if you want to keep anything.</string>
     <string name="reset_backup_summary">Recommended before you start over</string>
