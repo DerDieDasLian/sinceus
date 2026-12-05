@@ -82,6 +82,8 @@ data class Relationship(
     val farPlace: String = "",
     /** Nächstes Treffen, null = keins eingetragen */
     val nextMeeting: LocalDate? = null,
+    /** Hinweis „Tragt euer nächstes Treffen ein“ zeigen, solange keins eingetragen ist (nur auf diesem Gerät) */
+    val meetingHint: Boolean = true,
     /** Wie man zueinander reist, nur für das Symbol der Fernbeziehung */
     val travel: Travel = Travel.PLANE,
     /** Liebe, Freundschaft oder Familie; ändert nur Texte und Symbol */
@@ -99,12 +101,12 @@ data class Relationship(
 ) {
     /**
      * Was beim Abgleich mit anderen Geräten gilt: Menschen, Daten, Fernbeziehung, Art und Titel.
-     * Bezeichnung, Mitteilungen und Farbe bleiben auf jedem Gerät, wie man sie dort eingestellt hat.
+     * Bezeichnung, Mitteilungen, Farbe und der Treffen-Hinweis bleiben auf jedem Gerät, wie man sie dort eingestellt hat.
      */
-    val shared: Relationship get() = copy(label = "", notify = true, color = null, updatedAt = 0)
+    val shared: Relationship get() = copy(label = "", notify = true, color = null, meetingHint = true, updatedAt = 0)
 
     /** Übernimmt die gemeinsamen Angaben von [other], die eigenen Einstellungen bleiben */
-    fun withSharedFrom(other: Relationship): Relationship = other.copy(label = label, notify = notify, color = color)
+    fun withSharedFrom(other: Relationship): Relationship = other.copy(label = label, notify = notify, color = color, meetingHint = meetingHint)
 
     /** Name des Orts am anderen Ende, null = keine Zeitzone eingetragen */
     val farPlaceName: String? get() = farZone?.let { zone -> farPlace.ifBlank { Distance.cityName(zone) } }
@@ -196,6 +198,7 @@ object PeopleCodec {
                 // Nur wenn gesetzt, damit ältere Daten genau gleich bleiben
                 if (r.farPlace.isNotEmpty()) put("farPlace", r.farPlace)
                 put("meeting", r.nextMeeting?.toEpochDay())
+                if (!r.meetingHint) put("meetingHint", false)
                 put("travel", r.travel.id)
                 put("kind", r.kind.id)
                 put("before", r.before?.id)
@@ -224,6 +227,7 @@ object PeopleCodec {
                     farZone = if (o.isNull("farZone")) null else o.optString("farZone").takeIf { Distance.isZone(it) },
                     farPlace = o.optString("farPlace", "").trim().take(MAX_NAME),
                     nextMeeting = if (o.isNull("meeting")) null else LocalDate.ofEpochDay(o.getLong("meeting")),
+                    meetingHint = o.optBoolean("meetingHint", true),
                     travel = Travel.of(o.optString("travel")),
                     kind = RelationKind.of(o.optString("kind")),
                     before = if (o.isNull("before")) null else RelationKind.entries.firstOrNull { it.id == o.optString("before") },

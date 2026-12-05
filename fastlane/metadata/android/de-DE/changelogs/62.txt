@@ -1,0 +1,2 @@
+• Fernbeziehung: Die Karte auf der Übersicht lässt sich antippen, um das nächste Treffen direkt einzutragen oder zu ändern.
+• Der Hinweis „nächstes Treffen eintragen“ lässt sich über das X ausblenden. Zurückholen geht in der Beziehung unter Fernbeziehung.

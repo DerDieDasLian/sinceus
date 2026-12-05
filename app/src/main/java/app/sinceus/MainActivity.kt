@@ -451,6 +451,7 @@ class MainActivity : ComponentActivity() {
                                         photobookSaver.launch(app.sinceus.share.Photobook.fileName(this@MainActivity, today))
                                     },
                                     onSelect = vm::setSelected,
+                                    onSaveRelationship = vm::saveRelationship,
                                     jumpTo = homeJump,
                                     onJumped = { homeJump = null },
                                 )

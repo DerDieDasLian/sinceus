@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Public
@@ -298,6 +299,17 @@ internal fun RelationshipPage(
                         leadingContent = { Icon(Icons.Rounded.Event, null) },
                         colors = clear,
                         modifier = Modifier.clickable { pick = "meet" },
+                    )
+                    Divider()
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.distance_hint)) },
+                        supportingContent = { Text(stringResource(R.string.distance_hint_summary)) },
+                        leadingContent = { Icon(Icons.Rounded.Lightbulb, null) },
+                        trailingContent = { Switch(checked = draft.meetingHint, onCheckedChange = null) },
+                        colors = clear,
+                        modifier = Modifier.toggleable(value = draft.meetingHint, role = Role.Switch) {
+                            draft = draft.copy(meetingHint = it)
+                        },
                     )
                 }
             }
