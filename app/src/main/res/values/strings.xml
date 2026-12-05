@@ -493,6 +493,8 @@
     <string name="distance_place_country_pick">Choose a country</string>
     <string name="distance_place_country_search">Search for a country</string>
     <string name="distance_place_zone">Time zone</string>
+    <string name="distance_place_zone_other">Choose another time zone</string>
+    <string name="distance_place_zone_search">Search for a city or UTC+5</string>
     <string name="distance_place_map">Not sure? Look it up on the map</string>
     <string name="distance_meeting">Next meeting</string>
     <string name="distance_no_meeting">Tap here to add your next meeting</string>
