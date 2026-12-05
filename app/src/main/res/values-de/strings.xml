@@ -490,7 +490,10 @@
     <string name="distance_place_zone">Zeitzone</string>
     <string name="distance_place_map">Nicht sicher? Auf der Karte nachsehen</string>
     <string name="distance_meeting">Nächstes Treffen</string>
-    <string name="distance_no_meeting">Tragt euer nächstes Treffen in den Einstellungen unter Menschen &amp; Beziehungen ein</string>
+    <string name="distance_no_meeting">Tippt hier, um euer nächstes Treffen einzutragen</string>
+    <string name="distance_hint_hide">Hinweis ausblenden</string>
+    <string name="distance_hint">Hinweis ohne Treffen</string>
+    <string name="distance_hint_summary">Auf der Übersicht daran erinnern, das nächste Treffen einzutragen, solange keins eingetragen ist</string>
     <string name="distance_today">Heute seht ihr euch</string>
     <string name="distance_time">In %1$s ist es gerade %2$s</string>
     <string name="distance_later">%1$s später als hier</string>

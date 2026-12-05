@@ -19,6 +19,7 @@ class PeopleCodecTest {
             "r2", listOf("a", "s"), LocalDate(2024, 6, 1), label = "Nesting", notify = false, distance = true,
             farZone = "Asia/Tokyo", nextMeeting = LocalDate(2026, 1, 2), travel = Travel.TRAIN, kind = RelationKind.FRIENDS,
             before = RelationKind.FAMILY, beforeStart = LocalDate(2020, 1, 1), startTitle = "Wir", color = 3,
+            meetingHint = false,
         ),
     )
 
@@ -28,6 +29,16 @@ class PeopleCodecTest {
         assertEquals(relationships, PeopleCodec.decodeRelationships(PeopleCodec.encodeRelationships(relationships)))
         assertNull(PeopleCodec.decodePeople(null))
         assertNull(PeopleCodec.decodeRelationships("kaputt"))
+    }
+
+    /** Der Treffen-Hinweis gilt nur auf diesem Gerät und wird beim Abgleich nicht überschrieben */
+    @Test
+    fun meetingHintStaysOnThisDevice() {
+        val mine = relationships[1]
+        val theirs = mine.copy(meetingHint = true, nextMeeting = LocalDate(2026, 2, 3))
+        assertEquals(mine.shared, mine.copy(meetingHint = true).shared)
+        assertEquals(false, mine.withSharedFrom(theirs).meetingHint)
+        assertEquals(LocalDate(2026, 2, 3), mine.withSharedFrom(theirs).nextMeeting)
     }
 
     /** So hat die App bis Version 3.6 mit org.json gespeichert */
@@ -46,6 +57,7 @@ class PeopleCodecTest {
         assertEquals(LocalDate(2025, 3, 15), rel.startDate)
         assertEquals(LocalTime(20, 0), rel.startTime)
         assertTrue(rel.notify)
+        assertTrue(rel.meetingHint)
         assertEquals(Travel.PLANE, rel.travel)
         assertEquals(RelationKind.LOVE, rel.kind)
         assertNull(rel.farZone)
