@@ -17,7 +17,7 @@ object AppLanguage {
     /** "" = wie das Handy, danach die Sprachen aus appLanguages in app/build.gradle.kts */
     val OPTIONS = listOf("") + BuildConfig.APP_LANGUAGES.split(",")
 
-    /** Wie weit eine Sprache übersetzt ist (0 bis 100), berechnet beim Bauen. Englisch ist die Ausgangssprache. */
+    /** Wie weit eine Sprache übersetzt ist (0 bis 100), berechnet beim Bauen. Englisch ist die Ausgangssprache und steht immer auf 100. */
     val PROGRESS: Map<String, Int> = BuildConfig.APP_LANGUAGE_PROGRESS.split(",")
         .mapNotNull { entry -> entry.split("=").takeIf { it.size == 2 }?.let { (tag, pct) -> pct.toIntOrNull()?.let { tag to it } } }
         .toMap()

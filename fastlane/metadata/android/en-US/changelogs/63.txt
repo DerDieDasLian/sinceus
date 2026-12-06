@@ -1,0 +1,1 @@
+• English now also shows its translation progress (100%) in the language picker, like every other language.
