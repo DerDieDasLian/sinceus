@@ -1,1 +1,1 @@
-• English now also shows its translation progress (100%) in the language picker, like every other language.
+• The language picker no longer shows a percentage for German, just like English. Both are written directly, not translated.

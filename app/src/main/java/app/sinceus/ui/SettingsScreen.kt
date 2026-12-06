@@ -1588,7 +1588,7 @@ private fun LanguageDialog(current: String, onDismiss: () -> Unit, onPick: (Stri
                         RadioButton(selected = tag == current, onClick = null, modifier = Modifier.padding(14.dp))
                         Text(languageLabel(tag), Modifier.weight(1f))
                         // Wie weit die Übersetzung ist, damit man sieht, wenn eine Sprache hinterherhinkt
-                        AppLanguage.PROGRESS[tag]?.let { pct ->
+                        AppLanguage.PROGRESS[tag]?.takeIf { tag !in AppLanguage.SOURCE }?.let { pct ->
                             Text(
                                 NumberFormat.getPercentInstance(LocalConfiguration.current.locales[0]).format(pct / 100.0),
                                 style = MaterialTheme.typography.bodySmall,

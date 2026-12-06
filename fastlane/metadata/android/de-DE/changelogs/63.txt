@@ -1,1 +1,1 @@
-• Englisch zeigt in der Sprachauswahl jetzt auch seinen Übersetzungsstand (100 %), wie alle anderen Sprachen.
+• Die Sprachauswahl zeigt bei Deutsch keine Prozentzahl mehr, genau wie bei Englisch. Beide Sprachen werden direkt geschrieben, nicht übersetzt.
