@@ -2,34 +2,58 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://sinceus.de/</loc>
+    <lastmod>2026-12-04</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://sinceus.de/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://sinceus.de/index-de.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sinceus.de/"/>
   </url>
   <url>
     <loc>https://sinceus.de/index-de.html</loc>
+    <lastmod>2026-12-04</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://sinceus.de/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://sinceus.de/index-de.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sinceus.de/"/>
   </url>
   <url>
     <loc>https://sinceus.de/privacy-en.html</loc>
+    <lastmod>2026-11-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://sinceus.de/privacy-en.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://sinceus.de/privacy-de.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sinceus.de/privacy-en.html"/>
   </url>
   <url>
     <loc>https://sinceus.de/privacy-de.html</loc>
+    <lastmod>2026-11-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://sinceus.de/privacy-en.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://sinceus.de/privacy-de.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sinceus.de/privacy-en.html"/>
   </url>
   <url>
     <loc>https://sinceus.de/timezones.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://sinceus.de/timezones.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://sinceus.de/timezones-de.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sinceus.de/timezones.html"/>
   </url>
   <url>
     <loc>https://sinceus.de/timezones-de.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://sinceus.de/timezones.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://sinceus.de/timezones-de.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sinceus.de/timezones.html"/>
+  </url>
+  <url>
+    <loc>https://sinceus.de/legal-notice.html</loc>
+    <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sinceus.de/legal-notice.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://sinceus.de/impressum.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sinceus.de/legal-notice.html"/>
+  </url>
+  <url>
+    <loc>https://sinceus.de/impressum.html</loc>
+    <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sinceus.de/legal-notice.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://sinceus.de/impressum.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sinceus.de/legal-notice.html"/>
   </url>
 </urlset>

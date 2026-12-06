@@ -263,4 +263,7 @@
     </plurals>
     <string name="slideshow_hint">Vaš zahałoŭny vidarys pieraklučajecca pamiž hałoŭnym fota i hetymi fota kožnyja niekalki sekund.</string>
     <string name="slideshow_empty">Pakul što niama fota. Dadajcie niekalki, kab stvaryć slide-show.</string>
+    <string name="slideshow_add">Dadać fota</string>
+    <string name="slideshow_remove">Prybrać fota</string>
+    <string name="section_backup">Rezervovaje kapijavańnie</string>
 </resources>

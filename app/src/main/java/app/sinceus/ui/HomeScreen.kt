@@ -127,6 +127,8 @@ fun HomeScreen(
     onPhotobook: (List<app.sinceus.data.Moment>) -> Unit = {},
     /** Andere Beziehung zeigen (Poly-Modus), [app.sinceus.data.ALL_RELATIONSHIPS] = alle */
     onSelect: (String) -> Unit = {},
+    /** Beziehung speichern, z. B. das nächste Treffen aus der Fernbeziehungs-Karte */
+    onSaveRelationship: (app.sinceus.data.Relationship) -> Unit = {},
     /** Von einer App-Abkürzung: "live" springt zum Live-Zähler */
     jumpTo: String? = null,
     onJumped: () -> Unit = {},
@@ -161,7 +163,7 @@ fun HomeScreen(
                 HomePage.Overview -> if (settings.showAll) {
                     PolyOverview(settings, today, onSelect)
                 } else {
-                    Overview(settings, today, onSelect, onOpenRecap = { recapYear = it })
+                    Overview(settings, today, onSelect, onSaveRelationship, onOpenRecap = { recapYear = it })
                 }
                 HomePage.Live -> LiveScreen(settings, active = pager.currentPage == page)
                 HomePage.Moments -> MomentsScreen(
@@ -272,7 +274,13 @@ private fun ModeSwitch(selected: Int, pages: List<HomePage>, onSelect: (Int) -> 
 }
 
 @Composable
-private fun Overview(settings: LoveSettings, today: LocalDate, onSelect: (String) -> Unit, onOpenRecap: (Int) -> Unit) {
+private fun Overview(
+    settings: LoveSettings,
+    today: LocalDate,
+    onSelect: (String) -> Unit,
+    onSaveRelationship: (app.sinceus.data.Relationship) -> Unit,
+    onOpenRecap: (Int) -> Unit,
+) {
     val start = settings.startDate
     val kind = settings.relationship.kind
     val together = LoveMath.together(start, today)
@@ -328,7 +336,7 @@ private fun Overview(settings: LoveSettings, today: LocalDate, onSelect: (String
 
             if (todays.isNotEmpty()) TodayBanner(todays.map { Texts.milestoneMessage(context, it) })
 
-            if (settings.relationship.distance) DistanceCard(settings.relationship, today)
+            if (settings.relationship.distance) DistanceCard(settings.relationship, today, onSaveRelationship)
 
             review?.let {
                 YearReviewCard(it, withMoments = settings.showMoments, onOpen = { onOpenRecap(it.year) }) {

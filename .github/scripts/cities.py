@@ -3,7 +3,8 @@
 Baut die Städtelisten für die Fernbeziehung aus den freien GeoNames-Daten (geonames.org, CC BY 4.0).
 
 - App: app/src/main/assets/cities.txt, alle Orte ab 15.000 Einwohnern (cities15000)
-- Website: docs/tz/cities-<buchstabe>.json, alle Orte ab 500 Einwohnern (cities500)
+- Website: docs/tz/cities-<buchstabe>.json, alle Orte ab 500 Einwohnern (cities500),
+  und docs/tz/labels.json, größere Städte als Beschriftung der Karte
 
 Ohne Angaben lädt das Skript beide Dateien von download.geonames.org. Zum Auffrischen einfach neu
 ausführen und das Ergebnis committen. Die App lädt nichts aus dem Internet, die Liste steckt in der APK.
@@ -23,6 +24,8 @@ APP_OUT = ROOT / "app/src/main/assets/cities.txt"
 WEB_OUT = ROOT / "docs/tz"
 # Andere Namen nur für größere Städte, sonst wird die App zu groß
 ALT_MIN = 100_000
+# Beschriftung der Website-Karte: Städte ab dieser Größe
+LABEL_MIN = 150_000
 URL = "https://download.geonames.org/export/dump/{}.zip"
 
 
@@ -126,7 +129,17 @@ def build_web(rows: list[list[str]]) -> None:
     print(f"Website: {len(rows)} Orte in {len(chunks)} Teilen, {total // 1024} KB")
 
 
+def build_labels(rows: list[list[str]]) -> None:
+    """Größere Städte als Beschriftung der Karte auf der Website, die größten zuerst"""
+    labels = [[r[1], round(float(r[4]), 2), round(float(r[5]), 2)] for r in rows if int(r[14] or 0) >= LABEL_MIN]
+    path = WEB_OUT / "labels.json"
+    path.write_text(json.dumps(labels, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Kartenbeschriftung: {len(labels)} Städte, {path.stat().st_size // 1024} KB")
+
+
 if __name__ == "__main__":
     args = sys.argv[1:] + [None, None]
-    build_app(read(args[0], "cities15000"))
+    big = read(args[0], "cities15000")
+    build_app(big)
+    build_labels(big)
     build_web(read(args[1], "cities500"))

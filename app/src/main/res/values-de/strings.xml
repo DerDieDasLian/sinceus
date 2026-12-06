@@ -260,6 +260,7 @@
     <string name="pride_title">Happy Pride Month!</string>
     <string name="credit_heart">Liebe</string>
     <string name="credit_brand">Ein Projekt von</string>
+    <string name="credit_brand_open">whirlybyte.dev öffnen</string>
     <string name="reset_summary">Einrichtung wiederholen oder alles löschen</string>
     <string name="reset_intro">Vorsicht: Hier werden eure Daten verändert oder gelöscht. Speichert vorher eine Sicherung, wenn ihr etwas behalten wollt.</string>
     <string name="reset_backup_summary">Empfohlen, bevor ihr neu anfangt</string>
@@ -488,9 +489,14 @@
     <string name="distance_place_country_pick">Land wählen</string>
     <string name="distance_place_country_search">Land suchen</string>
     <string name="distance_place_zone">Zeitzone</string>
+    <string name="distance_place_zone_other">Andere Zeitzone wählen</string>
+    <string name="distance_place_zone_search">Stadt oder UTC+5 suchen</string>
     <string name="distance_place_map">Nicht sicher? Auf der Karte nachsehen</string>
     <string name="distance_meeting">Nächstes Treffen</string>
-    <string name="distance_no_meeting">Tragt euer nächstes Treffen in den Einstellungen unter Menschen &amp; Beziehungen ein</string>
+    <string name="distance_no_meeting">Tippt hier, um euer nächstes Treffen einzutragen</string>
+    <string name="distance_hint_hide">Hinweis ausblenden</string>
+    <string name="distance_hint">Hinweis ohne Treffen</string>
+    <string name="distance_hint_summary">Auf der Übersicht daran erinnern, das nächste Treffen einzutragen, solange keins eingetragen ist</string>
     <string name="distance_today">Heute seht ihr euch</string>
     <string name="distance_time">In %1$s ist es gerade %2$s</string>
     <string name="distance_later">%1$s später als hier</string>

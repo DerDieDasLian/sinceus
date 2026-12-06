@@ -69,6 +69,15 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
         if: steps.version.outputs.release == 'true'
+      # Robolectric lädt für die Tests eine große Android-Laufzeit von Maven Central.
+      # Bricht der Download ab, scheitern alle Robolectric-Tests (so am 03.12.2026 beim Release).
+      # Der Cache hält die Datei zwischen den Läufen fest, damit sie nur einmal geladen wird.
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: steps.version.outputs.release == 'true'
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle.kts', 'app/src/test/**/*.kt') }}
+          restore-keys: robolectric-${{ runner.os }}-
 
       - name: Set up signing key
         if: steps.version.outputs.release == 'true'

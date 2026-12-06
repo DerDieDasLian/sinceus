@@ -2,23 +2,16 @@
 
 What is planned for Since Us. This list is a plan, not a promise, and it changes when new ideas come in. Why some ideas won't be added is explained in [SCOPE.md](SCOPE.md).
 
-*Last updated: December 3, 2026*
+*Last updated: December 5, 2026*
 
 ## Next version
 
-- Long distance: find the other place in a built-in list of about 34,000 cities with country and UTC offset, or add your own place by name and country. A [time zone map](https://sinceus.de/timezones.html) on the website helps if you are not sure ([#92](https://github.com/DerDieDasLian/sinceus/issues/92))
-- Moments over several days, for example a vacation: an optional end date, every day marked in the calendar, anniversaries still from the first day ([#77](https://github.com/DerDieDasLian/sinceus/issues/77))
-- Moments calendar: tap a day to see only its moments and add a new moment right on that day ([#69](https://github.com/DerDieDasLian/sinceus/issues/69))
-- New "Tips" page in the settings ("Help & info") explains the available actions, including the calendar ([#69](https://github.com/DerDieDasLian/sinceus/issues/69))
-- Supporting Since Us is easier to find in the app (right below "About the app") and explains exactly what the money pays for
-
-- Sync through a folder that another app keeps the same on your devices, for example on your own server ([#46](https://github.com/DerDieDasLian/sinceus/issues/46)). Since Us itself stays offline, and several devices per person work too
-- Pair your phones from afar by sharing a code, for example in a long-distance relationship
+- Long distance: tap the card on the overview to add or change your next meeting right there, and hide the "add your next meeting" hint if you don't need it
 
 ## Soon
 
 - Launch on Google Play (the closed test is running, [testers wanted](README.md#help-test-on-google-play))
-- More languages once they are (almost) complete on [Weblate](https://hosted.weblate.org/engage/since-us/): Spanish and French are in progress
+- More languages once they are (almost) complete on [Weblate](https://hosted.weblate.org/engage/since-us/): French is in progress
 - More reliable home screen widgets
 - An iOS version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)): work has started, a first test version via TestFlight is planned for early 2027 (no fixed date yet). The first step moves calculations and storage into code that runs on Android and iPhone alike. A first iPhone preview opens a backup from the Android app and shows the counter, upcoming special days and your moments, without editing yet. The Apple developer fee is covered by voluntary support on [Open Collective](https://opencollective.com/sinceus). It starts with the same folder sync. Because iPhones have only a few folder sync apps, the iPhone version may later need the internet to sync with your own server ([why](SCOPE.md#an-honest-note-about-the-iphone-version)). The Android app stays offline
 
@@ -29,6 +22,11 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 
 ## Recently done
 
+- 3.7.0: long distance finds the other place in a built-in list of about 34,000 cities with country and UTC offset, or you add your own place ([#92](https://github.com/DerDieDasLian/sinceus/issues/92)), and calculations and storage moved into code that can later run on the iPhone too
+- 3.6.0: moments over several days, for example a vacation ([#77](https://github.com/DerDieDasLian/sinceus/issues/77)), Russian, and "How this app is made" in the settings
+- 3.5.0: tap a day in the moments calendar to see only its moments and add one right there ([#69](https://github.com/DerDieDasLian/sinceus/issues/69)), a new "Tips" page, Spanish and Belarusian
+- 3.4.2 and 3.4.3: support Since Us voluntarily on Open Collective, easy to find right below "About the app"
+- 3.4.1: sync through a folder that another app keeps the same on your devices ([#46](https://github.com/DerDieDasLian/sinceus/issues/46)), Since Us itself stays offline, and pair your phones from afar by sharing a code
 - 3.4.0: missed reminders are caught up, the moment editor asks before it throws away changes, safer restoring when storage is almost full, easier to use with a screen reader, and Dutch
 - 3.3.0: choose which part of a moment's photo is shown, also in the photo book, and tap a photo to see it in full size ([#49](https://github.com/DerDieDasLian/sinceus/issues/49))
 - 3.2.0: a preview when you swipe back inside the app (predictive back)

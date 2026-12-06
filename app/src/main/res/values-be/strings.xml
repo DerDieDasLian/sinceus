@@ -425,7 +425,7 @@
     <string name="holidays_none">Нічога</string>
     <string name="holiday_valentines">Дзень Святога Валянціна</string>
     <string name="holiday_halloween">Хэлаўін</string>
-    <string name="holiday_christmas">Раство</string>
+    <string name="holiday_christmas">Каляды</string>
     <string name="holiday_new_year">Новы год</string>
     <string name="fact_life_share">%1$s%% ад усяго жыцця %2$s</string>
     <string name="fact_life_share_sub">вы правялі разам</string>
@@ -492,9 +492,9 @@
         <item quantity="other">Каля %s удыхаў і выдыхаў</item>
     </plurals>
     <plurals name="fact_christmas">
-        <item quantity="one">%s Раство</item>
-        <item quantity="few">%s Раства</item>
-        <item quantity="many">%s Раствоў</item>
+        <item quantity="one">%s Каляды</item>
+        <item quantity="few">%s Каляд</item>
+        <item quantity="many">%s Каляд</item>
         <item quantity="other">%s Раствоў</item>
     </plurals>
     <plurals name="fact_new_years">
@@ -819,4 +819,15 @@
     <string name="moment_add_end">Ішло некалькі дзён? Дадайце дату сканчэння</string>
     <string name="moment_remove_end">Прыбраць дату сканчэння</string>
     <string name="moment_ongoing">зараз</string>
+    <string name="credit_brand">Праект</string>
+    <string name="distance_place_own">Дадаць сваё месца</string>
+    <string name="distance_place_missing">Няма ў спісе? Дадайце сваё месца</string>
+    <string name="distance_place_name">Назва месца</string>
+    <string name="distance_place_country">Краіна</string>
+    <string name="distance_place_country_pick">Выберыце краіну</string>
+    <string name="distance_place_country_search">Пошук краіны</string>
+    <string name="distance_place_zone">Часавы пояс</string>
+    <string name="distance_place_map">Не ўпэўненыя? Пашукайце на карце</string>
+    <string name="licenses_cities">Даныя пра горад</string>
+    <string name="licenses_cities_text">Назвы гарадоў і часавыя зоны з GeoNames (geonames.org) пад ліцэнзіяй Creative Commons Attribution 4.0.</string>
 </resources>
