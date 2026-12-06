@@ -1,4 +1,4 @@
-• Long distance: tap the card on the overview to add or change your next meeting right there.
-• The "add your next meeting" hint can be hidden with the X. You can turn it back on in the relationship under Long distance.
-• Long distance: for your own place you can now pick any time zone. The country's time zone is still suggested first.
+• Long distance: tap the card on the overview to add your next meeting. The hint for it can be hidden with the X.
+• Long distance: for your own place you can now pick any time zone.
 • Tap the whirlybyte logo at the bottom of the settings to open whirlybyte.dev.
+• Under the hood: backups are now read by the shared part the upcoming iPhone version uses too.

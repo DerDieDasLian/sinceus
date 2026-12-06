@@ -1,4 +1,4 @@
-• Fernbeziehung: Die Karte auf der Übersicht lässt sich antippen, um das nächste Treffen direkt einzutragen oder zu ändern.
-• Der Hinweis „nächstes Treffen eintragen“ lässt sich über das X ausblenden. Zurückholen geht in der Beziehung unter Fernbeziehung.
-• Fernbeziehung: Beim eigenen Ort lässt sich die Zeitzone jetzt frei wählen. Vorgeschlagen wird weiter die Zeitzone des Landes.
+• Fernbeziehung: Karte auf der Übersicht antippen, um das nächste Treffen einzutragen. Der Hinweis dazu lässt sich per X ausblenden.
+• Fernbeziehung: Beim eigenen Ort ist die Zeitzone jetzt frei wählbar.
 • Das whirlybyte-Logo unten in den Einstellungen öffnet whirlybyte.dev.
+• Unter der Haube: Sicherungen liest jetzt der gemeinsame Teil, den auch die kommende iPhone-Version nutzt.
