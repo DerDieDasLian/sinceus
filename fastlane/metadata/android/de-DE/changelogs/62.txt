@@ -1,4 +1,4 @@
 • Fernbeziehung: Die Karte auf der Übersicht lässt sich antippen, um das nächste Treffen direkt einzutragen oder zu ändern.
 • Der Hinweis „nächstes Treffen eintragen“ lässt sich über das X ausblenden. Zurückholen geht in der Beziehung unter Fernbeziehung.
 • Fernbeziehung: Beim eigenen Ort lässt sich die Zeitzone jetzt frei wählen. Vorgeschlagen wird weiter die Zeitzone des Landes.
-• Das whirlybyte-Logo ganz unten in den Einstellungen lässt sich antippen und öffnet whirlybyte.dev.
+• Das whirlybyte-Logo unten in den Einstellungen öffnet whirlybyte.dev.
