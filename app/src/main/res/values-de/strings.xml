@@ -489,6 +489,8 @@
     <string name="distance_place_country_pick">Land wählen</string>
     <string name="distance_place_country_search">Land suchen</string>
     <string name="distance_place_zone">Zeitzone</string>
+    <string name="distance_place_zone_other">Andere Zeitzone wählen</string>
+    <string name="distance_place_zone_search">Stadt oder UTC+5 suchen</string>
     <string name="distance_place_map">Nicht sicher? Auf der Karte nachsehen</string>
     <string name="distance_meeting">Nächstes Treffen</string>
     <string name="distance_no_meeting">Tippt hier, um euer nächstes Treffen einzutragen</string>
