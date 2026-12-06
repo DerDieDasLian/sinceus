@@ -159,12 +159,14 @@ private fun OwnPlaceDialog(initialName: String, places: List<Places.Place>, onDi
     var country by remember { mutableStateOf<String?>(null) }
     var zone by remember { mutableStateOf<String?>(null) }
     var pickCountry by remember { mutableStateOf(false) }
+    var pickAnyZone by remember { mutableStateOf(false) }
     val now = remember { Instant.now() }
     val zones = remember(country) {
         country?.let { c ->
             Places.zonesOf(places, c).sortedBy { ZoneId.of(it.zone).rules.getOffset(now).totalSeconds }
         }.orEmpty()
     }
+    // Neues Land: dessen einzige Zeitzone vorschlagen, sonst eine aus der Liste wählen lassen
     LaunchedEffect(zones) { zone = zones.singleOrNull()?.zone }
     val clear = ListItemDefaults.colors(containerColor = Color.Transparent)
 
@@ -172,6 +174,13 @@ private fun OwnPlaceDialog(initialName: String, places: List<Places.Place>, onDi
         CountryDialog(places, onDismiss = { pickCountry = false }) {
             country = it
             pickCountry = false
+        }
+        return
+    }
+    if (pickAnyZone) {
+        AnyZoneDialog(places, current = zone, onDismiss = { pickAnyZone = false }) {
+            zone = it
+            pickAnyZone = false
         }
         return
     }
@@ -198,7 +207,16 @@ private fun OwnPlaceDialog(initialName: String, places: List<Places.Place>, onDi
                     colors = clear,
                     modifier = Modifier.clickable { pickCountry = true },
                 )
-                if (zones.size > 1) {
+                val chosen = zone
+                if (chosen != null && zones.none { it.zone == chosen }) {
+                    // Frei gewählte Zeitzone, die nicht zum Land gehört
+                    Text(
+                        stringResource(R.string.distance_place_zone) + ": " + Distance.utcLabel(ZoneId.of(chosen), now) +
+                            " (" + Distance.cityName(chosen) + ")",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                } else if (zones.size > 1) {
                     Text(stringResource(R.string.distance_place_zone), style = MaterialTheme.typography.titleSmall)
                     LazyColumn(Modifier.heightIn(max = 220.dp)) {
                         items(zones, key = { it.zone }) { z ->
@@ -218,6 +236,11 @@ private fun OwnPlaceDialog(initialName: String, places: List<Places.Place>, onDi
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
+                if (country != null) {
+                    TextButton(onClick = { pickAnyZone = true }) {
+                        Text(stringResource(R.string.distance_place_zone_other))
+                    }
+                }
                 Box(Modifier.fillMaxWidth()) {
                     TextButton(onClick = { Feedback.openWeb(context, mapUrl(locale.language)) }) {
                         Icon(Icons.Rounded.Map, null)
@@ -233,6 +256,57 @@ private fun OwnPlaceDialog(initialName: String, places: List<Places.Place>, onDi
                 onClick = { if (z != null) onSave(z, name.trim()) },
             ) { Text(stringResource(R.string.save)) }
         },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Alle Zeitzonen zur freien Wahl, nach Abstand zur Weltzeit sortiert, mit Suche nach Stadt oder „UTC+5“ */
+@Composable
+private fun AnyZoneDialog(places: List<Places.Place>, current: String?, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    val now = remember { Instant.now() }
+    val all = remember {
+        places.asSequence()
+            .filter { Distance.isZone(it.zone) }
+            .distinctBy { it.zone }
+            .map { Places.Zone(it.zone, it.name) }
+            .sortedWith(compareBy({ ZoneId.of(it.zone).rules.getOffset(now).totalSeconds }, { it.city }))
+            .toList()
+    }
+    var query by remember { mutableStateOf("") }
+    val shown = remember(query, all) {
+        val q = Places.fold(query).replace(" ", "")
+        all.filter { z ->
+            q.isEmpty() || Places.fold(z.city).contains(q) || Places.fold(z.zone).contains(q) ||
+                Places.fold(Distance.utcLabel(ZoneId.of(z.zone), now)).startsWith(q)
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.distance_place_zone_other)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    query,
+                    { query = it },
+                    placeholder = { Text(stringResource(R.string.distance_place_zone_search)) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(shown, key = { it.zone }) { z ->
+                        ListItem(
+                            headlineContent = { Text(Distance.utcLabel(ZoneId.of(z.zone), now)) },
+                            supportingContent = { Text(z.city) },
+                            trailingContent = { RadioButton(selected = current == z.zone, onClick = { onPick(z.zone) }) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable { onPick(z.zone) },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
