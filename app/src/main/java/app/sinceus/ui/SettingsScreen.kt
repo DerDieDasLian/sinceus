@@ -103,6 +103,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Update
 import app.sinceus.data.Texts
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -132,6 +133,7 @@ import app.sinceus.data.MAX_SLIDES
 import coil3.compose.AsyncImage
 import java.io.File
 import java.util.Locale
+import java.text.NumberFormat
 import app.sinceus.AppLanguage
 import app.sinceus.data.MAX_PEOPLE
 import app.sinceus.data.MAX_RELATIONSHIPS
@@ -1584,7 +1586,16 @@ private fun LanguageDialog(current: String, onDismiss: () -> Unit, onPick: (Stri
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(selected = tag == current, onClick = null, modifier = Modifier.padding(14.dp))
-                        Text(languageLabel(tag))
+                        Text(languageLabel(tag), Modifier.weight(1f))
+                        // Wie weit die Übersetzung ist, damit man sieht, wenn eine Sprache hinterherhinkt
+                        AppLanguage.PROGRESS[tag]?.takeIf { tag != "en" }?.let { pct ->
+                            Text(
+                                NumberFormat.getPercentInstance(LocalConfiguration.current.locales[0]).format(pct / 100.0),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(end = 12.dp),
+                            )
+                        }
                     }
                 }
             }
