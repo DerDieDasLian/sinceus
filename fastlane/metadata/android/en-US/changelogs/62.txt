@@ -1,4 +1,5 @@
-• Long distance: tap the card on the overview to add or change your next meeting. The hint for it can be hidden with the X (turn it back on under Long distance).
-• For your own place you can pick any time zone. The country's time zone is suggested first.
-• The whirlybyte logo in the settings opens whirlybyte.dev.
+• New: save photo books and backups encrypted with a password. They can only be opened in Since Us, and only with the password.
+• Long distance: tap the card on the overview to add your next meeting. The hint can be hidden with the X.
+• Your own place: pick any time zone.
 • New: Japanese. The language picker shows how much of each language is translated.
+• The whirlybyte logo in the settings opens whirlybyte.dev.

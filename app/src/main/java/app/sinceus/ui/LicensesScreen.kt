@@ -40,8 +40,8 @@ import androidx.compose.ui.unit.sp
 import app.sinceus.BuildConfig
 import app.sinceus.R
 
-/** Eine verwendete Bibliothek (alle stehen unter der Apache License 2.0). */
-private data class Library(val name: String, val author: String, val url: String)
+/** Eine verwendete Bibliothek (fast alle stehen unter der Apache License 2.0). */
+private data class Library(val name: String, val author: String, val url: String, val license: String = "Apache License 2.0")
 
 private val Libraries = listOf(
     Library("Android Jetpack (AndroidX, Jetpack Compose, Material 3, Glance, DataStore)", "The Android Open Source Project", "https://developer.android.com/jetpack"),
@@ -49,6 +49,7 @@ private val Libraries = listOf(
     Library("Compose Multiplatform", "JetBrains", "https://github.com/JetBrains/compose-multiplatform"),
     Library("Coil", "Coil Contributors", "https://coil-kt.github.io/coil/"),
     Library("ZXing, ZXing Android Embedded", "ZXing authors, JourneyApps", "https://github.com/journeyapps/zxing-android-embedded"),
+    Library("Bouncy Castle", "The Legion of the Bouncy Castle Inc.", "https://www.bouncycastle.org", "MIT License"),
     Library("Okio", "Square, Inc.", "https://square.github.io/okio/"),
     Library("Guava ListenableFuture, Accompanist", "Google", "https://github.com/google/guava"),
     Library("JSpecify", "The JSpecify Authors", "https://jspecify.dev"),
@@ -65,7 +66,8 @@ fun LicensesScreen(onBack: () -> Unit) {
         context.resources.openRawResource(R.raw.ofl_fonts).bufferedReader().use { it.readText() }
     }
     val apacheText = remember {
-        context.resources.openRawResource(R.raw.apache_license_2_0).bufferedReader().use { it.readText() }
+        context.resources.openRawResource(R.raw.apache_license_2_0).bufferedReader().use { it.readText() } + "\n\n" +
+            context.resources.openRawResource(R.raw.mit_bouncy_castle).bufferedReader().use { it.readText() }
     }
 
     val backPreview = rememberBackPreview(onBack = onBack)
@@ -118,7 +120,7 @@ fun LicensesScreen(onBack: () -> Unit) {
                     Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
                         Text(lib.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "${lib.author} · Apache License 2.0",
+                            "${lib.author} · ${lib.license}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
