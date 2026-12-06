@@ -1,0 +1,1 @@
+• New: save photo books and backups encrypted with a password. They can only be opened in Since Us, and only with the password. A photo book can then be saved as a normal PDF again.

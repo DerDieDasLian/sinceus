@@ -1,5 +1,4 @@
-• Neu: Fotobuch und Sicherung lassen sich mit Passwort verschlüsselt speichern. Öffnen geht nur in Since Us und nur mit dem Passwort.
-• Fernbeziehung: Karte auf der Übersicht antippen, um das nächste Treffen einzutragen. Der Hinweis lässt sich per X ausblenden.
-• Eigener Ort: Zeitzone frei wählbar.
-• Neu: Japanisch. Die Sprachauswahl zeigt den Übersetzungsstand.
+• Fernbeziehung: Die Karte auf der Übersicht lässt sich antippen, um das nächste Treffen einzutragen oder zu ändern. Der Hinweis dazu lässt sich per X ausblenden (zurück unter Fernbeziehung).
+• Beim eigenen Ort ist die Zeitzone frei wählbar, vorgeschlagen wird die des Landes.
 • Das whirlybyte-Logo in den Einstellungen öffnet whirlybyte.dev.
+• Neu: Japanisch. Die Sprachauswahl zeigt, wie weit jede Sprache übersetzt ist.

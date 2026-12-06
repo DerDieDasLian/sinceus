@@ -1,0 +1,1 @@
+• Neu: Fotobuch und Sicherung lassen sich mit Passwort verschlüsselt speichern. Öffnen geht nur in Since Us und nur mit dem Passwort, ein Fotobuch lässt sich danach wieder als normales PDF speichern.
