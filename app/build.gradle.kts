@@ -14,7 +14,32 @@ val releaseKeystore = rootProject.file("keystore.properties").takeIf { it.exists
 // Sprachen, die in die App kommen. Übersetzungen aus Weblate liegen schon vorher im Repo,
 // eine neue Sprache wird hier erst eingetragen, wenn sie fast vollständig ist.
 // Die Sprachauswahl in der App und in den Android-Einstellungen richtet sich nach dieser Liste.
-val appLanguages = listOf("be", "de", "en", "es", "it", "nl", "ru", "zh-CN")
+val appLanguages = listOf("be", "de", "en", "es", "it", "ja", "nl", "ru", "zh-CN")
+
+// Wie weit jede Sprache übersetzt ist, in ganzen Prozent (abgerundet, 100 nur wenn wirklich alles da ist).
+// Gezählt werden alle übersetzbaren Texte aus main und github, die Sprachauswahl zeigt den Wert an.
+val stringNames = { file: File ->
+    if (!file.exists()) emptySet<String>() else {
+        val doc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+        val nodes = doc.documentElement.childNodes
+        (0 until nodes.length).map { nodes.item(it) }
+            .filterIsInstance<org.w3c.dom.Element>()
+            .filter { it.tagName in setOf("string", "plurals", "string-array") && it.getAttribute("translatable") != "false" }
+            .map { it.getAttribute("name") }
+            .toSet()
+    }
+}
+
+val translatedTexts = { folder: String ->
+    listOf("main", "github").flatMap { stringNames(project.file("src/$it/res/$folder/strings.xml")) }.toSet()
+}
+
+val languageProgress: String = translatedTexts("values").let { source ->
+    appLanguages.joinToString(",") { tag ->
+        val done = if (tag == "en") source.size else (translatedTexts("values-" + tag.replace("-", "-r")) intersect source).size
+        "$tag=${done * 100 / source.size}"
+    }
+}
 
 android {
     namespace = "app.sinceus"
@@ -30,6 +55,7 @@ android {
         val githubRepo = providers.gradleProperty("githubRepo").getOrElse("DerDieDasLian/sinceus")
         buildConfigField("String", "GITHUB_REPO", "\"$githubRepo\"")
         buildConfigField("String", "APP_LANGUAGES", "\"${appLanguages.joinToString(",")}\"")
+        buildConfigField("String", "APP_LANGUAGE_PROGRESS", "\"$languageProgress\"")
     }
 
     // play:   Google Play, Updates über den Play Store
