@@ -76,4 +76,10 @@
     <string name="stat_months">Mesecev</string>
     <string name="stat_weeks">Tednov</string>
     <string name="stat_hours">Ur</string>
+    <string name="together_since_long">Skupaj od %1$s</string>
+    <string name="special_today">Danes je poseben dan!</string>
+    <string name="upcoming">Prihajajoči posebni dnevi</string>
+    <string name="tomorrow">jutri</string>
+    <string name="day_after_tomorrow">v 2 dneh</string>
+    <string name="live_together">Že skupaj</string>
 </resources>
