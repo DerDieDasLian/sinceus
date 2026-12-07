@@ -199,7 +199,8 @@ fun MomentsScreen(
         } +
             starts.map { TimelineEntry.Start(it.startDate, who(it.id), it.startTitle.ifBlank { null }) }
         )
-        .sortedBy { it.date }
+        // Am selben Tag steht der erste gemeinsame Tag vor den Momenten (#119)
+        .sortedWith(compareBy<TimelineEntry>({ it.date }, { if (it is TimelineEntry.Start) 0 else 1 }))
     // Die Zeitleiste lässt sich umdrehen, der Kalender bleibt immer gleich
     val timeline = if (settings.newestFirst) entries.asReversed() else entries
 

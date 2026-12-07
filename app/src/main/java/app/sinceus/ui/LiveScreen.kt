@@ -67,6 +67,12 @@ import app.sinceus.data.LoveSettings
 import app.sinceus.data.isAfter
 import app.sinceus.data.liveSpan
 import app.sinceus.data.now
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDateTime
 
@@ -87,7 +93,14 @@ private fun LiveSpan.rows(): List<LiveRow> = buildList {
 /** Sekundengenauer Live-Zähler auf eurem (weichgezeichneten) Foto. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun LiveScreen(settings: LoveSettings, active: Boolean, now: LocalDateTime? = null) {
+fun LiveScreen(all: LoveSettings, active: Boolean, now: LocalDateTime? = null) {
+    // Bei „Alle“ lässt sich oben wählen, welche Beziehung live gezählt wird
+    var shownId by rememberSaveable { mutableStateOf(all.relationships.first().id) }
+    val settings = if (all.showAll) {
+        all.copy(selected = all.relationships.firstOrNull { it.id == shownId }?.id ?: all.relationships.first().id)
+    } else {
+        all
+    }
     var current by remember { mutableStateOf(now ?: LocalDateTime.now()) }
     // Nur zählen, solange die Seite gezeigt wird und die App sichtbar ist
     val visible = appVisible()
@@ -146,6 +159,9 @@ fun LiveScreen(settings: LoveSettings, active: Boolean, now: LocalDateTime? = nu
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
+            if (all.showAll) {
+                RelationshipPicker(all, settings.relationship.id, onPick = { shownId = it })
+            }
             NamesRow(settings.memberNames(), MaterialTheme.typography.headlineSmall, heart = 22.dp, kind = settings.relationship.kind, tint = settings.heartTint())
             Text(
                 stringResource(
@@ -259,6 +275,38 @@ private fun FloatingHearts() {
                         alpha = 1f - p
                     },
             )
+        }
+    }
+}
+
+/** Auswahl der Beziehung im Live-Zähler, wenn auf der Startseite „Alle“ gewählt ist. */
+@Composable
+private fun RelationshipPicker(all: LoveSettings, current: String, onPick: (String) -> Unit) {
+    // Passen alle Namen nebeneinander, stehen sie in der Mitte, sonst lässt sich die Reihe wischen
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = 24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            all.relationships.forEach { r ->
+                val on = r.id == current
+                Text(
+                    all.namesOf(r),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (on) LocalAccent.current.night else Color.White,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(if (on) LocalAccent.current.soft else Color.White.copy(alpha = 0.15f))
+                        .clickable { onPick(r.id) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+            }
         }
     }
 }
