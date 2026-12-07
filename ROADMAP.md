@@ -2,10 +2,13 @@
 
 What is planned for Since Us. This list is a plan, not a promise, and it changes when new ideas come in. Why some ideas won't be added is explained in [SCOPE.md](SCOPE.md).
 
-*Last updated: December 5, 2026*
+*Last updated: December 7, 2026*
 
 ## Next version
 
+- Live: with "All" selected, switch between your relationships at the top ([#125](https://github.com/DerDieDasLian/sinceus/issues/125))
+- A moment on your first day together comes after "Together since" ([#119](https://github.com/DerDieDasLian/sinceus/issues/119))
+- The phone's back button in the moment editor asks before throwing away changes ([#118](https://github.com/DerDieDasLian/sinceus/issues/118))
 - Long distance: tap the card on the overview to add or change your next meeting right there, and hide the "add your next meeting" hint if you don't need it
 
 ## Soon

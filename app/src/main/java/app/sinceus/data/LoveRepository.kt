@@ -661,6 +661,10 @@ class LoveRepository(private val context: Context) {
                         target.outputStream().use { budget -= Backup.copyLimited(zip, it, minOf(Backup.MAX_PHOTO_BYTES, budget)) }
                     }
                 }
+                // Bis zum Ende lesen: Bei einer geschützten Sicherung prüft erst das das letzte Siegel,
+                // so fällt auch eine abgeschnittene oder am Ende veränderte Datei auf
+                val rest = ByteArray(8192)
+                while (input.read(rest) >= 0) Unit
             }
             BackupCodec.decode(json ?: throw IOException("backup.json missing"))
         }

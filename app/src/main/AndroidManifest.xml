@@ -44,7 +44,8 @@
                 <data android:scheme="file" />
                 <data android:mimeType="application/vnd.sinceus.sync" />
             </intent-filter>
-            <!-- Viele Dateimanager kennen den Typ nicht, erkennen die Datei aber an der Endung -->
+            <!-- Viele Dateimanager kennen den Typ nicht, erkennen die Datei aber an der Endung
+                 (.sinceus = Abgleich, .sinceuslock = mit Passwort geschützte Datei) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -55,6 +56,10 @@
                 <data android:pathPattern=".*\\.sinceus" />
                 <data android:pathPattern=".*\\..*\\.sinceus" />
                 <data android:pathPattern=".*\\..*\\..*\\.sinceus" />
+                <!-- Mit Passwort geschütztes Fotobuch oder geschützte Sicherung -->
+                <data android:pathPattern=".*\\.sinceuslock" />
+                <data android:pathPattern=".*\\..*\\.sinceuslock" />
+                <data android:pathPattern=".*\\..*\\..*\\.sinceuslock" />
             </intent-filter>
             <!-- Messenger und der Download-Ordner liefern die Datei meist ohne Namen und als
                  "unbekannte Datei" (application/octet-stream). Ob es wirklich eine Abgleich-Datei ist,

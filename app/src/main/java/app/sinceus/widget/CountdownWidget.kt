@@ -13,7 +13,6 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -66,22 +65,21 @@ private fun CountdownContent(settings: LoveSettings) {
     val size = LocalSize.current
     val wide = size.width >= 200.dp
     val flat = size.height < 110.dp
+    // Hohe Karte: Titel oben, Zahl unten, so bleibt kein leerer Rand (z. B. auf Samsung-Handys)
+    val tall = size.height >= WidgetLayout.TALL
+    val k = WidgetLayout.scale(size)
     val heading = WidgetText.typeface(context, settings.font, heading = true)
     val body = WidgetText.typeface(context, settings.font, heading = false)
     val room = size.width.value - 36f
 
     // Zu lange Texte verkleinern statt abschneiden
-    fun line(text: String, typeface: android.graphics.Typeface, sizeSp: Float, color: Int, weight: Int = 400, tight: Boolean = false): WidgetText.Line {
-        val first = WidgetText.render(context, text, typeface, sizeSp, color, weight, tight)
-        if (first.widthDp <= room) return first
-        val scale = (room / first.widthDp).coerceAtLeast(0.55f)
-        return WidgetText.render(context, text, typeface, sizeSp, color, weight, tight, scale)
-    }
+    fun line(text: String, typeface: android.graphics.Typeface, sizeSp: Float, color: Int, weight: Int = 400, tight: Boolean = false) =
+        WidgetText.fit(context, text, typeface, sizeSp * k, color, room, weight, tight)
 
     Box(
         modifier = GlanceModifier
             .fillMaxSize()
-            .cornerRadius(28.dp)
+            .widgetCorners()
             .background(ImageProvider(R.drawable.widget_card_bg))
             .clickable(actionStartActivity<MainActivity>()),
     ) {
@@ -89,12 +87,12 @@ private fun CountdownContent(settings: LoveSettings) {
             Image(
                 ImageProvider(settings.relationship.kind.widgetDeco),
                 contentDescription = null,
-                modifier = GlanceModifier.size(if (flat) 70.dp else if (wide) 110.dp else 84.dp),
+                modifier = GlanceModifier.size(WidgetLayout.decoSize(size, flat, wide)),
             )
         }
         Column(
-            modifier = GlanceModifier.fillMaxSize().padding(horizontal = 18.dp, vertical = if (flat) 10.dp else 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            modifier = GlanceModifier.fillMaxSize().padding(horizontal = 18.dp, vertical = if (flat) 10.dp else 16.dp),
+            verticalAlignment = if (tall && next != null) Alignment.Top else Alignment.CenterVertically,
         ) {
             if (next == null) {
                 val title = context.getString(R.string.widget_countdown_empty)
@@ -106,23 +104,29 @@ private fun CountdownContent(settings: LoveSettings) {
             }
             val days = daysBetween(today, next.date)
             TextImage(line(next.title, heading, 13f, SOFT), next.title)
-            Spacer(GlanceModifier.height(if (flat) 4.dp else 6.dp))
+            if (tall) {
+                Spacer(GlanceModifier.defaultWeight())
+            } else {
+                Spacer(GlanceModifier.height(if (flat) 4.dp else 6.dp))
+            }
             val numberText = if (days == 0L) context.getString(R.string.widget_today) else formatNumber(days)
             val number = line(numberText, heading, if (flat) 30f else if (wide) 40f else 34f, WHITE, weight = 700, tight = true)
             if (days == 0L) {
                 TextImage(number, numberText)
             } else {
                 val label = context.resources.getQuantityString(R.plurals.widget_countdown_days, days.toInt())
-                if (wide || flat) {
+                val side = WidgetText.render(context, label, body, 14f * k, SOFT)
+                // Nebeneinander nur, wenn beides in die Breite passt (große Schrift, lange Zahlen)
+                if ((wide || flat) && number.widthDp + 8f + side.widthDp <= room) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         TextImage(number, numberText)
                         Spacer(GlanceModifier.width(8.dp))
-                        TextImage(WidgetText.render(context, label, body, 14f, SOFT), label)
+                        TextImage(side, label)
                     }
                 } else {
                     TextImage(number, numberText)
                     Spacer(GlanceModifier.height(4.dp))
-                    TextImage(WidgetText.render(context, label, body, 13f, SOFT), label)
+                    TextImage(line(label, body, 13f, SOFT), label)
                 }
             }
             if (!flat) {
