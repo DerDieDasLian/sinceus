@@ -66,4 +66,22 @@ object WidgetText {
         Canvas(bitmap).drawText(text, 1f, top, paint)
         return Line(bitmap, width / density, height / density)
     }
+
+    /** Wie [render], aber zu breiter Text wird bis auf [min] verkleinert, damit er in [roomDp] passt */
+    fun fit(
+        context: Context,
+        text: String,
+        typeface: Typeface,
+        sizeSp: Float,
+        color: Int,
+        roomDp: Float,
+        weight: Int = 400,
+        tight: Boolean = false,
+        min: Float = 0.55f,
+    ): Line {
+        val first = render(context, text, typeface, sizeSp, color, weight, tight)
+        if (first.widthDp <= roomDp) return first
+        val scale = (roomDp / first.widthDp).coerceAtLeast(min)
+        return render(context, text, typeface, sizeSp, color, weight, tight, scale)
+    }
 }
