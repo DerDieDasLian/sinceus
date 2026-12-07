@@ -1,0 +1,1 @@
+• Die Sprachauswahl zeigt bei Deutsch keine Prozentzahl mehr, genau wie bei Englisch. Beide Sprachen werden direkt geschrieben, nicht übersetzt.
