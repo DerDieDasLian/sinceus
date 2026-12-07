@@ -8,6 +8,9 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.content.IntentCompat
 import app.sinceus.ui.SyncActions
+import app.sinceus.ui.ProtectDialog
+import app.sinceus.ui.UnlockDialog
+import app.sinceus.data.LockedFile
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import android.os.Bundle
@@ -199,12 +202,38 @@ class MainActivity : ComponentActivity() {
                 val backupSaver = rememberLauncherForActivityResult(
                     ActivityResultContracts.CreateDocument(Backup.MIME),
                 ) { uri -> if (uri != null) vm.exportBackup(uri) }
+                // Mit Passwort geschützt: eigene Endung, damit Since Us die Datei beim Öffnen erkennt
+                val lockedBackupSaver = rememberLauncherForActivityResult(
+                    ActivityResultContracts.CreateDocument(LockedFile.MIME),
+                ) { uri -> if (uri != null) vm.exportBackup(uri, locked = true) else vm.setExportPassword(null) }
                 // Fotobuch: die gezeigten Momente merken, bis die Datei gewählt ist. Nur die IDs, damit sie
                 // auch ein Drehen des Handys oder ein Neustart der App während der Dateiauswahl überstehen
                 var photobookIds by rememberSaveable { mutableStateOf(ArrayList<String>()) }
                 val photobookSaver = rememberLauncherForActivityResult(
                     ActivityResultContracts.CreateDocument(app.sinceus.share.Photobook.MIME),
                 ) { uri -> if (uri != null && photobookIds.isNotEmpty()) vm.exportPhotobook(uri, photobookIds) }
+                val lockedPhotobookSaver = rememberLauncherForActivityResult(
+                    ActivityResultContracts.CreateDocument(LockedFile.MIME),
+                ) { uri ->
+                    if (uri != null && photobookIds.isNotEmpty()) vm.exportPhotobook(uri, photobookIds, locked = true) else vm.setExportPassword(null)
+                }
+                // Geschütztes Fotobuch nach dem Entsperren wieder als normales PDF speichern
+                val unlockedPdfSaver = rememberLauncherForActivityResult(
+                    ActivityResultContracts.CreateDocument(app.sinceus.share.Photobook.MIME),
+                ) { uri -> vm.saveUnlockedPdf(uri) }
+                // Vor dem Speichern fragen: normal oder mit Passwort? null = kein Dialog
+                var protecting by rememberSaveable { mutableStateOf<LockedFile.Kind?>(null) }
+                val unlockRequest by vm.unlock.collectAsStateWithLifecycle()
+                val pdfReady by vm.pdfReady.collectAsStateWithLifecycle()
+                LaunchedEffect(pdfReady) {
+                    if (pdfReady) {
+                        vm.pdfPickerShown()
+                        unlockedPdfSaver.launch(app.sinceus.share.Photobook.fileName(this@MainActivity, today))
+                    }
+                }
+                val lockedOpener = rememberLauncherForActivityResult(
+                    ActivityResultContracts.OpenDocument(),
+                ) { uri -> if (uri != null) vm.openLocked(uri) }
                 val backupLoader = rememberLauncherForActivityResult(
                     ActivityResultContracts.OpenDocument(),
                 ) { uri -> if (uri != null) vm.importBackup(uri) }
@@ -242,7 +271,9 @@ class MainActivity : ComponentActivity() {
                     ActivityResultContracts.OpenDocument(),
                 ) { uri -> if (uri != null) vm.importSync(uri) }
 
-                fun saveBackup() = backupSaver.launch(Backup.fileName(today))
+                fun saveBackup() {
+                    protecting = LockedFile.Kind.BACKUP
+                }
                 // Alle Dateien zeigen: manche Dateimanager melden ZIP-Dateien mit seltsamem Typ,
                 // ob es wirklich eine Sicherung ist, prüft die App beim Laden selbst
                 fun loadBackup() = backupLoader.launch(arrayOf("*/*"))
@@ -375,6 +406,7 @@ class MainActivity : ComponentActivity() {
                                     onRemoveSlide = vm::removeSlide,
                                     onExportBackup = ::saveBackup,
                                     onImportBackup = ::loadBackup,
+                                    onOpenLocked = { lockedOpener.launch(arrayOf("*/*")) },
                                     autoBackup = autoBackup,
                                     onShowChangelog = vm::setShowChangelog,
                                     onOpenChangelog = {
@@ -438,7 +470,7 @@ class MainActivity : ComponentActivity() {
                                     onNewestFirst = vm::setNewestFirst,
                                     onPhotobook = { moments ->
                                         photobookIds = ArrayList(moments.map { it.id })
-                                        photobookSaver.launch(app.sinceus.share.Photobook.fileName(this@MainActivity, today))
+                                        protecting = LockedFile.Kind.PHOTOBOOK
                                     },
                                     onSelect = vm::setSelected,
                                     onSaveRelationship = vm::saveRelationship,
@@ -446,6 +478,33 @@ class MainActivity : ComponentActivity() {
                                     onJumped = { homeJump = null },
                                 )
                             }
+                        }
+                        protecting?.let { kind ->
+                            ProtectDialog(
+                                kind = kind,
+                                onDismiss = { protecting = null },
+                                onConfirm = { password ->
+                                    protecting = null
+                                    val photobook = kind == LockedFile.Kind.PHOTOBOOK
+                                    val name = if (photobook) {
+                                        app.sinceus.share.Photobook.fileName(this@MainActivity, today)
+                                    } else {
+                                        Backup.fileName(today)
+                                    }
+                                    when {
+                                        password == null && photobook -> photobookSaver.launch(name)
+                                        password == null -> backupSaver.launch(name)
+                                        else -> {
+                                            vm.setExportPassword(password)
+                                            val locked = LockedFile.fileName(name.substringBeforeLast('.'))
+                                            if (photobook) lockedPhotobookSaver.launch(locked) else lockedBackupSaver.launch(locked)
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                        unlockRequest?.let { request ->
+                            UnlockDialog(request, onDismiss = vm::cancelUnlock, onUnlock = vm::unlock)
                         }
                         changelog?.let { lines ->
                             val close = {

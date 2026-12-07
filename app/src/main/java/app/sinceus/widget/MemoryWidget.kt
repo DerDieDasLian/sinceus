@@ -19,7 +19,6 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -124,18 +123,16 @@ private fun MemoryContent(settings: LoveSettings) {
     val photo = moment?.photoPath?.takeIf { !settings.discreet }
         ?.let { MemoryWidget.photo(context, it, size.width.value, size.height.value, moment.frameOf(it)) }
 
-    // Zu lange Texte verkleinern statt abschneiden
-    fun line(text: String, typeface: android.graphics.Typeface, sizeSp: Float, color: Int, weight: Int = 400): WidgetText.Line {
-        val first = WidgetText.render(context, text, typeface, sizeSp, color, weight)
-        if (first.widthDp <= room) return first
-        val scale = (room / first.widthDp).coerceAtLeast(0.55f)
-        return WidgetText.render(context, text, typeface, sizeSp, color, weight, scale = scale)
-    }
+    val k = WidgetLayout.scale(size)
+
+    // Zu lange Texte verkleinern statt abschneiden, auf großen Widgets etwas größer
+    fun line(text: String, typeface: android.graphics.Typeface, sizeSp: Float, color: Int, weight: Int = 400) =
+        WidgetText.fit(context, text, typeface, sizeSp * k, color, room, weight)
 
     Box(
         modifier = GlanceModifier
             .fillMaxSize()
-            .cornerRadius(28.dp)
+            .widgetCorners()
             .background(ImageProvider(R.drawable.widget_card_bg))
             .clickable(actionStartActivity<MainActivity>()),
     ) {
@@ -146,7 +143,7 @@ private fun MemoryContent(settings: LoveSettings) {
                 Image(
                     ImageProvider(settings.relationship.kind.widgetDeco),
                     contentDescription = null,
-                    modifier = GlanceModifier.size(if (flat) 70.dp else 96.dp),
+                    modifier = GlanceModifier.size(WidgetLayout.decoSize(size, flat, wide = false)),
                 )
             }
         }

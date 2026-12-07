@@ -8,6 +8,7 @@ import android.widget.Toast
 import app.sinceus.R
 import app.sinceus.data.AutoBackup
 import app.sinceus.data.FunFacts
+import app.sinceus.data.LockedFile
 import app.sinceus.data.LoveRepository
 import app.sinceus.update.UpdateChecker
 import app.sinceus.update.UpdateInstaller
@@ -123,38 +124,197 @@ class LoveViewModel(app: Application) : AndroidViewModel(app) {
     fun addSlides(uris: List<Uri>) = viewModelScope.launch { repo.addSlides(uris) }
     fun removeSlide(path: String) = viewModelScope.launch { repo.removeSlide(path) }
 
-    /** Speichert alle Daten mit Fotos in die gewählte Datei. */
-    fun exportBackup(uri: Uri) = viewModelScope.launch {
+    /**
+     * Passwort für die nächste geschützte Datei, bis Android die Zieldatei gewählt hat. Liegt nur im
+     * Speicher und wird nach dem Speichern überschrieben. Geht es verloren (App vom System beendet),
+     * scheitert das Speichern lieber, als eine ungeschützte Datei anzulegen.
+     */
+    private var exportPassword: CharArray? = null
+
+    fun setExportPassword(password: CharArray?) {
+        exportPassword?.fill('\u0000')
+        exportPassword = password
+    }
+
+    /**
+     * Schreibt mit [write] in die gewählte Datei; mit [kind] verschlüsselt mit dem Passwort aus
+     * [setExportPassword]. [write] muss den Stream schließen. Bei einem Fehler wird die halbe Datei gelöscht.
+     */
+    private suspend fun writeFile(uri: Uri, kind: LockedFile.Kind?, write: suspend (java.io.OutputStream) -> Unit): Boolean {
         val app = getApplication<Application>()
-        val ok = try {
+        val password = if (kind != null) exportPassword.also { exportPassword = null } else null
+        return try {
+            if (kind != null && password == null) throw IllegalStateException("password missing")
             val out = withContext(Dispatchers.IO) { app.contentResolver.openOutputStream(uri) }
                 ?: throw java.io.IOException("no output stream")
-            repo.exportBackup(out)
+            val target = if (kind != null && password != null) {
+                val header = LockedFile.newHeader(kind)
+                val key = withContext(Dispatchers.Default) { LockedFile.deriveKey(header, password) }
+                // Der Stream löscht den Schlüssel beim Schließen
+                withContext(Dispatchers.IO) { LockedFile.seal(out, header, key) }
+            } else {
+                out
+            }
+            write(target)
             true
         } catch (e: Exception) {
-            android.util.Log.w("SinceUs", "Sicherung fehlgeschlagen", e)
+            android.util.Log.w("SinceUs", "Speichern fehlgeschlagen", e)
+            // Nie eine halbe Datei liegen lassen, die wie eine echte aussieht
+            withContext(Dispatchers.IO) {
+                runCatching { android.provider.DocumentsContract.deleteDocument(app.contentResolver, uri) }
+            }
             false
+        } finally {
+            password?.fill('\u0000')
         }
+    }
+
+    /** Speichert alle Daten mit Fotos in die gewählte Datei, mit [locked] geschützt durch ein Passwort. */
+    fun exportBackup(uri: Uri, locked: Boolean = false) = viewModelScope.launch {
+        val app = getApplication<Application>()
+        val ok = writeFile(uri, LockedFile.Kind.BACKUP.takeIf { locked }) { repo.exportBackup(it) }
         Toast.makeText(app, app.getString(if (ok) R.string.backup_saved else R.string.backup_save_failed), Toast.LENGTH_SHORT).show()
     }
 
-    /** Speichert die Momente mit den IDs [ids] als Fotobuch (PDF) in die gewählte Datei, nach Datum sortiert */
-    fun exportPhotobook(uri: Uri, ids: List<String>) = viewModelScope.launch {
+    /**
+     * Speichert die Momente mit den IDs [ids] als Fotobuch (PDF) in die gewählte Datei, nach Datum
+     * sortiert, mit [locked] geschützt durch ein Passwort.
+     */
+    fun exportPhotobook(uri: Uri, ids: List<String>, locked: Boolean = false) = viewModelScope.launch {
         val app = getApplication<Application>()
-        val ok = try {
-            val settings = repo.current()
-            val moments = settings.moments.filter { it.id in ids }.sortedBy { it.date }
-            if (moments.isEmpty()) throw IllegalStateException("no moments")
+        val settings = repo.current()
+        val moments = settings.moments.filter { it.id in ids }.sortedBy { it.date }
+        val ok = moments.isNotEmpty() && writeFile(uri, LockedFile.Kind.PHOTOBOOK.takeIf { locked }) { out ->
+            withContext(Dispatchers.IO) { out.use { Photobook.write(app, settings, moments, LocalDate.now(), it) } }
+        }
+        Toast.makeText(app, app.getString(if (ok) R.string.photobook_saved else R.string.photobook_failed), Toast.LENGTH_SHORT).show()
+    }
+
+    /** Geschützte Datei, für die gerade das Passwort abgefragt wird */
+    data class UnlockRequest(val uri: Uri, val kind: LockedFile.Kind, val busy: Boolean = false, val wrong: Boolean = false)
+
+    private val _unlock = MutableStateFlow<UnlockRequest?>(null)
+    val unlock: StateFlow<UnlockRequest?> = _unlock.asStateFlow()
+
+    /** Entsperrtes Fotobuch: Quelle und Schlüssel, bis die Zieldatei gewählt ist */
+    private var unlockedPdf: Pair<Uri, ByteArray>? = null
+
+    /** true = jetzt die Dateiauswahl zum Speichern des entsperrten Fotobuchs öffnen */
+    private val _pdfReady = MutableStateFlow(false)
+    val pdfReady: StateFlow<Boolean> = _pdfReady.asStateFlow()
+
+    /** Ist [uri] eine geschützte Datei, wird nach dem Passwort gefragt und true geliefert */
+    private suspend fun askIfLocked(uri: Uri): Boolean {
+        val app = getApplication<Application>()
+        val kind = withContext(Dispatchers.IO) {
+            runCatching { app.contentResolver.openInputStream(uri)?.use(LockedFile::peekKind) }.getOrNull()
+        } ?: return false
+        _unlock.value = UnlockRequest(uri, kind)
+        return true
+    }
+
+    /** Geschützte Datei von Hand öffnen; ist es keine, kommt ein kurzer Hinweis */
+    fun openLocked(uri: Uri) = viewModelScope.launch {
+        if (askIfLocked(uri)) return@launch
+        val app = getApplication<Application>()
+        Toast.makeText(app, app.getString(R.string.locked_not_locked), Toast.LENGTH_LONG).show()
+    }
+
+    fun cancelUnlock() {
+        _unlock.value = null
+    }
+
+    /** Öffnet die geschützte Datei aus [unlock] mit [password]: Sicherung einspielen oder Fotobuch zum Speichern bereitlegen */
+    fun unlock(password: CharArray) = viewModelScope.launch {
+        val app = getApplication<Application>()
+        val request = _unlock.value ?: return@launch
+        if (request.busy) return@launch
+        _unlock.value = request.copy(busy = true, wrong = false)
+        val resolver = app.contentResolver
+        fun open() = resolver.openInputStream(request.uri) ?: throw java.io.IOException("no input stream")
+        var key: ByteArray? = null
+        try {
+            val header = withContext(Dispatchers.IO) { open().use(LockedFile::readHeader) }
+            val derived = withContext(Dispatchers.Default) { LockedFile.deriveKey(header, password) }
+            key = derived
+            password.fill('\u0000')
+            // Erst den ersten Block prüfen, damit ein falsches Passwort sofort auffällt
             withContext(Dispatchers.IO) {
-                val out = app.contentResolver.openOutputStream(uri) ?: throw java.io.IOException("no output stream")
-                out.use { Photobook.write(app, settings, moments, LocalDate.now(), it) }
+                open().use { input -> LockedFile.open(input, LockedFile.readHeader(input), derived).read() }
+            }
+            when (header.kind) {
+                LockedFile.Kind.BACKUP -> {
+                    withContext(Dispatchers.IO) {
+                        open().use { input -> repo.importBackup(LockedFile.open(input, LockedFile.readHeader(input), derived)) }
+                    }
+                    _unlock.value = null
+                    Toast.makeText(app, app.getString(R.string.backup_restored), Toast.LENGTH_LONG).show()
+                }
+                LockedFile.Kind.PHOTOBOOK -> {
+                    clearUnlockedPdf()
+                    unlockedPdf = request.uri to derived
+                    key = null
+                    _unlock.value = null
+                    _pdfReady.value = true
+                }
+            }
+        } catch (_: LockedFile.WrongPasswordException) {
+            _unlock.value = request.copy(busy = false, wrong = true)
+        } catch (e: Exception) {
+            android.util.Log.w("SinceUs", "Entsperren fehlgeschlagen", e)
+            _unlock.value = null
+            Toast.makeText(app, app.getString(R.string.locked_open_failed), Toast.LENGTH_LONG).show()
+        } finally {
+            password.fill('\u0000')
+            key?.fill(0)
+        }
+    }
+
+    /** Die Dateiauswahl für das entsperrte Fotobuch wurde geöffnet */
+    fun pdfPickerShown() {
+        _pdfReady.value = false
+    }
+
+    private fun clearUnlockedPdf() {
+        unlockedPdf?.second?.fill(0)
+        unlockedPdf = null
+    }
+
+    /** Speichert das entsperrte Fotobuch als normales PDF nach [target]; null = abgebrochen */
+    fun saveUnlockedPdf(target: Uri?) = viewModelScope.launch {
+        val app = getApplication<Application>()
+        val (source, key) = unlockedPdf ?: return@launch
+        if (target == null) {
+            clearUnlockedPdf()
+            return@launch
+        }
+        val ok = try {
+            withContext(Dispatchers.IO) {
+                val resolver = app.contentResolver
+                val input = resolver.openInputStream(source) ?: throw java.io.IOException("no input stream")
+                input.use {
+                    val plain = LockedFile.open(it, LockedFile.readHeader(it), key)
+                    val out = resolver.openOutputStream(target) ?: throw java.io.IOException("no output stream")
+                    out.use { o -> plain.copyTo(o) }
+                }
             }
             true
         } catch (e: Exception) {
-            android.util.Log.w("SinceUs", "Fotobuch fehlgeschlagen", e)
+            android.util.Log.w("SinceUs", "Fotobuch entsperren fehlgeschlagen", e)
+            withContext(Dispatchers.IO) {
+                runCatching { android.provider.DocumentsContract.deleteDocument(app.contentResolver, target) }
+            }
             false
+        } finally {
+            clearUnlockedPdf()
         }
-        Toast.makeText(app, app.getString(if (ok) R.string.photobook_saved else R.string.photobook_failed), Toast.LENGTH_SHORT).show()
+        Toast.makeText(app, app.getString(if (ok) R.string.photobook_saved else R.string.locked_open_failed), Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        setExportPassword(null)
+        clearUnlockedPdf()
     }
 
     private val _autoBackup = MutableStateFlow(AutoBackup.load(app))
@@ -182,6 +342,7 @@ class LoveViewModel(app: Application) : AndroidViewModel(app) {
     /** Ersetzt alle Daten durch die aus der gewählten Sicherungsdatei. */
     fun importBackup(uri: Uri) = viewModelScope.launch {
         val app = getApplication<Application>()
+        if (askIfLocked(uri)) return@launch
         val ok = try {
             val input = withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri) }
                 ?: throw java.io.IOException("no input stream")
@@ -310,6 +471,8 @@ class LoveViewModel(app: Application) : AndroidViewModel(app) {
     /** Abgleich-Datei vom anderen Handy übernehmen */
     fun importSync(uri: Uri) = viewModelScope.launch {
         val app = getApplication<Application>()
+        // Auch geschützte Fotobücher und Sicherungen kommen über "Öffnen mit" hier an
+        if (askIfLocked(uri)) return@launch
         val p = _pairing.value
         if (p == null) {
             Toast.makeText(app, app.getString(R.string.sync_not_paired), Toast.LENGTH_LONG).show()

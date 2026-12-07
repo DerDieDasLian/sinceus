@@ -1,3 +1,5 @@
 • With "All" selected, Live shows all your relationships at the top to switch between them, not just the first one.
 • A moment on your first day together now comes after "Together since", not before it.
 • The moment editor now also asks before throwing away changes when you use the phone's back button or gesture.
+• New: save photo books and backups encrypted with a password. They can only be opened in Since Us, and only with the password. A photo book can then be saved as a normal PDF again.
+• Widgets fit other phones better, e.g. Samsung: the corners match your other widgets, large cards show the names at the top and the number at the bottom, and the text grows a little with the widget. Long numbers or a large system font no longer get cut off.

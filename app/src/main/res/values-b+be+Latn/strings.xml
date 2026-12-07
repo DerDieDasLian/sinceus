@@ -266,4 +266,14 @@
     <string name="slideshow_add">Dadać fota</string>
     <string name="slideshow_remove">Prybrać fota</string>
     <string name="section_backup">Rezervovaje kapijavańnie</string>
+    <string name="backup_export">Zachavać kopiju</string>
+    <string name="backup_export_summary">Usie vašyja danyja i fota ŭ adnym fajle, naprykład, dla novaj pryłady</string>
+    <string name="backup_import">Adnavić kopiju</string>
+    <string name="backup_import_summary">Zahruzić zachavanuju rezervovuju kopiju</string>
+    <string name="backup_import_question">Adnavić z kopii?</string>
+    <string name="backup_import_text">Usie biahučyja danyja na hetaj pryładzie buduć zamienienyja danymi z rezervovaj kopii.</string>
+    <string name="backup_import_confirm">Adnavić</string>
+    <string name="backup_restore_onboarding">Adnavić z rezervovaj kopii</string>
+    <string name="backup_saved">Rezervovaja kopija zachavana</string>
+    <string name="backup_save_failed">Nie ŭdałosia zachavać rezervovuju kopiju</string>
 </resources>
