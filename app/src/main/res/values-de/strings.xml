@@ -611,6 +611,15 @@
     <string name="moment_tag_new">Neues Schlagwort</string>
     <string name="moment_tag_add">Schlagwort hinzufügen</string>
     <string name="moment_tag_remove">Schlagwort %1$s entfernen</string>
+    <string name="tag_edit">Schlagwort bearbeiten</string>
+    <string name="tag_name">Name</string>
+    <string name="tag_icon">Symbol</string>
+    <string name="tag_icon_none">Kein Symbol</string>
+    <string name="tag_icon_custom">Oder ein eigenes Symbol</string>
+    <string name="tag_icon_custom_hint">Zum Beispiel ein Emoji von deiner Tastatur</string>
+    <string name="tag_delete">Schlagwort löschen</string>
+    <string name="tag_delete_question">„%1$s“ löschen?</string>
+    <string name="tag_delete_text">Das Schlagwort wird aus allen Momenten entfernt. Die Momente selbst bleiben.</string>
     <string name="tag_date">Date</string>
     <string name="tag_trip">Urlaub</string>
     <string name="tag_milestone">Meilenstein</string>

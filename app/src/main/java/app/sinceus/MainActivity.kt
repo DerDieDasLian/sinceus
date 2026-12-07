@@ -332,6 +332,9 @@ class MainActivity : ComponentActivity() {
                                     defaultRelationship = if (s.showAll) null else s.relationship.id,
                                     onShare = { ShareCard.shareMoment(this@MainActivity, s, it, today) },
                                     knownTags = app.sinceus.data.MomentTags.all(s.moments),
+                                    tagIcons = s.tagIcons,
+                                    onEditTag = { from, to, icon -> vm.editTag(from, to, icon) },
+                                    onDeleteTag = { vm.deleteTag(it) },
                                 )
                                 "editor" -> PhotoEditorScreen(
                                     settings = s,
@@ -473,6 +476,8 @@ class MainActivity : ComponentActivity() {
                                         protecting = LockedFile.Kind.PHOTOBOOK
                                     },
                                     onSelect = vm::setSelected,
+                                    onEditTag = { from, to, icon -> vm.editTag(from, to, icon) },
+                                    onDeleteTag = { vm.deleteTag(it) },
                                     onSaveRelationship = vm::saveRelationship,
                                     jumpTo = homeJump,
                                     onJumped = { homeJump = null },

@@ -114,6 +114,8 @@ class LoveViewModel(app: Application) : AndroidViewModel(app) {
     fun saveMoment(moment: app.sinceus.data.Moment, photos: List<String>) =
         viewModelScope.launch { repo.saveMoment(moment, photos) }
     fun deleteMoment(id: String) = viewModelScope.launch { repo.deleteMoment(id) }
+    fun editTag(from: String, to: String, icon: String?) = viewModelScope.launch { repo.editTag(from, to, icon) }
+    fun deleteTag(tag: String) = viewModelScope.launch { repo.deleteTag(tag) }
     fun setShowMoments(show: Boolean) = viewModelScope.launch { repo.setShowMoments(show) }
     fun setShowLive(show: Boolean) = viewModelScope.launch { repo.setShowLive(show) }
     fun setShowFacts(show: Boolean) = viewModelScope.launch { repo.setShowFacts(show) }

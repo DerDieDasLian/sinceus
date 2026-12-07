@@ -1,1 +1,2 @@
+• Long press a tag to rename it, delete it or pick an icon (drawn or your own emoji).
 • The language picker no longer shows a percentage for German, just like English. Both are written directly, not translated.
