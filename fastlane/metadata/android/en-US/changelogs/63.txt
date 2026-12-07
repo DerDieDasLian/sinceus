@@ -1,2 +1,6 @@
-• Widgets fit other phones better, e.g. Samsung: the corners match your other widgets, large cards show the names at the top and the number at the bottom, and the text grows a little with the widget. Long numbers or a large system font no longer get cut off.
-• The language picker no longer shows a percentage for German, just like English. Both are written directly, not translated.
+• New: save photo books and backups encrypted with a password; they only open in Since Us.
+• Widgets fit other phones better (e.g. Samsung): corners match your other widgets, nothing gets cut off anymore.
+• With "All", Live shows all relationships to switch between.
+• A moment on your first day now comes after "Together since".
+• The moment editor also asks on the back gesture before changes are lost.
+• Language picker: German, like English, shows no percentage.

@@ -1,2 +1,6 @@
-• Widgets passen sich besser an andere Handys an, z. B. Samsung: Die Ecken sind so rund wie bei den anderen Widgets, auf großen Karten stehen die Namen oben und die Zahl unten, und die Schrift wächst etwas mit. Lange Zahlen oder große Systemschrift werden nicht mehr abgeschnitten.
-• Die Sprachauswahl zeigt bei Deutsch keine Prozentzahl mehr, genau wie bei Englisch. Beide Sprachen werden direkt geschrieben, nicht übersetzt.
+• Neu: Fotobuch und Sicherung lassen sich mit Passwort verschlüsselt speichern, Öffnen nur in Since Us.
+• Widgets passen besser zu anderen Handys (z. B. Samsung): runde Ecken wie die anderen, nichts wird mehr abgeschnitten.
+• Live zeigt bei „Alle“ alle Beziehungen zum Umschalten.
+• Ein Moment am ersten Tag steht jetzt nach „Zusammen seit“.
+• Der Moment-Editor fragt auch bei der Zurück-Geste nach, bevor Änderungen verloren gehen.
+• Sprachauswahl: Deutsch zeigt wie Englisch keine Prozentzahl.
