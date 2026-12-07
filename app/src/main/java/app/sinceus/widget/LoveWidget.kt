@@ -18,7 +18,6 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.background
@@ -99,7 +98,7 @@ private fun DaysContent(settings: LoveSettings) {
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .cornerRadius(28.dp)
+            .widgetCorners()
             .background(colors.widgetBackground)
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .clickable(actionStartActivity<MainActivity>()),
@@ -175,7 +174,9 @@ private fun CardContent(settings: LoveSettings) {
     val wide = size.width >= 200.dp
     // Flache Karte (z. B. 4x1): nur Namen und Zahl, ab mittlerer Höhe auch der nächste besondere Tag
     val flat = size.height < 110.dp
-    val tall = size.height >= 140.dp
+    // Hohe Karte: Namen oben, Zahl unten, so bleibt kein leerer Rand (z. B. auf Samsung-Handys)
+    val tall = size.height >= WidgetLayout.TALL
+    val k = WidgetLayout.scale(size)
     val pink = ColorProvider(Color(0xFFFFB2B9))
     val label = if (future) {
         context.getString(R.string.widget_days_until)
@@ -186,7 +187,7 @@ private fun CardContent(settings: LoveSettings) {
     Box(
         modifier = GlanceModifier
             .fillMaxSize()
-            .cornerRadius(28.dp)
+            .widgetCorners()
             .background(ImageProvider(R.drawable.widget_card_bg))
             .clickable(actionStartActivity<MainActivity>()),
     ) {
@@ -195,12 +196,12 @@ private fun CardContent(settings: LoveSettings) {
             Image(
                 ImageProvider(settings.relationship.kind.widgetDeco),
                 contentDescription = null,
-                modifier = GlanceModifier.size(if (flat) 70.dp else if (wide) 110.dp else 84.dp),
+                modifier = GlanceModifier.size(WidgetLayout.decoSize(size, flat, wide)),
             )
         }
         Column(
-            modifier = GlanceModifier.fillMaxSize().padding(horizontal = 18.dp, vertical = if (flat) 10.dp else 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            modifier = GlanceModifier.fillMaxSize().padding(horizontal = 18.dp, vertical = if (flat) 10.dp else 16.dp),
+            verticalAlignment = if (tall) Alignment.Top else Alignment.CenterVertically,
         ) {
             // Text in der App-Schrift als Bild, Widgets können selbst keine eigenen Schriften
             val heading = WidgetText.typeface(context, settings.font, heading = true)
@@ -210,12 +211,14 @@ private fun CardContent(settings: LoveSettings) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Im diskreten Modus nur Anfangsbuchstaben; ab vier Menschen als eine Zeile ohne Herzen
                 val names = settings.shownNames().let { if (it.size > 3) listOf(Names.join(it)) else it }
-                var lines = names.map { WidgetText.render(context, it, heading, 13f, SOFT) }
+                val nameSize = 13f * k
+                val heart = 13f * k
+                var lines = names.map { WidgetText.render(context, it, heading, nameSize, SOFT) }
                 // Zu lange Namen verkleinern statt abschneiden
-                val total = lines.sumOf { it.widthDp.toDouble() } + (names.size - 1) * 23
+                val total = lines.sumOf { it.widthDp.toDouble() } + (names.size - 1) * (heart + 10f)
                 if (total > room) {
                     val scale = (room / total).toFloat().coerceAtLeast(0.6f)
-                    lines = names.map { WidgetText.render(context, it, heading, 13f, SOFT, scale = scale) }
+                    lines = names.map { WidgetText.render(context, it, heading, nameSize, SOFT, scale = scale) }
                 }
                 lines.forEachIndexed { i, line ->
                     if (i > 0) {
@@ -224,34 +227,44 @@ private fun CardContent(settings: LoveSettings) {
                         Image(
                             ImageProvider(settings.relationship.kind.widgetSmall),
                             contentDescription = null,
-                            modifier = GlanceModifier.size(13.dp),
+                            modifier = GlanceModifier.size(heart.dp),
                         )
                         Spacer(GlanceModifier.width(5.dp))
                     }
                     TextImage(line, names[i])
                 }
             }
-            Spacer(GlanceModifier.height(if (flat) 4.dp else 6.dp))
-            val number = WidgetText.render(
-                context,
-                formatNumber(days),
-                heading,
-                if (flat) 30f else if (wide) 40f else 34f,
-                WHITE,
-                weight = 700,
-                tight = true,
-            )
-            if (wide || flat) {
+            if (tall) {
+                Spacer(GlanceModifier.defaultWeight())
+            } else {
+                Spacer(GlanceModifier.height(if (flat) 4.dp else 6.dp))
+            }
+            val numberText = formatNumber(days)
+            val numberSize = (if (flat) 30f else if (wide) 40f else 34f) * k
+            var number = WidgetText.render(context, numberText, heading, numberSize, WHITE, weight = 700, tight = true)
+            var labelLine = WidgetText.render(context, label, body, 14f * k, SOFT)
+            // Zahl und Beschriftung nebeneinander, wenn sie in die Breite passen (große Schrift, lange Zahlen)
+            val sideBySide = wide || flat
+            val rowWidth = number.widthDp + 8f + labelLine.widthDp
+            if (sideBySide && rowWidth > room && flat) {
+                // Flache Karte hat keinen Platz für eine zweite Zeile: beides etwas kleiner
+                val scale = (room / rowWidth).coerceAtLeast(0.55f)
+                number = WidgetText.render(context, numberText, heading, numberSize, WHITE, weight = 700, tight = true, scale = scale)
+                labelLine = WidgetText.render(context, label, body, 14f * k, SOFT, scale = scale)
+            }
+            if (sideBySide && number.widthDp + 8f + labelLine.widthDp <= room) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    TextImage(number, formatNumber(days))
+                    TextImage(number, numberText)
                     Spacer(GlanceModifier.width(8.dp))
-                    TextImage(WidgetText.render(context, label, body, 14f, SOFT), label)
+                    TextImage(labelLine, label)
                 }
             } else {
                 // Schmale Karte: Beschriftung unter die Zahl
-                TextImage(number, formatNumber(days))
+                number = WidgetText.fit(context, numberText, heading, numberSize, WHITE, room, weight = 700, tight = true)
+                TextImage(number, numberText)
                 Spacer(GlanceModifier.height(4.dp))
-                TextImage(WidgetText.render(context, label, body, 13f, SOFT), label)
+                labelLine = WidgetText.fit(context, label, body, 13f * k, SOFT, room)
+                TextImage(labelLine, label)
             }
             if (tall && next != null && !future) {
                 // Fortschritt vom letzten bis zum nächsten besonderen Tag
@@ -267,7 +280,7 @@ private fun CardContent(settings: LoveSettings) {
                 )
                 Spacer(GlanceModifier.height(5.dp))
                 val nextText = context.getString(R.string.widget_next, Texts.milestoneTitle(context, next))
-                TextImage(WidgetText.render(context, nextText, body, 11f, SOFT), nextText)
+                TextImage(WidgetText.fit(context, nextText, body, 11f * k, SOFT, room), nextText)
             }
         }
     }
