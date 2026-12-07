@@ -150,6 +150,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.History
@@ -225,6 +226,8 @@ fun SettingsScreen(
     onRemoveSlide: (String) -> Unit = {},
     onExportBackup: () -> Unit = {},
     onImportBackup: () -> Unit = {},
+    /** Geschütztes Fotobuch (oder geschützte Sicherung) öffnen */
+    onOpenLocked: () -> Unit = {},
     /** Automatische Sicherung, null = aus */
     autoBackup: AutoBackup.State? = null,
     onAutoBackup: (Boolean) -> Unit = {},
@@ -570,6 +573,14 @@ fun SettingsScreen(
                             trailingContent = { Switch(checked = autoBackup != null, onCheckedChange = null) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                             modifier = Modifier.toggleable(value = autoBackup != null, role = Role.Switch, onValueChange = onAutoBackup),
+                        )
+                        Divider()
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.locked_open)) },
+                            supportingContent = { Text(stringResource(R.string.locked_open_summary)) },
+                            leadingContent = { Icon(Icons.Rounded.LockOpen, null) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable(onClick = onOpenLocked),
                         )
                     }
                     SettingsPage.Tips -> {
@@ -1026,6 +1037,7 @@ private val SEARCH = listOf(
     SearchEntry(R.string.app_lock, SettingsPage.Privacy, words = listOf(R.string.app_lock_summary)),
     SearchEntry(R.string.backup_export, SettingsPage.Backup),
     SearchEntry(R.string.backup_import, SettingsPage.Backup),
+    SearchEntry(R.string.locked_open, SettingsPage.Backup),
     SearchEntry(R.string.backup_auto, SettingsPage.Backup),
     SearchEntry(R.string.section_sync, SettingsPage.Sync),
     SearchEntry(R.string.restart_setup, SettingsPage.Reset),
