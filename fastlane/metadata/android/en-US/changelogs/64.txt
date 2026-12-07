@@ -1,1 +1,2 @@
+• The language picker no longer shows a percentage for German, just like English. Both are written directly, not translated.
 • Under the hood: backups are now read by the shared part the upcoming iPhone version uses too. Nothing changes for you.
