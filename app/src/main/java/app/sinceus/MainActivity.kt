@@ -106,6 +106,8 @@ class MainActivity : ComponentActivity() {
                 val scope = rememberCoroutineScope()
                 var showSettings by rememberSaveable { mutableStateOf(false) }
                 var editingPhoto by rememberSaveable { mutableStateOf(false) }
+                // Für wen das Foto gerade bearbeitet wird: ID einer Beziehung, null = das Foto für alle (Issue #124)
+                var photoTarget by rememberSaveable { mutableStateOf<String?>(null) }
                 var showLicenses by rememberSaveable { mutableStateOf(false) }
                 // Moment-Editor: null = zu, "" = neuer Moment, sonst ID; dazu optional ein vorgeschlagener Titel
                 var editingMoment by rememberSaveable { mutableStateOf<String?>(null) }
@@ -181,7 +183,7 @@ class MainActivity : ComponentActivity() {
                 ) { uri ->
                     if (uri != null) {
                         scope.launch {
-                            vm.setPhoto(uri).join()
+                            vm.setPhoto(uri, photoTarget).join()
                             editingPhoto = true
                         }
                     }
@@ -193,7 +195,7 @@ class MainActivity : ComponentActivity() {
                 // Weitere Fotos für die Diashow im Titelbild
                 val slidePicker = rememberLauncherForActivityResult(
                     ActivityResultContracts.PickMultipleVisualMedia(MAX_SLIDES),
-                ) { uris -> if (uris.isNotEmpty()) vm.addSlides(uris) }
+                ) { uris -> if (uris.isNotEmpty()) vm.addSlides(uris, photoTarget) }
                 fun pickSlides() = slidePicker.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                 )
@@ -281,7 +283,7 @@ class MainActivity : ComponentActivity() {
                 val s = settings
                 val screen = when {
                     s == null -> "loading"
-                    editingPhoto && s.photoPath != null -> "editor"
+                    editingPhoto && s.photoFor(photoTarget).photoPath != null -> "editor"
                     editingMoment != null && s.onboardingDone -> "moment"
                     !s.onboardingDone -> "onboarding"
                     showSettings && showLicenses -> "licenses"
@@ -337,11 +339,11 @@ class MainActivity : ComponentActivity() {
                                     onDeleteTag = { vm.deleteTag(it) },
                                 )
                                 "editor" -> PhotoEditorScreen(
-                                    settings = s,
+                                    settings = s.photoFor(photoTarget),
                                     onPickOther = ::pickPhoto,
                                     onCancel = { editingPhoto = false },
                                     onSave = { x, y, z ->
-                                        vm.setPhotoFrame(x, y, z)
+                                        vm.setPhotoFrame(x, y, z, photoTarget)
                                         editingPhoto = false
                                     },
                                 )
@@ -350,8 +352,15 @@ class MainActivity : ComponentActivity() {
                                     notificationsAllowed = allowed,
                                     onNames = vm::setNames,
                                     onStartDate = vm::setStartDate,
-                                    onPickPhoto = ::pickPhoto,
-                                    onAdjustPhoto = { editingPhoto = true },
+                                    onPickPhoto = {
+                                        // Bei der Einrichtung gibt es nur das Foto für alle
+                                        photoTarget = null
+                                        pickPhoto()
+                                    },
+                                    onAdjustPhoto = {
+                                        photoTarget = null
+                                        editingPhoto = true
+                                    },
                                     onPreset = vm::setPreset,
                                     onNotifications = ::setNotifications,
                                     onNotifyTime = vm::setNotifyTime,
@@ -406,7 +415,14 @@ class MainActivity : ComponentActivity() {
                                     updateProgress = updateProgress,
                                     onOpenLicenses = { showLicenses = true },
                                     onAddSlides = ::pickSlides,
-                                    onRemoveSlide = vm::removeSlide,
+                                    onRemoveSlide = { vm.removeSlide(it, photoTarget) },
+                                    photoTarget = photoTarget,
+                                    onPhotoTarget = { photoTarget = it },
+                                    onRemoveRelationPhoto = { photoTarget?.let(vm::removeRelationPhoto) },
+                                    onShowMomentsPhoto = vm::setMomentsPhoto,
+                                    onMomentsPhotoStrength = vm::setMomentsPhotoStrength,
+                                    onMomentsHearts = vm::setMomentsHearts,
+                                    onRelationCards = vm::setRelationCards,
                                     onExportBackup = ::saveBackup,
                                     onImportBackup = ::loadBackup,
                                     onOpenLocked = { lockedOpener.launch(arrayOf("*/*")) },

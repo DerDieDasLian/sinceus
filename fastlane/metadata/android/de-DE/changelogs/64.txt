@@ -1,2 +1,4 @@
+• Jede Beziehung kann ein eigenes Foto mit Diashow haben, bei „Alle“ zeigen Momente ihre Beziehungsfarbe.
+• Momente wahlweise mit Foto-Hintergrund, Herzen und Karten in Beziehungsfarben.
 • Schlagwörter lange drücken: umbenennen, löschen oder ein Symbol wählen (gezeichnet oder ein eigenes Emoji).
 • Die Sprachauswahl zeigt bei Deutsch keine Prozentzahl mehr, genau wie bei Englisch. Beide Sprachen werden direkt geschrieben, nicht übersetzt.

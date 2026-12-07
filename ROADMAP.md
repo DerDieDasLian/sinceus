@@ -6,6 +6,8 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 
 ## Next version
 
+- Several relationships: each can have its own photo and slideshow, and with "All" every moment shows the color of its relationship ([#124](https://github.com/DerDieDasLian/sinceus/issues/124))
+- Moments tab: your photo softly blurred as the background, floating hearts and cards in relationship colors, all optional ([#122](https://github.com/DerDieDasLian/sinceus/issues/122))
 - Long press a tag to rename or delete it in all moments, or to give it an icon ([#120](https://github.com/DerDieDasLian/sinceus/issues/120), [#121](https://github.com/DerDieDasLian/sinceus/issues/121))
 
 ## Soon

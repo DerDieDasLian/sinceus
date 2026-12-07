@@ -265,4 +265,47 @@ class PeopleTest {
         assertEquals(listOf(day), BirthdayMath.halfLifeUpcoming(listOf(alex), start, LocalDate.of(2030, 1, 1)).map { it.date })
         assertTrue(BirthdayMath.halfLifeUpcoming(listOf(alex), start, day).isEmpty())
     }
+
+    @Test
+    fun relationPhotosPerRelationshipAndMixedForAll() {
+        val s = poly.copy(
+            photoPath = "/f/photos/all.jpg",
+            slides = listOf("/f/slides/a.jpg"),
+            relationPhotos = mapOf("r2" to RelationPhoto("/f/slides/r2.jpg", focusX = 0.5f, slides = listOf("/f/slides/r2_1.jpg"))),
+        )
+        // Bei „Alle“: Foto für alle, Diashow mit allen Fotos
+        val all = s.shownPhotos()
+        assertEquals("/f/photos/all.jpg", all.photoPath)
+        assertEquals(listOf("/f/slides/a.jpg", "/f/slides/r2.jpg", "/f/slides/r2_1.jpg"), all.slides)
+        // Beziehung mit eigenem Foto
+        val r2 = s.copy(selected = "r2").shownPhotos()
+        assertEquals("/f/slides/r2.jpg", r2.photoPath)
+        assertEquals(0.5f, r2.focusX, 0.001f)
+        assertEquals(listOf("/f/slides/r2_1.jpg"), r2.slides)
+        // Beziehung ohne eigenes Foto nutzt das für alle
+        val r1 = s.copy(selected = "r1").shownPhotos()
+        assertEquals("/f/photos/all.jpg", r1.photoPath)
+        assertEquals(listOf("/f/slides/a.jpg"), r1.slides)
+        // Schon aufgelöst: ein zweites Mal ändert nichts
+        assertEquals(r2, r2.shownPhotos())
+    }
+
+    @Test
+    fun relationPhotosInBackupWithFileNames() {
+        val s = poly.copy(
+            relationPhotos = mapOf(
+                "r2" to RelationPhoto("/f/slides/r2.jpg", zoom = 2f, slides = listOf("/f/slides/r2_1.jpg")),
+                "gone" to RelationPhoto("/f/slides/x.jpg"),
+            ),
+            momentsPhoto = true,
+            momentsPhotoStrength = 0.4f,
+            relationCards = true,
+        )
+        val back = BackupCodec.decode(BackupCodec.encode(s))
+        // Nur Dateinamen, und nur für Beziehungen, die es gibt
+        assertEquals(mapOf("r2" to RelationPhoto("r2.jpg", zoom = 2f, slides = listOf("r2_1.jpg"))), back.relationPhotos)
+        assertEquals(true, back.momentsPhoto)
+        assertEquals(0.4f, back.momentsPhotoStrength, 0.001f)
+        assertEquals(true, back.relationCards)
+    }
 }

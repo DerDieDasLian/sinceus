@@ -119,6 +119,11 @@ object BackupCodec {
         .put("showRecap", s.showRecap)
         .put("newestFirst", s.newestFirst)
         .put("tagIcons", JSONObject().apply { s.tagIcons.forEach { (k, v) -> put(k, v) } })
+        .put("relationPhotos", JSONObject(RelationPhotoCodec.encode(s.relationPhotos) { File(it).name }))
+        .put("momentsPhoto", s.momentsPhoto)
+        .put("momentsPhotoStrength", s.momentsPhotoStrength.toDouble())
+        .put("momentsHearts", s.momentsHearts)
+        .put("relationCards", s.relationCards)
         .put("showChangelog", s.showChangelog)
         .put("slides", JSONArray().apply { s.slides.forEach { put(File(it).name) } })
         .put(
@@ -196,6 +201,12 @@ object BackupCodec {
             tagIcons = o.optJSONObject("tagIcons")
                 ?.let { j -> j.keys().asSequence().mapNotNull { k -> j.optString(k).takeIf { it.isNotBlank() }?.let { MomentTags.key(k) to it } }.toMap() }
                 ?: d.tagIcons,
+            relationPhotos = RelationPhotoCodec.decode(o.optJSONObject("relationPhotos")?.toString()) { fileName(it) }
+                .filterKeys { id -> cleanRelationships.any { it.id == id } },
+            momentsPhoto = o.optBoolean("momentsPhoto", d.momentsPhoto),
+            momentsPhotoStrength = o.optDouble("momentsPhotoStrength", d.momentsPhotoStrength.toDouble()).toFloat().coerceIn(0.1f, 0.6f),
+            momentsHearts = o.optBoolean("momentsHearts", d.momentsHearts),
+            relationCards = o.optBoolean("relationCards", d.relationCards),
             showChangelog = o.optBoolean("showChangelog", d.showChangelog),
             slides = (0 until (slides?.length() ?: 0))
                 .mapNotNull { fileName(slides?.optString(it)) }

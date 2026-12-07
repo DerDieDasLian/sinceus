@@ -71,29 +71,36 @@ fun heroHeight(): Dp = with(LocalDensity.current) {
 fun CouplePhoto(
     settings: LoveSettings,
     modifier: Modifier = Modifier,
-    focusX: Float = settings.focusX,
-    focusY: Float = settings.focusY,
-    zoom: Float = settings.zoom,
+    /** Ausschnitt, null = der gespeicherte */
+    focusX: Float? = null,
+    focusY: Float? = null,
+    zoom: Float? = null,
     onImageSize: (Size) -> Unit = {},
 ) {
+    // Bei mehreren Beziehungen kann jede ihr eigenes Foto haben (Issue #124)
+    val shown = settings.shownPhotos()
+    val fx = focusX ?: shown.focusX
+    val fy = focusY ?: shown.focusY
+    val z = zoom ?: shown.zoom
+    val path = shown.photoPath
     Box(modifier.clipToBounds()) {
-        if (settings.photoPath != null) {
+        if (path != null) {
             AsyncImage(
-                model = File(settings.photoPath),
+                model = File(path),
                 contentDescription = stringResource(R.string.your_photo),
                 contentScale = ContentScale.Crop,
-                alignment = BiasAlignment(focusX, focusY),
+                alignment = BiasAlignment(fx, fy),
                 onSuccess = { onImageSize(it.painter.intrinsicSize) },
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        scaleX = zoom
-                        scaleY = zoom
-                        transformOrigin = TransformOrigin((focusX + 1) / 2, (focusY + 1) / 2)
+                        scaleX = z
+                        scaleY = z
+                        transformOrigin = TransformOrigin((fx + 1) / 2, (fy + 1) / 2)
                     },
             )
         } else {
-            PresetBackground(Presets.getOrElse(settings.presetIndex) { Presets[0] }, Modifier.fillMaxSize())
+            PresetBackground(Presets.getOrElse(shown.presetIndex) { Presets[0] }, Modifier.fillMaxSize())
         }
     }
 }
@@ -106,7 +113,9 @@ private const val SLIDE_MS = 6_000L
  * im sanften Wechsel. Ohne weitere Fotos steht einfach euer Foto da.
  */
 @Composable
-fun HeroPhoto(settings: LoveSettings, modifier: Modifier = Modifier) {
+fun HeroPhoto(all: LoveSettings, modifier: Modifier = Modifier) {
+    // Eigenes Foto der gezeigten Beziehung, bei „Alle“ die Fotos aller in der Diashow (Issue #124)
+    val settings = all.shownPhotos()
     val slides = settings.slides
     val count = 1 + slides.size
     var index by remember(slides) { mutableIntStateOf(0) }

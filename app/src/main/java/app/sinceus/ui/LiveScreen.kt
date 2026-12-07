@@ -235,9 +235,9 @@ fun LiveScreen(all: LoveSettings, active: Boolean, now: LocalDateTime? = null) {
     }
 }
 
-/** Langsam aufsteigende, halbtransparente Herzen im Hintergrund. */
+/** Langsam aufsteigende, halbtransparente Herzen im Hintergrund (auch im Momente-Tab, Issue #122). */
 @Composable
-private fun FloatingHearts() {
+internal fun FloatingHearts(tint: Color = LocalAccent.current.glow.copy(alpha = 0.16f)) {
     // Reine Dekoration: mit "Animationen entfernen" am Handy fällt sie weg
     if (!animationsEnabled()) return
     val transition = rememberInfiniteTransition(label = "hearts")
@@ -265,7 +265,7 @@ private fun FloatingHearts() {
             Icon(
                 Icons.Rounded.Favorite,
                 contentDescription = null,
-                tint = LocalAccent.current.glow.copy(alpha = 0.16f),
+                tint = tint,
                 modifier = Modifier
                     .offset(x = w * x, y = h - size.dp)
                     .size(size.dp)

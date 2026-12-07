@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -66,6 +67,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -224,6 +226,16 @@ fun SettingsScreen(
     onOpenLicenses: () -> Unit = {},
     onAddSlides: () -> Unit = {},
     onRemoveSlide: (String) -> Unit = {},
+    /** Für wen das Foto bearbeitet wird: ID einer Beziehung, null = das Foto für alle (Issue #124) */
+    photoTarget: String? = null,
+    onPhotoTarget: (String?) -> Unit = {},
+    /** Die gewählte Beziehung nutzt wieder das Foto für alle */
+    onRemoveRelationPhoto: () -> Unit = {},
+    /** Hintergrund im Momente-Tab (Issue #122) */
+    onShowMomentsPhoto: (Boolean) -> Unit = {},
+    onMomentsPhotoStrength: (Float) -> Unit = {},
+    onMomentsHearts: (Boolean) -> Unit = {},
+    onRelationCards: (Boolean) -> Unit = {},
     onExportBackup: () -> Unit = {},
     onImportBackup: () -> Unit = {},
     /** Geschütztes Fotobuch (oder geschützte Sicherung) öffnen */
@@ -388,26 +400,50 @@ fun SettingsScreen(
                             }
                         }
                     }
-                    SettingsPage.Photo -> Section(null) {
-                        Row(Icons.Rounded.AddPhotoAlternate, stringResource(R.string.pick_own_photo), null, onClick = onPickPhoto)
-                        Divider()
-                        if (settings.photoPath != null) {
-                            Row(Icons.Rounded.Crop, stringResource(R.string.adjust_crop), null, onClick = onAdjustPhoto)
-                            Divider()
-                        }
-                        Row(Icons.Rounded.Collections, stringResource(R.string.pick_preset), null) { dialog = "presets" }
-                        Divider()
-                        Row(
-                            Icons.Rounded.Slideshow,
-                            stringResource(R.string.slideshow),
-                            if (settings.slides.isEmpty()) {
-                                stringResource(R.string.slideshow_off)
+                    SettingsPage.Photo -> {
+                        // Mit mehreren Beziehungen kann jede ihr eigenes Foto haben (Issue #124)
+                        val target = photoTarget?.takeIf { id -> settings.relationships.any { it.id == id } }
+                        if (settings.relationships.size > 1) PhotoTargetPicker(settings, target, onPhotoTarget)
+                        val photo = settings.photoFor(target)
+                        val own = target != null && settings.relationPhotos[target] != null
+                        Section(null) {
+                            if (target != null && !own) {
+                                ListItem(
+                                    headlineContent = { Text(stringResource(R.string.relation_photo_shared)) },
+                                    supportingContent = { Text(stringResource(R.string.relation_photo_shared_summary)) },
+                                    leadingContent = { Icon(Icons.Rounded.Image, null) },
+                                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                )
+                                Divider()
+                                Row(Icons.Rounded.AddPhotoAlternate, stringResource(R.string.relation_photo_pick), null, onClick = onPickPhoto)
                             } else {
-                                pluralStringResource(R.plurals.slideshow_count, settings.slides.size, settings.slides.size.toString())
-                            },
-                        ) { dialog = "slides" }
-                        Divider()
-                        Row(Icons.Rounded.RestartAlt, stringResource(R.string.reset_photo), null, onClick = onResetPhoto)
+                                Row(Icons.Rounded.AddPhotoAlternate, stringResource(R.string.pick_own_photo), null, onClick = onPickPhoto)
+                                Divider()
+                                if (photo.photoPath != null) {
+                                    Row(Icons.Rounded.Crop, stringResource(R.string.adjust_crop), null, onClick = onAdjustPhoto)
+                                    Divider()
+                                }
+                                if (target == null) {
+                                    Row(Icons.Rounded.Collections, stringResource(R.string.pick_preset), null) { dialog = "presets" }
+                                    Divider()
+                                }
+                                Row(
+                                    Icons.Rounded.Slideshow,
+                                    stringResource(R.string.slideshow),
+                                    if (photo.slides.isEmpty()) {
+                                        stringResource(R.string.slideshow_off)
+                                    } else {
+                                        pluralStringResource(R.plurals.slideshow_count, photo.slides.size, photo.slides.size.toString())
+                                    },
+                                ) { dialog = "slides" }
+                                Divider()
+                                if (target == null) {
+                                    Row(Icons.Rounded.RestartAlt, stringResource(R.string.reset_photo), null, onClick = onResetPhoto)
+                                } else {
+                                    Row(Icons.Rounded.RestartAlt, stringResource(R.string.relation_photo_remove), null, onClick = onRemoveRelationPhoto)
+                                }
+                            }
+                        }
                     }
                     SettingsPage.Privacy -> Section(null) {
                         ListItem(
@@ -482,6 +518,54 @@ fun SettingsScreen(
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                             modifier = Modifier.toggleable(value = settings.showLive, role = Role.Switch, onValueChange = onShowLive),
                         )
+                        if (settings.showMoments) {
+                            Divider()
+                            ListItem(
+                                headlineContent = { Text(stringResource(R.string.moments_photo_bg)) },
+                                supportingContent = { Text(stringResource(R.string.moments_photo_bg_summary)) },
+                                leadingContent = { Icon(Icons.Rounded.Image, null) },
+                                trailingContent = { Switch(checked = settings.momentsPhoto, onCheckedChange = null) },
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                modifier = Modifier.toggleable(value = settings.momentsPhoto, role = Role.Switch, onValueChange = onShowMomentsPhoto),
+                            )
+                            if (settings.momentsPhoto) {
+                                // Stärke erst beim Loslassen speichern, damit nicht bei jeder Bewegung geschrieben wird
+                                var strength by remember(settings.momentsPhotoStrength) { mutableStateOf(settings.momentsPhotoStrength) }
+                                Column(Modifier.padding(horizontal = 16.dp)) {
+                                    Text(
+                                        stringResource(R.string.moments_photo_strength),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Slider(
+                                        value = strength,
+                                        onValueChange = { strength = it },
+                                        onValueChangeFinished = { onMomentsPhotoStrength(strength) },
+                                        valueRange = 0.1f..0.6f,
+                                    )
+                                }
+                            }
+                            Divider()
+                            ListItem(
+                                headlineContent = { Text(stringResource(R.string.moments_hearts)) },
+                                supportingContent = { Text(stringResource(R.string.moments_hearts_summary)) },
+                                leadingContent = { Icon(Icons.Rounded.Favorite, null) },
+                                trailingContent = { Switch(checked = settings.momentsHearts, onCheckedChange = null) },
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                modifier = Modifier.toggleable(value = settings.momentsHearts, role = Role.Switch, onValueChange = onMomentsHearts),
+                            )
+                            if (settings.relationships.size > 1) {
+                                Divider()
+                                ListItem(
+                                    headlineContent = { Text(stringResource(R.string.relation_cards)) },
+                                    supportingContent = { Text(stringResource(R.string.relation_cards_summary)) },
+                                    leadingContent = { Icon(Icons.Rounded.Palette, null) },
+                                    trailingContent = { Switch(checked = settings.relationCards, onCheckedChange = null) },
+                                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                    modifier = Modifier.toggleable(value = settings.relationCards, role = Role.Switch, onValueChange = onRelationCards),
+                                )
+                            }
+                        }
                         Divider()
                         Row(Icons.Rounded.Widgets, stringResource(R.string.add_widget), null, onClick = onAddWidget)
                     }
@@ -847,7 +931,7 @@ fun SettingsScreen(
             dialog = null
         }
         "slides" -> SlidesDialog(
-            slides = settings.slides,
+            slides = settings.photoFor(photoTarget?.takeIf { id -> settings.relationships.any { it.id == id } }).slides,
             onAdd = onAddSlides,
             onRemove = onRemoveSlide,
             onDismiss = { dialog = null },
@@ -1031,6 +1115,9 @@ private val SEARCH = listOf(
     SearchEntry(R.string.colors_title, dialog = "colors", words = listOf(R.string.colors_search)),
     SearchEntry(R.string.language, dialog = "language"),
     SearchEntry(R.string.moments_show, SettingsPage.Home),
+    SearchEntry(R.string.moments_photo_bg, SettingsPage.Home),
+    SearchEntry(R.string.moments_hearts, SettingsPage.Home),
+    SearchEntry(R.string.relation_cards, SettingsPage.Home),
     SearchEntry(R.string.live_show, SettingsPage.Home),
     SearchEntry(R.string.add_widget, SettingsPage.Home),
     SearchEntry(R.string.discreet, SettingsPage.Privacy, words = listOf(R.string.discreet_summary)),
@@ -1750,4 +1837,37 @@ internal fun FunFacts.Kind.holidayName(): Int = when (this) {
     FunFacts.Kind.HALLOWEENS -> R.string.holiday_halloween
     FunFacts.Kind.CHRISTMAS -> R.string.holiday_christmas
     else -> R.string.holiday_new_year
+}
+
+/** Auswahl oben auf der Foto-Seite: das Foto für alle oder das einer Beziehung (Issue #124) */
+@Composable
+private fun PhotoTargetPicker(settings: LoveSettings, target: String?, onPick: (String?) -> Unit) {
+    androidx.compose.foundation.layout.Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = target == null,
+            onClick = { onPick(null) },
+            label = { Text(stringResource(R.string.relation_photo_all)) },
+        )
+        settings.relationships.forEach { r ->
+            FilterChip(
+                selected = target == r.id,
+                onClick = { onPick(r.id) },
+                label = { Text(settings.namesOf(r), maxLines = 1) },
+                leadingIcon = {
+                    Box(
+                        Modifier
+                            .size(10.dp)
+                            .clip(CircleShape)
+                            .background(settings.colorOf(r)),
+                    )
+                },
+            )
+        }
+    }
 }
