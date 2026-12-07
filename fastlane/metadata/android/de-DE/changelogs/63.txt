@@ -3,3 +3,4 @@
 • Live zeigt bei „Alle“ alle Beziehungen zum Umschalten.
 • Ein Moment am ersten Tag steht jetzt nach „Zusammen seit“.
 • Der Moment-Editor fragt auch bei der Zurück-Geste nach, bevor Änderungen verloren gehen.
+• Sprachauswahl: Deutsch zeigt wie Englisch keine Prozentzahl.

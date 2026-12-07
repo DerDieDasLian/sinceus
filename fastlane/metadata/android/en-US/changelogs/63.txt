@@ -3,3 +3,4 @@
 • With "All", Live shows all relationships to switch between.
 • A moment on your first day now comes after "Together since".
 • The moment editor also asks on the back gesture before changes are lost.
+• Language picker: German, like English, shows no percentage.
