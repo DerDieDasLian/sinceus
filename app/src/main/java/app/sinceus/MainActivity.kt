@@ -14,7 +14,6 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -247,15 +246,6 @@ class MainActivity : ComponentActivity() {
                 // Alle Dateien zeigen: manche Dateimanager melden ZIP-Dateien mit seltsamem Typ,
                 // ob es wirklich eine Sicherung ist, prüft die App beim Laden selbst
                 fun loadBackup() = backupLoader.launch(arrayOf("*/*"))
-
-                BackHandler(enabled = showSettings || editingPhoto || editingMoment != null || showLicenses) {
-                    when {
-                        showLicenses -> showLicenses = false
-                        editingMoment != null -> editingMoment = null
-                        editingPhoto -> editingPhoto = false
-                        else -> showSettings = false
-                    }
-                }
 
                 val s = settings
                 val screen = when {

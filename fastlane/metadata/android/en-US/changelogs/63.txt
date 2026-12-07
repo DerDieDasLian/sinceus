@@ -1,0 +1,3 @@
+• With "All" selected, Live shows all your relationships at the top to switch between them, not just the first one.
+• A moment on your first day together now comes after "Together since", not before it.
+• The moment editor now also asks before throwing away changes when you use the phone's back button or gesture.

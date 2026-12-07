@@ -1,0 +1,3 @@
+• Live zeigt bei „Alle“ oben alle Beziehungen zum Umschalten, nicht mehr nur die erste.
+• Ein Moment am ersten gemeinsamen Tag steht jetzt nach „Zusammen seit“, nicht davor.
+• Der Moment-Editor fragt auch bei der Zurück-Taste oder -Geste des Handys nach, bevor Änderungen verloren gehen.
