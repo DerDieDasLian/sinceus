@@ -1,4 +1,5 @@
 • Jede Beziehung kann ein eigenes Foto mit Diashow haben, bei „Alle“ zeigen Momente ihre Beziehungsfarbe.
 • Momente wahlweise mit Foto-Hintergrund, Herzen und Karten in Beziehungsfarben.
 • Schlagwörter lange drücken: umbenennen, löschen oder ein Symbol wählen (gezeichnet oder ein eigenes Emoji).
-• Unter der Haube: Sicherungen, Farben und Texte stecken jetzt im gemeinsamen Teil, den auch die kommende iPhone-Version nutzt. Für dich ändert sich nichts.
+• Unter der Haube: Sicherungen, Farben und Texte liegen jetzt im gemeinsamen Teil für die kommende iPhone-Version.
+• GitHub und F-Droid: Der Hinweis zum Unterstützen steht nun klein oben hier.

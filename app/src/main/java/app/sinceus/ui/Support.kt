@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.VolunteerActivism
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -60,31 +60,34 @@ fun SupportDialog(onDismiss: () -> Unit) {
     )
 }
 
-/** Große Hinweis-Box oben im Neuigkeiten-Fenster (nur einmal, bei einer Version). */
+/**
+ * Kleiner Hinweis oben in jedem Neuigkeiten-Fenster (nur github/fdroid).
+ * Antippen öffnet die Erklärung mit den Kosten, erst von dort geht es zu Open Collective.
+ */
 @Composable
-fun SupportNotice() {
-    val context = LocalContext.current
+fun SupportNotice(onClick: () -> Unit) {
     Surface(
+        onClick = onClick,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.VolunteerActivism, null)
+        Row(
+            Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.VolunteerActivism, null)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.support_banner_text), style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    stringResource(R.string.support_notice_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    stringResource(R.string.support_banner_more),
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
-            Text(stringResource(R.string.support_notice_text), style = MaterialTheme.typography.bodyMedium)
-            SupportCosts()
-            Text(stringResource(R.string.support_notice_where), style = MaterialTheme.typography.bodySmall)
-            Button(onClick = { Feedback.openWeb(context, Feedback.SUPPORT) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.support_open))
-            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null)
         }
     }
 }

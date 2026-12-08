@@ -717,6 +717,8 @@
     <string name="support_notice_title">Since Us kann jetzt unterstützt werden</string>
     <string name="support_notice_text">Die App bleibt kostenlos. Wenn du magst, kannst du auf Open Collective bei den Kosten des Projekts helfen:</string>
     <string name="support_notice_where">Nur Projektkosten, keine Arbeitszeit. Jede Ausgabe ist öffentlich. Du findest das jederzeit in den Einstellungen, direkt unter „Über die App“.</string>
+    <string name="support_banner_text">Since Us bleibt kostenlos. Wenn du magst, kannst du bei den Projektkosten helfen.</string>
+    <string name="support_banner_more">Wofür das Geld ist</string>
     <!-- Großer Jahresrückblick zum Durchwischen -->
     <string name="recap_show">Jahresrückblick</string>
     <string name="recap_show_summary">Rund um euren Jahrestag ein Rückblick auf euer Jahr, frühere Jahre bei den Momenten</string>
