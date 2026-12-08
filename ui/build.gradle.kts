@@ -40,12 +40,14 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":shared"))
             // Compose Multiplatform (Apache 2.0)
-            implementation("org.jetbrains.compose.runtime:runtime:1.13.0")
-            implementation("org.jetbrains.compose.foundation:foundation:1.13.0")
-            implementation("org.jetbrains.compose.ui:ui:1.13.0")
-            implementation("org.jetbrains.compose.material3:material3:1.13.0")
+            // Gleiche Compose-Version wie die Android-App (compose-bom), sonst braucht
+            // Android ein neueres compileSdk, als das Android-Gradle-Plugin kann.
+            implementation("org.jetbrains.compose.runtime:runtime:1.11.1")
+            implementation("org.jetbrains.compose.foundation:foundation:1.11.1")
+            implementation("org.jetbrains.compose.ui:ui:1.11.1")
+            implementation("org.jetbrains.compose.material3:material3:1.9.0")
             // Texte, Schriften und das Umwandeln von Fotos in Bilder (Apache 2.0)
-            api("org.jetbrains.compose.components:components-resources:1.13.0")
+            api("org.jetbrains.compose.components:components-resources:1.11.1")
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
         }
     }
