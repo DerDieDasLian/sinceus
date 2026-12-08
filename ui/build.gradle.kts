@@ -1,14 +1,25 @@
-// Bildschirme mit Compose Multiplatform für das iPhone und später für Mac und Linux.
-// Die Android-App nutzt dieses Modul noch nicht, sie bleibt genau wie bisher.
+// Bildschirme mit Compose Multiplatform für Android, iPhone und später Mac und Linux.
+// Die Texte bleiben in app/src/main/res (dort pflegt sie Weblate) und werden beim Bauen
+// hierher kopiert. So gibt es jeden Text nur an einer Stelle.
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
+    id("com.android.kotlin.multiplatform.library")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.compose")
 }
 
 kotlin {
+    androidLibrary {
+        namespace = "app.sinceus.screens"
+        compileSdk = 36
+        minSdk = 26
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+        // Texte und Schriften als Android-Ressourcen mitliefern
+        androidResources { enable = true }
+    }
+
     // Für Mac und Linux; auf GitHub prüft das, dass die Bildschirme ohne Mac übersetzen
     jvm {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
@@ -33,9 +44,30 @@ kotlin {
             implementation("org.jetbrains.compose.foundation:foundation:1.13.0")
             implementation("org.jetbrains.compose.ui:ui:1.13.0")
             implementation("org.jetbrains.compose.material3:material3:1.13.0")
-            // Nur zum Umwandeln von Fotos in Bilder (Apache 2.0)
-            implementation("org.jetbrains.compose.components:components-resources:1.13.0")
+            // Texte, Schriften und das Umwandeln von Fotos in Bilder (Apache 2.0)
+            api("org.jetbrains.compose.components:components-resources:1.13.0")
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
         }
     }
+}
+
+/*
+ * Kopiert die Texte der Android-App in die gemeinsamen Ressourcen.
+ * Ordner wie values-b+be+Latn kennt Compose Multiplatform nicht, die fehlen dort vorerst
+ * (Android nutzt dafür weiter die eigenen Ressourcen der App).
+ */
+val appRes = rootProject.file("app/src/main/res")
+val sharedRes = layout.buildDirectory.dir("generated/sharedRes")
+val copyAppResources by tasks.registering(Sync::class) {
+    from(appRes) {
+        include("values/strings.xml", "values-*/strings.xml")
+        exclude("values-b+*/**", "values-night*/**", "values-v*/**")
+    }
+    into(sharedRes)
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "app.sinceus.ui.res"
+    customDirectory("commonMain", copyAppResources.map { objects.directoryProperty().fileValue(it.destinationDir).get() })
 }
