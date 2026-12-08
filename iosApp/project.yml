@@ -1,0 +1,62 @@
+# iPhone-App von Since Us. Daraus baut XcodeGen das Xcode-Projekt: `xcodegen generate` in diesem Ordner.
+# Die Bildschirme kommen aus dem Kotlin-Modul ui (Compose Multiplatform), Swift ist nur die Hülle.
+name: SinceUs
+options:
+  bundleIdPrefix: app.sinceus
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  SinceUs:
+    type: application
+    platform: iOS
+    sources:
+      - SinceUs
+    info:
+      path: SinceUs/Info.plist
+      properties:
+        CFBundleDisplayName: Since Us
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        # Compose zeichnet mit bis zu 120 Bildern pro Sekunde
+        CADisableMinimumFrameDurationOnPhone: true
+        # Keine eigene Verschlüsselung, die Apple melden müsste (nur das System)
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_NAME: SinceUs
+        PRODUCT_BUNDLE_IDENTIFIER: app.sinceus
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        # Das Kotlin-Skript unten braucht Zugriff auf den ganzen Ordner
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        FRAMEWORK_SEARCH_PATHS:
+          - $(inherited)
+          - $(SRCROOT)/../ui/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS:
+          - $(inherited)
+          - -framework
+          - SinceUsKit
+    preBuildScripts:
+      - name: Kotlin bauen
+        basedOnDependencyAnalysis: false
+        script: |
+          # Gradle braucht Java 17 oder neuer; Xcode kennt den PATH der Shell nicht
+          if [ -z "$JAVA_HOME" ]; then
+            export JAVA_HOME="$(/usr/libexec/java_home -v 17+ 2>/dev/null || true)"
+          fi
+          cd "$SRCROOT/.."
+          ./gradlew :ui:embedAndSignAppleFrameworkForXcode

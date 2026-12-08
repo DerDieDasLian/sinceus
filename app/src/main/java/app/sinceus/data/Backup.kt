@@ -1,7 +1,6 @@
 package app.sinceus.data
 
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -13,24 +12,22 @@ import java.io.OutputStream
 /** Aufbau der Sicherungsdatei (ZIP): backup.json plus die Fotos in photos/, slides/ und moments/. */
 object Backup {
     const val MIME = "application/zip"
-    const val JSON = "backup.json"
-    const val PHOTOS = "photos"
-    const val SLIDES = "slides"
-    const val MOMENTS = "moments"
+    const val JSON = BackupReader.JSON
+    const val PHOTOS = BackupReader.PHOTOS
+    const val SLIDES = BackupReader.SLIDES
+    const val MOMENTS = BackupReader.MOMENTS
     val FOLDERS = setOf(PHOTOS, SLIDES, MOMENTS)
 
     /** Größte erlaubte backup.json, schützt vor kaputten oder untergeschobenen Dateien */
-    private const val MAX_JSON_BYTES = 5 * 1024 * 1024
-
-    private val SAFE_NAME = Regex("[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}")
+    private const val MAX_JSON_BYTES = BackupReader.MAX_JSON_BYTES
 
     fun fileName(today: LocalDate) = "since-us-backup-$today.zip"
 
     /** Nur einfache Dateinamen ohne Ordner oder „..“, damit nichts außerhalb des App-Speichers landet */
-    fun isSafeName(name: String) = SAFE_NAME.matches(name) && name != "." && name != ".."
+    fun isSafeName(name: String) = BackupReader.isSafeName(name)
 
     /** Größtes erlaubtes Foto in einer Sicherung oder Abgleich-Datei; verkleinerte Fotos sind weit darunter */
-    const val MAX_PHOTO_BYTES = 50L * 1024 * 1024
+    const val MAX_PHOTO_BYTES = BackupReader.MAX_PHOTO_BYTES
 
     /** So viel Platz bleibt beim Einspielen immer frei, damit das Handy nicht volläuft */
     private const val KEEP_FREE_BYTES = 200L * 1024 * 1024
@@ -86,9 +83,9 @@ object Backup {
  * Dateinamen, die Pfade im App-Speicher setzt erst die Wiederherstellung.
  */
 object BackupCodec {
-    private const val APP = "app.sinceus"
+    private const val APP = BackupReader.APP
     /** 2 = mit Menschen und Beziehungen (Poly-Modus), 1 = nur zwei Namen und ein Datum */
-    const val FORMAT = 2
+    const val FORMAT = BackupReader.FORMAT
 
     fun encode(s: LoveSettings): String = JSONObject()
         .put("app", APP)
@@ -134,45 +131,18 @@ object BackupCodec {
 
     /** Liest eine Sicherung; wirft eine Exception, wenn es keine (passende) Sicherung von Since Us ist. */
     fun decode(json: String): LoveSettings {
+        // Menschen, Beziehungen und Momente liest der gemeinsame Teil, den auch andere Plattformen nutzen
+        val core = BackupReader.decode(json)
         val o = JSONObject(json)
-        require(o.optString("app") == APP) { "not a Since Us backup" }
-        require(o.optInt("format", 0) in 1..FORMAT) { "unsupported backup format" }
         val d = LoveSettings()
-        val people: List<Person>
-        val relationships: List<Relationship>
-        if (o.has("people")) {
-            people = PeopleCodec.decodePeople(o.optJSONArray("people")?.toString()).orEmpty()
-            relationships = PeopleCodec.decodeRelationships(o.optJSONArray("relationships")?.toString()).orEmpty()
-        } else {
-            // Format 1: ein Paar
-            people = listOf(
-                Person(PeopleCodec.FIRST_ID, o.optString("name1").trim()),
-                Person(PeopleCodec.SECOND_ID, o.optString("name2").trim()),
-            )
-            relationships = listOf(
-                Relationship(
-                    PeopleCodec.MAIN_ID,
-                    listOf(PeopleCodec.FIRST_ID, PeopleCodec.SECOND_ID),
-                    LocalDate.ofEpochDay(o.getLong("startDate")),
-                    if (o.isNull("startTime")) null else LocalTime.ofSecondOfDay(o.getLong("startTime")),
-                ),
-            )
-        }
-        require(people.size >= 2 && people.all { it.name.isNotEmpty() }) { "names missing" }
-        require(relationships.any { r -> r.members.count { id -> people.any { it.id == id } } >= 2 }) { "relationship missing" }
-        val (cleanPeople, cleanRelationships) = PeopleCodec.sanitize(people, relationships, LocalDate.now())
-        val selected = o.optString("selected")
-            .takeIf { id -> id == ALL_RELATIONSHIPS || cleanRelationships.any { it.id == id } }
-            ?: cleanRelationships.first().id
-        fun fileName(value: String?) = value?.takeIf { Backup.isSafeName(it) }
         val slides = o.optJSONArray("slides")
         return LoveSettings(
-            people = cleanPeople,
-            relationships = cleanRelationships,
-            selected = selected,
-            widgetRelationship = o.optString("widgetRelationship").takeIf { id -> cleanRelationships.any { it.id == id } }.orEmpty(),
-            discreet = o.optBoolean("discreet", false),
-            photoPath = if (o.isNull("photo")) null else fileName(o.optString("photo")),
+            people = core.people,
+            relationships = core.relationships,
+            selected = core.selected,
+            widgetRelationship = o.optString("widgetRelationship").takeIf { id -> core.relationships.any { it.id == id } }.orEmpty(),
+            discreet = core.discreet,
+            photoPath = core.photo,
             presetIndex = o.optInt("preset", d.presetIndex),
             notificationsEnabled = o.optBoolean("notifications", d.notificationsEnabled),
             notifyHour = o.optInt("notifyHour", d.notifyHour).coerceIn(0, 23),
@@ -186,9 +156,7 @@ object BackupCodec {
             onboardingDone = true,
             homePage = o.optInt("homePage", d.homePage).coerceAtLeast(0),
             updateCheck = o.optBoolean("updateCheck", d.updateCheck),
-            moments = MomentCodec.decode(o.optJSONArray("moments")?.toString())
-                .map { m -> m.mapPhotos { fileName(it) } }
-                .sortedBy { it.date },
+            moments = core.moments,
             showMoments = o.optBoolean("showMoments", d.showMoments),
             showLive = o.optBoolean("showLive", d.showLive),
             showFacts = o.optBoolean("showFacts", d.showFacts),
@@ -209,7 +177,7 @@ object BackupCodec {
             relationCards = o.optBoolean("relationCards", d.relationCards),
             showChangelog = o.optBoolean("showChangelog", d.showChangelog),
             slides = (0 until (slides?.length() ?: 0))
-                .mapNotNull { fileName(slides?.optString(it)) }
+                .mapNotNull { BackupReader.fileName(slides?.optString(it)) }
                 .distinct()
                 .take(MAX_SLIDES),
         )
