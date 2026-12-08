@@ -75,6 +75,16 @@ jobs:
             exit 1
           fi
 
+      # Fertige App für den iPhone-Simulator zum Herunterladen, damit niemand selbst bauen muss.
+      # ditto behält die Rechte der Dateien, ohne die der Simulator die App nicht startet.
+      - name: Simulator-App packen
+        run: ditto -c -k --keepParent iosApp/build/Build/Products/Debug-iphonesimulator/SinceUs.app SinceUs-Simulator.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: SinceUs-Simulator
+          path: SinceUs-Simulator.zip
+          retention-days: 14
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
