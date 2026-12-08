@@ -617,6 +617,15 @@
     <string name="moment_tag_new">New tag</string>
     <string name="moment_tag_add">Add tag</string>
     <string name="moment_tag_remove">Remove tag %1$s</string>
+    <string name="tag_edit">Edit tag</string>
+    <string name="tag_name">Name</string>
+    <string name="tag_icon">Icon</string>
+    <string name="tag_icon_none">No icon</string>
+    <string name="tag_icon_custom">Or your own icon</string>
+    <string name="tag_icon_custom_hint">For example an emoji from your keyboard</string>
+    <string name="tag_delete">Delete tag</string>
+    <string name="tag_delete_question">Delete \"%1$s\"?</string>
+    <string name="tag_delete_text">The tag is removed from all moments. The moments themselves stay.</string>
     <string name="tag_date">Date</string>
     <string name="tag_trip">Trip</string>
     <string name="tag_milestone">Milestone</string>

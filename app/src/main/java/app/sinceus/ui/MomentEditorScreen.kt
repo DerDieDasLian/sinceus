@@ -69,7 +69,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.ui.text.input.ImeAction
 import app.sinceus.data.Texts
 import app.sinceus.data.formatNumber
@@ -116,6 +115,12 @@ fun MomentEditorScreen(
     onShare: (Moment) -> Unit = {},
     /** Schon benutzte Schlagwörter, als Vorschläge */
     knownTags: List<String> = emptyList(),
+    /** Symbole der Schlagwörter (Issue #121) */
+    tagIcons: Map<String, String> = emptyMap(),
+    /** Schlagwort in allen Momenten umbenennen und/oder Symbol setzen (alter Name, neuer Name, Symbol) */
+    onEditTag: (String, String, String?) -> Unit = { _, _, _ -> },
+    /** Schlagwort aus allen Momenten nehmen */
+    onDeleteTag: (String) -> Unit = {},
 ) {
     var title by rememberSaveable { mutableStateOf(existing?.title ?: suggestedTitle.orEmpty()) }
     var epochDay by rememberSaveable { mutableStateOf((existing?.date ?: defaultDate).toEpochDay()) }
@@ -125,6 +130,8 @@ fun MomentEditorScreen(
     var remind by rememberSaveable { mutableStateOf(existing?.yearlyReminder ?: true) }
     var place by rememberSaveable { mutableStateOf(existing?.place.orEmpty()) }
     var tags by rememberSaveable { mutableStateOf(ArrayList(existing?.tags.orEmpty())) }
+    // Lange gedrücktes Schlagwort, das gerade bearbeitet wird (Issue #120)
+    var editingTag by rememberSaveable { mutableStateOf<String?>(null) }
     var newTag by rememberSaveable { mutableStateOf("") }
     fun addTag() {
         tags = ArrayList(MomentTags.clean(tags + newTag))
@@ -324,6 +331,8 @@ fun MomentEditorScreen(
                         if (tags.any { it.equals(tag, ignoreCase = true) }) tags.filterNot { it.equals(tag, ignoreCase = true) } else tags + tag,
                     )
                 },
+                icons = tagIcons,
+                onLongPress = { editingTag = it },
             )
 
             if (photos.isNotEmpty()) {
@@ -472,6 +481,24 @@ fun MomentEditorScreen(
             endDialog = false
         }
     }
+    editingTag?.let { t ->
+        TagEditDialog(
+            tag = t,
+            icon = tagIcons[MomentTags.key(t)],
+            onSave = { name, icon ->
+                onEditTag(t, name, icon)
+                // Auch die (noch nicht gespeicherte) Auswahl hier übernimmt den neuen Namen
+                tags = ArrayList(MomentTags.clean(tags.map { if (it.equals(t, ignoreCase = true)) name else it }))
+                editingTag = null
+            },
+            onDelete = {
+                onDeleteTag(t)
+                tags = ArrayList(tags.filterNot { it.equals(t, ignoreCase = true) })
+                editingTag = null
+            },
+            onDismiss = { editingTag = null },
+        )
+    }
     if (askSave) {
         AlertDialog(
             onDismissRequest = { askSave = false },
@@ -574,6 +601,8 @@ private fun TagPicker(
     onNewTag: (String) -> Unit,
     onAdd: () -> Unit,
     onToggle: (String) -> Unit,
+    icons: Map<String, String> = emptyMap(),
+    onLongPress: (String) -> Unit = {},
 ) {
     Column {
         Text(
@@ -581,18 +610,20 @@ private fun TagPicker(
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(bottom = 4.dp),
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             MomentTags.clean(selected + suggestions).forEach { tag ->
                 val on = selected.any { it.equals(tag, ignoreCase = true) }
-                FilterChip(
+                TagChip(
+                    tag = tag,
+                    icon = icons[MomentTags.key(tag)],
                     selected = on,
                     onClick = { onToggle(tag) },
-                    label = { Text(tag) },
-                    leadingIcon = if (on) {
-                        { Icon(Icons.Rounded.Check, null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
-                    } else {
-                        null
-                    },
+                    onLongClick = { onLongPress(tag) },
+                    selectedFallback = Icons.Rounded.Check,
+                    fallback = null,
                 )
             }
         }

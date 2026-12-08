@@ -268,4 +268,41 @@ class MomentTest {
         assertTrue(!MomentFilter.matches(newYear, "", year = 2027))
         assertEquals(listOf(2026, 2025), MomentFilter.years(listOf(newYear)))
     }
+
+    @Test
+    fun renameTagInAllMoments() {
+        val a = Moment("a", "A", LocalDate.of(2024, 1, 1), tags = listOf("urlaub", "Date"), updatedAt = 1)
+        val b = Moment("b", "B", LocalDate.of(2024, 2, 1), tags = listOf("Reise", "Urlaub"), updatedAt = 1)
+        val c = Moment("c", "C", LocalDate.of(2024, 3, 1), tags = listOf("Date"), updatedAt = 1)
+        val out = MomentTags.rename(listOf(a, b, c), "Urlaub", "Reise", now = 9)
+        assertEquals(listOf("Reise", "Date"), out[0].tags)
+        // „Reise“ gab es schon: bleibt nur einmal
+        assertEquals(listOf("Reise"), out[1].tags)
+        assertEquals(9L, out[0].updatedAt)
+        // Unberührte Momente behalten ihre Änderungszeit
+        assertEquals(c, out[2])
+        // Leerer neuer Name ändert nichts
+        assertEquals(listOf(a, b, c), MomentTags.rename(listOf(a, b, c), "Urlaub", "  ", now = 9))
+    }
+
+    @Test
+    fun removeTagFromAllMoments() {
+        val a = Moment("a", "A", LocalDate.of(2024, 1, 1), tags = listOf("Urlaub", "Date"), updatedAt = 1)
+        val c = Moment("c", "C", LocalDate.of(2024, 3, 1), tags = listOf("Date"), updatedAt = 1)
+        val out = MomentTags.remove(listOf(a, c), "urlaub", now = 9)
+        assertEquals(listOf("Date"), out[0].tags)
+        assertEquals(9L, out[0].updatedAt)
+        assertEquals(c, out[1])
+    }
+
+    @Test
+    fun tagIconsRoundTrip() {
+        val icons = mapOf("urlaub" to TagIcons.icon("flight"), "date" to "\u2764\uFE0F")
+        assertEquals(icons, TagIcons.decode(TagIcons.encode(icons)))
+        assertEquals("flight", TagIcons.iconId(icons["urlaub"]))
+        assertNull(TagIcons.custom(icons["urlaub"]))
+        assertEquals("\u2764\uFE0F", TagIcons.custom(icons["date"]))
+        assertNull(TagIcons.cleanCustom("   "))
+        assertTrue(TagIcons.decode(null).isEmpty())
+    }
 }

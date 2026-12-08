@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -127,6 +128,9 @@ fun HomeScreen(
     onPhotobook: (List<app.sinceus.data.Moment>) -> Unit = {},
     /** Andere Beziehung zeigen (Poly-Modus), [app.sinceus.data.ALL_RELATIONSHIPS] = alle */
     onSelect: (String) -> Unit = {},
+    /** Schlagwort bearbeiten (alter Name, neuer Name, Symbol) und löschen */
+    onEditTag: (String, String, String?) -> Unit = { _, _, _ -> },
+    onDeleteTag: (String) -> Unit = {},
     /** Beziehung speichern, z. B. das nächste Treffen aus der Fernbeziehungs-Karte */
     onSaveRelationship: (app.sinceus.data.Relationship) -> Unit = {},
     /** Von einer App-Abkürzung: "live" springt zum Live-Zähler */
@@ -166,16 +170,20 @@ fun HomeScreen(
                     Overview(settings, today, onSelect, onSaveRelationship, onOpenRecap = { recapYear = it })
                 }
                 HomePage.Live -> LiveScreen(settings, active = pager.currentPage == page)
-                HomePage.Moments -> MomentsScreen(
-                    settings,
-                    today,
-                    onAdd = onAddMoment,
-                    onAddOn = onAddMomentOn,
-                    onOpen = onOpenMoment,
-                    onNewestFirst = onNewestFirst,
-                    onPhotobook = onPhotobook,
-                    onOpenRecap = { recapYear = it },
-                )
+                HomePage.Moments -> CompositionLocalProvider(LocalTagIcons provides settings.tagIcons) {
+                    MomentsScreen(
+                        settings,
+                        today,
+                        onAdd = onAddMoment,
+                        onAddOn = onAddMomentOn,
+                        onOpen = onOpenMoment,
+                        onNewestFirst = onNewestFirst,
+                        onPhotobook = onPhotobook,
+                        onOpenRecap = { recapYear = it },
+                        onEditTag = onEditTag,
+                        onDeleteTag = onDeleteTag,
+                    )
+                }
             }
         }
         // Kleine Feier an Jahrestagen und runden Tagen

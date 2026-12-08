@@ -23,7 +23,6 @@ import app.sinceus.data.MomentFilter
 import app.sinceus.data.MomentTags
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material3.OutlinedButton
 import app.sinceus.data.MomentCalendar
 import androidx.compose.foundation.border
@@ -150,8 +149,14 @@ fun MomentsScreen(
     onPhotobook: (List<Moment>) -> Unit = {},
     /** Großen Jahresrückblick für dieses Jahr der Beziehung öffnen (ab 1) */
     onOpenRecap: (Int) -> Unit = {},
+    /** Schlagwort umbenennen und/oder sein Symbol setzen (alter Name, neuer Name, Symbol) */
+    onEditTag: (String, String, String?) -> Unit = { _, _, _ -> },
+    /** Schlagwort aus allen Momenten nehmen */
+    onDeleteTag: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
+    // Lange gedrücktes Schlagwort, das gerade bearbeitet wird
+    var editingTag by rememberSaveable { mutableStateOf<String?>(null) }
     // Mit mehreren Beziehungen steht an jedem Eintrag, zu wem er gehört
     val multi = settings.relationships.size > 1
     fun who(id: String?) = settings.relationships.firstOrNull { it.id == id }?.takeIf { multi }?.let(settings::namesOf)
@@ -376,11 +381,12 @@ fun MomentsScreen(
                     ) {
                         tags.forEach { t ->
                             val on = activeTag.equals(t, ignoreCase = true)
-                            FilterChip(
+                            TagChip(
+                                tag = t,
+                                icon = settings.tagIcons[MomentTags.key(t)],
                                 selected = on,
                                 onClick = { tag = if (on) null else t },
-                                label = { Text(t) },
-                                leadingIcon = { Icon(Icons.Rounded.Sell, null, modifier = Modifier.size(16.dp)) },
+                                onLongClick = { editingTag = t },
                             )
                         }
                     }
@@ -480,6 +486,24 @@ fun MomentsScreen(
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             }
         }
+    }
+    editingTag?.let { t ->
+        TagEditDialog(
+            tag = t,
+            icon = settings.tagIcons[MomentTags.key(t)],
+            onSave = { name, icon ->
+                onEditTag(t, name, icon)
+                // Ist das umbenannte Schlagwort gerade als Filter gewählt, bleibt es das
+                if (activeTag.equals(t, ignoreCase = true)) tag = name
+                editingTag = null
+            },
+            onDelete = {
+                onDeleteTag(t)
+                if (activeTag.equals(t, ignoreCase = true)) tag = null
+                editingTag = null
+            },
+            onDismiss = { editingTag = null },
+        )
     }
 }
 
@@ -801,12 +825,7 @@ private fun TimelineItem(
                 }
                 if (moment != null && moment.place.isNotBlank()) PlaceLink(moment.place)
                 if (moment != null && moment.tags.isNotEmpty()) {
-                    Text(
-                        moment.tags.joinToString(" · "),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
+                    TagLine(moment.tags, LocalTagIcons.current, Modifier.padding(top = 6.dp))
                 }
                 if (moment != null && moment.yearlyReminder && !moment.date.isAfter(today)) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {

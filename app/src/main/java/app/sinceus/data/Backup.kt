@@ -118,6 +118,7 @@ object BackupCodec {
         .put("celebrate", s.celebrate)
         .put("showRecap", s.showRecap)
         .put("newestFirst", s.newestFirst)
+        .put("tagIcons", JSONObject().apply { s.tagIcons.forEach { (k, v) -> put(k, v) } })
         .put("showChangelog", s.showChangelog)
         .put("slides", JSONArray().apply { s.slides.forEach { put(File(it).name) } })
         .put(
@@ -192,6 +193,9 @@ object BackupCodec {
             celebrate = o.optBoolean("celebrate", d.celebrate),
             showRecap = o.optBoolean("showRecap", d.showRecap),
             newestFirst = o.optBoolean("newestFirst", d.newestFirst),
+            tagIcons = o.optJSONObject("tagIcons")
+                ?.let { j -> j.keys().asSequence().mapNotNull { k -> j.optString(k).takeIf { it.isNotBlank() }?.let { MomentTags.key(k) to it } }.toMap() }
+                ?: d.tagIcons,
             showChangelog = o.optBoolean("showChangelog", d.showChangelog),
             slides = (0 until (slides?.length() ?: 0))
                 .mapNotNull { fileName(slides?.optString(it)) }

@@ -101,6 +101,8 @@ data class LoveSettings(
     val showChangelog: Boolean = true,
     /** Momente-Zeitleiste mit den neuesten oben */
     val newestFirst: Boolean = false,
+    /** Symbole der Schlagwörter, Schlüssel ist [MomentTags.key], Wert siehe [TagIcons] (Issue #121) */
+    val tagIcons: Map<String, String> = emptyMap(),
 ) {
     /** Die gerade gezeigte Beziehung (bei „alle“ die erste) */
     val relationship: Relationship
@@ -176,6 +178,7 @@ private object Keys {
     val changelogSeen = intPreferencesKey("changelog_seen")
     val showChangelog = booleanPreferencesKey("show_changelog")
     val newestFirst = booleanPreferencesKey("moments_newest_first")
+    val tagIcons = stringPreferencesKey("tag_icons")
     val lastNotified = longPreferencesKey("last_notified_epoch_day")
     val focusX = floatPreferencesKey("focus_x")
     val focusY = floatPreferencesKey("focus_y")
@@ -295,6 +298,7 @@ class LoveRepository(private val context: Context) {
             changelogSeen = this[Keys.changelogSeen] ?: d.changelogSeen,
             showChangelog = this[Keys.showChangelog] ?: d.showChangelog,
             newestFirst = this[Keys.newestFirst] ?: d.newestFirst,
+            tagIcons = TagIcons.decode(this[Keys.tagIcons]),
         )
     }
 
@@ -430,6 +434,27 @@ class LoveRepository(private val context: Context) {
     suspend fun setCelebrate(on: Boolean) = context.dataStore.edit { it[Keys.celebrate] = on }
 
     suspend fun setShowRecap(show: Boolean) = context.dataStore.edit { it[Keys.showRecap] = show }
+
+    /**
+     * Schlagwort bearbeiten (Issues #120 und #121): [from] wird in allen Momenten zu [to] (leer = bleibt),
+     * und es bekommt das Symbol [icon] (null = keins). Beides in einem Schritt.
+     */
+    suspend fun editTag(from: String, to: String, icon: String?) = context.dataStore.edit { prefs ->
+        val name = to.trim().ifEmpty { from }
+        if (name != from) {
+            val now = System.currentTimeMillis()
+            prefs[Keys.moments] = MomentCodec.encode(MomentTags.rename(MomentCodec.decode(prefs[Keys.moments]), from, name, now))
+        }
+        val icons = TagIcons.decode(prefs[Keys.tagIcons]) - MomentTags.key(from) - MomentTags.key(name)
+        prefs[Keys.tagIcons] = TagIcons.encode(if (icon.isNullOrBlank()) icons else icons + (MomentTags.key(name) to icon))
+    }
+
+    /** Nimmt ein Schlagwort aus allen Momenten, die Momente selbst bleiben (Issue #120) */
+    suspend fun deleteTag(tag: String) = context.dataStore.edit { prefs ->
+        val now = System.currentTimeMillis()
+        prefs[Keys.moments] = MomentCodec.encode(MomentTags.remove(MomentCodec.decode(prefs[Keys.moments]), tag, now))
+        prefs[Keys.tagIcons] = TagIcons.encode(TagIcons.decode(prefs[Keys.tagIcons]) - MomentTags.key(tag))
+    }
 
     suspend fun deleteMoment(id: String) {
         val old = current().moments.firstOrNull { it.id == id } ?: return
@@ -729,6 +754,7 @@ class LoveRepository(private val context: Context) {
             p[Keys.showRecap] = restored.showRecap
             p[Keys.slides] = PathListCodec.encode(restored.slides)
             p[Keys.newestFirst] = restored.newestFirst
+            p[Keys.tagIcons] = TagIcons.encode(restored.tagIcons)
             p[Keys.showChangelog] = restored.showChangelog
         }
     }

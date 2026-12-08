@@ -234,6 +234,64 @@ object MomentTags {
             .map { (_, same) -> same.first() to same.size }
             .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first.lowercase() })
             .map { it.first }
+
+    /** Schlüssel für ein Schlagwort, gleich für alle Schreibweisen (z. B. für sein Symbol) */
+    fun key(tag: String): String = tag.trim().lowercase()
+
+    /**
+     * Benennt [from] in allen Momenten in [to] um (Groß- und Kleinschreibung egal). Gibt es [to] in einem
+     * Moment schon, bleibt es nur einmal stehen. Geänderte Momente bekommen [now] als Änderungszeit,
+     * damit der Abgleich die neue Fassung übernimmt. Ein leeres [to] ändert nichts.
+     */
+    fun rename(moments: List<Moment>, from: String, to: String, now: Long): List<Moment> {
+        val target = to.trim().take(MAX_LENGTH)
+        if (target.isEmpty()) return moments
+        return moments.map { m ->
+            if (m.tags.none { key(it) == key(from) }) return@map m
+            val tags = clean(m.tags.map { if (key(it) == key(from)) target else it })
+            if (tags == m.tags) m else m.copy(tags = tags, updatedAt = now)
+        }
+    }
+
+    /** Nimmt [tag] aus allen Momenten (Groß- und Kleinschreibung egal), mit [now] als Änderungszeit */
+    fun remove(moments: List<Moment>, tag: String, now: Long): List<Moment> =
+        moments.map { m ->
+            if (m.tags.none { key(it) == key(tag) }) m else m.copy(tags = m.tags.filterNot { key(it) == key(tag) }, updatedAt = now)
+        }
+}
+
+/**
+ * Symbole für Schlagwörter (Issue #121). Gespeichert wird je Schlagwort ([MomentTags.key]) ein Wert:
+ * „icon:<id>“ für ein gezeichnetes Symbol der App oder ein kurzer eigener Text, z. B. ein Emoji vom Handy.
+ */
+object TagIcons {
+    const val ICON_PREFIX = "icon:"
+
+    /** So lang darf ein eigenes Symbol höchstens sein (ein Emoji kann aus mehreren Zeichen bestehen) */
+    const val MAX_CUSTOM = 8
+
+    /** Wert für ein gezeichnetes Symbol */
+    fun icon(id: String): String = ICON_PREFIX + id
+
+    /** ID des gezeichneten Symbols, null = eigenes Symbol oder keins */
+    fun iconId(value: String?): String? = value?.takeIf { it.startsWith(ICON_PREFIX) }?.removePrefix(ICON_PREFIX)
+
+    /** Eigenes Symbol (z. B. Emoji), null = gezeichnetes Symbol oder keins */
+    fun custom(value: String?): String? = value?.takeIf { it.isNotBlank() && !it.startsWith(ICON_PREFIX) }
+
+    /** Bereinigt einen eigenen Text: Leerzeichen weg, höchstens [MAX_CUSTOM] Zeichen, leer = null */
+    fun cleanCustom(text: String): String? = text.trim().take(MAX_CUSTOM).takeIf { it.isNotEmpty() && !it.startsWith(ICON_PREFIX) }
+
+    /** Als Text speichern: ein Eintrag je Zeile, Schlüssel und Wert durch Tab getrennt */
+    fun encode(icons: Map<String, String>): String =
+        icons.entries.filter { it.key.isNotBlank() && it.value.isNotBlank() }
+            .joinToString("\n") { "${it.key.replace('\t', ' ').replace('\n', ' ')}\t${it.value.replace('\t', ' ').replace('\n', ' ')}" }
+
+    fun decode(text: String?): Map<String, String> =
+        text.orEmpty().lines().mapNotNull { line ->
+            val i = line.indexOf('\t')
+            if (i <= 0 || i == line.lastIndex) null else line.substring(0, i) to line.substring(i + 1)
+        }.toMap()
 }
 
 /** Welcher Moment im Erinnerungs-Widget steht */

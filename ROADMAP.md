@@ -6,10 +6,7 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 
 ## Next version
 
-- Live: with "All" selected, switch between your relationships at the top ([#125](https://github.com/DerDieDasLian/sinceus/issues/125))
-- A moment on your first day together comes after "Together since" ([#119](https://github.com/DerDieDasLian/sinceus/issues/119))
-- The phone's back button in the moment editor asks before throwing away changes ([#118](https://github.com/DerDieDasLian/sinceus/issues/118))
-- Long distance: tap the card on the overview to add or change your next meeting right there, and hide the "add your next meeting" hint if you don't need it
+- Long press a tag to rename or delete it in all moments, or to give it an icon ([#120](https://github.com/DerDieDasLian/sinceus/issues/120), [#121](https://github.com/DerDieDasLian/sinceus/issues/121))
 
 ## Soon
 
@@ -25,6 +22,8 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 
 ## Recently done
 
+- 3.9.0: save photo books and backups encrypted with a password ([#81](https://github.com/DerDieDasLian/sinceus/issues/81)), widgets that fit other phones better, switch between relationships in Live with "All" ([#125](https://github.com/DerDieDasLian/sinceus/issues/125)), and fixes for moments on your first day ([#119](https://github.com/DerDieDasLian/sinceus/issues/119)) and the back gesture in the moment editor ([#118](https://github.com/DerDieDasLian/sinceus/issues/118))
+- 3.8.0: tap the long distance card to add or change your next meeting, any time zone for your own place, and Japanese
 - 3.7.0: long distance finds the other place in a built-in list of about 34,000 cities with country and UTC offset, or you add your own place ([#92](https://github.com/DerDieDasLian/sinceus/issues/92)), and calculations and storage moved into code that can later run on the iPhone too
 - 3.6.0: moments over several days, for example a vacation ([#77](https://github.com/DerDieDasLian/sinceus/issues/77)), Russian, and "How this app is made" in the settings
 - 3.5.0: tap a day in the moments calendar to see only its moments and add one right there ([#69](https://github.com/DerDieDasLian/sinceus/issues/69)), a new "Tips" page, Spanish and Belarusian
