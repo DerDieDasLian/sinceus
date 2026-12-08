@@ -1,5 +1,6 @@
 package app.sinceus.ui
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +19,8 @@ fun LoveTheme(font: String = "", colors: String = "", content: @Composable () ->
     val dark = isSystemInDarkTheme()
     val context = LocalContext.current
     val (scheme, accent) = remember(colors, dark) {
-        if (colors == AppColorThemes.SYSTEM && AppColorThemes.systemAvailable) {
+        // Hier direkt prüfen, damit Lint die Android-Version sieht
+        if (colors == AppColorThemes.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val light = dynamicLightColorScheme(context)
             val night = dynamicDarkColorScheme(context)
             (if (dark) night else light) to Accent(
