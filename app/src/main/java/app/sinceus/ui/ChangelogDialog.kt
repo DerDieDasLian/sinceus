@@ -13,18 +13,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.sinceus.BuildConfig
 import app.sinceus.R
 
-/** Version, deren Neuigkeiten-Fenster oben den Unterstützen-Hinweis zeigt. */
-private const val SUPPORT_NOTICE_VERSION = 57
-
 /** Was ist neu: einmal nach einem Update, mit der Möglichkeit, es dauerhaft abzuschalten */
 @Composable
 fun ChangelogDialog(lines: List<String>, onClose: () -> Unit, onNeverAgain: (() -> Unit)?) {
+    var showSupport by remember { mutableStateOf(false) }
+    if (showSupport) SupportDialog(onDismiss = { showSupport = false })
     AlertDialog(
         onDismissRequest = onClose,
         icon = { Icon(Icons.Rounded.NewReleases, null) },
@@ -34,9 +37,9 @@ fun ChangelogDialog(lines: List<String>, onClose: () -> Unit, onNeverAgain: (() 
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                // Einmaliger Hinweis auf Open Collective (nicht im Play-Store-Build)
-                if (BuildConfig.SUPPORT_LINK && BuildConfig.VERSION_CODE == SUPPORT_NOTICE_VERSION) {
-                    SupportNotice()
+                // Hinweis auf Open Collective bei jedem Update (nicht im Play-Store-Build)
+                if (BuildConfig.SUPPORT_LINK) {
+                    SupportNotice(onClick = { showSupport = true })
                 }
                 lines.forEach { line ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
