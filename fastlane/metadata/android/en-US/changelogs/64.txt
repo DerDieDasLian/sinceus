@@ -1,2 +1,4 @@
+• Each relationship can have its own photo and slideshow, and with "All" moments show their relationship's color.
+• Moments can have a photo background, floating hearts and cards in relationship colors.
 • Long press a tag to rename it, delete it or pick an icon (drawn or your own emoji).
 • The language picker no longer shows a percentage for German, just like English. Both are written directly, not translated.

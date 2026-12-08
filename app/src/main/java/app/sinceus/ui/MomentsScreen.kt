@@ -39,6 +39,9 @@ import java.time.temporal.WeekFields
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -128,12 +131,29 @@ private sealed interface TimelineEntry {
     /** Namen der Beziehung, wenn es mehrere gibt, sonst null */
     val who: String?
 
-    data class Saved(val moment: Moment, override val who: String? = null) : TimelineEntry {
+    /** Farbe der Beziehung bei „Alle“ (Issue #124), null = keine Markierung */
+    val color: Color?
+
+    /** Karte leicht in [color] einfärben */
+    val tinted: Boolean
+
+    data class Saved(
+        val moment: Moment,
+        override val who: String? = null,
+        override val color: Color? = null,
+        override val tinted: Boolean = false,
+    ) : TimelineEntry {
         override val date get() = moment.date
     }
 
     /** [title] ist der eigene Titel des Starttags, null = Standardtext */
-    data class Start(override val date: LocalDate, override val who: String? = null, val title: String? = null) : TimelineEntry
+    data class Start(
+        override val date: LocalDate,
+        override val who: String? = null,
+        val title: String? = null,
+        override val color: Color? = null,
+        override val tinted: Boolean = false,
+    ) : TimelineEntry
 }
 
 @OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -160,6 +180,8 @@ fun MomentsScreen(
     // Mit mehreren Beziehungen steht an jedem Eintrag, zu wem er gehört
     val multi = settings.relationships.size > 1
     fun who(id: String?) = settings.relationships.firstOrNull { it.id == id }?.takeIf { multi }?.let(settings::namesOf)
+    // Bei „Alle“ zeigt eine Farbe, zu welcher Beziehung ein Eintrag gehört (Issue #124); Momente für alle bleiben ohne
+    fun colorFor(id: String?) = settings.relationships.firstOrNull { it.id == id }?.takeIf { settings.showAll }?.let(settings::colorOf)
     val moments = settings.visibleMoments
     // Suche und Filter erst, wenn sich genug Momente angesammelt haben
     val searchable = moments.size >= MomentFilter.MIN_MOMENTS
@@ -200,9 +222,14 @@ fun MomentsScreen(
         shown.map { m ->
             // Nach einem Abgleich steht dabei, wer den Moment angelegt hat
             val by = m.addedBy?.let(settings::person)?.name?.let { context.getString(R.string.moment_added_by, it) }
-            TimelineEntry.Saved(m, listOfNotNull(who(m.relationshipId), by).joinToString(" · ").ifBlank { null })
+            TimelineEntry.Saved(
+                m,
+                listOfNotNull(who(m.relationshipId), by).joinToString(" · ").ifBlank { null },
+                colorFor(m.relationshipId),
+                settings.relationCards,
+            )
         } +
-            starts.map { TimelineEntry.Start(it.startDate, who(it.id), it.startTitle.ifBlank { null }) }
+            starts.map { TimelineEntry.Start(it.startDate, who(it.id), it.startTitle.ifBlank { null }, colorFor(it.id), settings.relationCards) }
         )
         // Am selben Tag steht der erste gemeinsame Tag vor den Momenten (#119)
         .sortedWith(compareBy<TimelineEntry>({ it.date }, { if (it is TimelineEntry.Start) 0 else 1 }))
@@ -213,152 +240,201 @@ fun MomentsScreen(
     // Fotos auf einmal geladen. Kopf und Fuß sind je ein Eintrag, dazwischen die Zeitleiste.
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val showTimeline = !(calendar && moments.isNotEmpty())
-    LazyColumn(
+    // Hintergrund (Issue #122): einfarbig wie bisher oder euer Foto verschwommen, dazu wahlweise Herzen
+    Box(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = top),
     ) {
-        item(contentType = "header") {
-            Column(Modifier.fillMaxWidth()) {
-                Text(
-                    stringResource(R.string.moments_title),
-                    style = MaterialTheme.typography.displaySmall,
-                    modifier = Modifier.padding(top = 28.dp),
-                )
-                Text(
-                    if (moments.isEmpty()) {
-                        ""
-                    } else {
-                        pluralStringResource(R.plurals.moments_count, moments.size, formatNumber(moments.size.toLong()))
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 20.dp),
-                )
-
-                if (moments.isEmpty()) {
-                    Card(
-                        shape = RoundedCornerShape(28.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(
-                                Modifier
-                                    .size(72.dp)
-                                    .clip(CircleShape)
-                                    .background(Presets[0].brush),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                BeatingHeart(size = 34.dp)
-                            }
-                            Text(
-                                stringResource(R.string.moments_empty_title),
-                                style = MaterialTheme.typography.titleLarge,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(top = 16.dp),
-                            )
-                            Text(
-                                stringResource(R.string.moments_empty_sub),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
-                            )
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                MomentSuggestions.forEach { id ->
-                                    val label = stringResource(id)
-                                    SuggestionChip(onClick = { onAdd(label) }, label = { Text(label) })
-                                }
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(16.dp))
-                }
-
-                FilledTonalButton(
-                    onClick = { onAdd(null) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 20.dp),
-                ) {
-                    Icon(Icons.Rounded.Add, null)
-                    Text(stringResource(R.string.moment_add), Modifier.padding(start = 8.dp))
-                }
-
-                if (moments.isNotEmpty()) {
-                    SingleChoiceSegmentedButtonRow(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 16.dp),
-                    ) {
-                        listOf(false to R.string.moments_view_list, true to R.string.moments_view_calendar).forEachIndexed { i, (value, label) ->
-                            SegmentedButton(
-                                selected = calendar == value,
-                                onClick = { calendar = value },
-                                shape = SegmentedButtonDefaults.itemShape(i, 2),
-                                icon = {
-                                    SegmentedButtonDefaults.Icon(calendar == value) {
-                                        Icon(
-                                            if (value) Icons.Rounded.CalendarMonth else Icons.AutoMirrored.Rounded.ViewList,
-                                            null,
-                                            modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
-                                        )
-                                    }
-                                },
-                            ) { Text(stringResource(label)) }
-                        }
-                    }
-                }
-
-                if (searchable) {
-                    OutlinedTextField(
-                        query,
-                        { query = it },
-                        placeholder = { Text(stringResource(R.string.moments_search)) },
-                        leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                        trailingIcon = if (query.isNotEmpty()) {
-                            {
-                                IconButton(onClick = { query = "" }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.moments_search_clear))
-                                }
-                            }
-                        } else {
-                            null
-                        },
-                        singleLine = true,
-                        shape = CircleShape,
-                        modifier = Modifier.fillMaxWidth(),
+        if (settings.momentsPhoto) {
+            CouplePhoto(
+                settings,
+                Modifier
+                    .fillMaxSize()
+                    .blur(28.dp)
+                    .alpha(settings.momentsPhotoStrength),
+            )
+        }
+        if (settings.momentsHearts) FloatingHearts(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = top),
+        ) {
+            item(contentType = "header") {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(
+                        stringResource(R.string.moments_title),
+                        style = MaterialTheme.typography.displaySmall,
+                        modifier = Modifier.padding(top = 28.dp),
                     )
-                    Row(
-                        Modifier
+                    Text(
+                        if (moments.isEmpty()) {
+                            ""
+                        } else {
+                            pluralStringResource(R.plurals.moments_count, moments.size, formatNumber(moments.size.toLong()))
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 20.dp),
+                    )
+
+                    if (moments.isEmpty()) {
+                        Card(
+                            shape = RoundedCornerShape(28.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box(
+                                    Modifier
+                                        .size(72.dp)
+                                        .clip(CircleShape)
+                                        .background(Presets[0].brush),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    BeatingHeart(size = 34.dp)
+                                }
+                                Text(
+                                    stringResource(R.string.moments_empty_title),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(top = 16.dp),
+                                )
+                                Text(
+                                    stringResource(R.string.moments_empty_sub),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    MomentSuggestions.forEach { id ->
+                                        val label = stringResource(id)
+                                        SuggestionChip(onClick = { onAdd(label) }, label = { Text(label) })
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(16.dp))
+                    }
+
+                    FilledTonalButton(
+                        onClick = { onAdd(null) },
+                        modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(top = 8.dp, bottom = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            .padding(bottom = 20.dp),
                     ) {
-                        if (filterRelationships) {
-                            settings.relationships.forEach { r ->
+                        Icon(Icons.Rounded.Add, null)
+                        Text(stringResource(R.string.moment_add), Modifier.padding(start = 8.dp))
+                    }
+
+                    if (moments.isNotEmpty()) {
+                        SingleChoiceSegmentedButtonRow(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 16.dp),
+                        ) {
+                            listOf(false to R.string.moments_view_list, true to R.string.moments_view_calendar).forEachIndexed { i, (value, label) ->
+                                SegmentedButton(
+                                    selected = calendar == value,
+                                    onClick = { calendar = value },
+                                    shape = SegmentedButtonDefaults.itemShape(i, 2),
+                                    icon = {
+                                        SegmentedButtonDefaults.Icon(calendar == value) {
+                                            Icon(
+                                                if (value) Icons.Rounded.CalendarMonth else Icons.AutoMirrored.Rounded.ViewList,
+                                                null,
+                                                modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
+                                            )
+                                        }
+                                    },
+                                ) { Text(stringResource(label)) }
+                            }
+                        }
+                    }
+
+                    if (searchable) {
+                        OutlinedTextField(
+                            query,
+                            { query = it },
+                            placeholder = { Text(stringResource(R.string.moments_search)) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                            trailingIcon = if (query.isNotEmpty()) {
+                                {
+                                    IconButton(onClick = { query = "" }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.moments_search_clear))
+                                    }
+                                }
+                            } else {
+                                null
+                            },
+                            singleLine = true,
+                            shape = CircleShape,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(top = 8.dp, bottom = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (filterRelationships) {
+                                settings.relationships.forEach { r ->
+                                    FilterChip(
+                                        selected = relationship == r.id,
+                                        onClick = { relationship = if (relationship == r.id) null else r.id },
+                                        label = { Text(settings.namesOf(r)) },
+                                    )
+                                }
+                            }
+                            MomentFilter.years(moments).forEach { y ->
                                 FilterChip(
-                                    selected = relationship == r.id,
-                                    onClick = { relationship = if (relationship == r.id) null else r.id },
-                                    label = { Text(settings.namesOf(r)) },
+                                    selected = year == y,
+                                    onClick = { year = if (year == y) null else y },
+                                    label = { Text(y.toString()) },
                                 )
                             }
                         }
-                        MomentFilter.years(moments).forEach { y ->
-                            FilterChip(
-                                selected = year == y,
-                                onClick = { year = if (year == y) null else y },
-                                label = { Text(y.toString()) },
+                        if (filtering && shown.isEmpty()) {
+                            Text(
+                                stringResource(R.string.moments_no_results),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 24.dp),
                             )
                         }
                     }
-                    if (filtering && shown.isEmpty()) {
+
+                    if (tags.isNotEmpty()) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(bottom = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            tags.forEach { t ->
+                                val on = activeTag.equals(t, ignoreCase = true)
+                                TagChip(
+                                    tag = t,
+                                    icon = settings.tagIcons[MomentTags.key(t)],
+                                    selected = on,
+                                    onClick = { tag = if (on) null else t },
+                                    onLongClick = { editingTag = t },
+                                )
+                            }
+                        }
+                    }
+
+                    // Hinweis, wenn nur der Schlagwort-Filter nichts findet (die Suche zeigt ihren eigenen)
+                    if (!searchable && filtering && shown.isEmpty()) {
                         Text(
                             stringResource(R.string.moments_no_results),
                             style = MaterialTheme.typography.bodyLarge,
@@ -369,121 +445,87 @@ fun MomentsScreen(
                                 .padding(vertical = 24.dp),
                         )
                     }
-                }
 
-                if (tags.isNotEmpty()) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(bottom = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        tags.forEach { t ->
-                            val on = activeTag.equals(t, ignoreCase = true)
-                            TagChip(
-                                tag = t,
-                                icon = settings.tagIcons[MomentTags.key(t)],
-                                selected = on,
-                                onClick = { tag = if (on) null else t },
-                                onLongClick = { editingTag = t },
-                            )
+                    if (calendar && moments.isNotEmpty()) {
+                        val month = YearMonth.of(monthIndex / 12, monthIndex % 12 + 1)
+                        CalendarView(
+                            month = month,
+                            today = today,
+                            entries = entries,
+                            anniversaries = MomentCalendar.anniversaries(shown, month),
+                            selected = selectedDay?.let { LocalDate.ofEpochDay(it) }?.takeIf { YearMonth.from(it) == month },
+                            onSelect = { selectedDay = it?.toEpochDay() },
+                            onMonth = {
+                                monthIndex += it
+                                selectedDay = null
+                            },
+                            onToday = {
+                                monthIndex = today.year * 12 + today.monthValue - 1
+                                selectedDay = null
+                            },
+                            onOpen = onOpen,
+                            onAddOn = onAddOn,
+                        )
+                    } else {
+                        if (timeline.size > 1) {
+                            TextButton(
+                                onClick = { onNewestFirst(!settings.newestFirst) },
+                                modifier = Modifier
+                                    .align(Alignment.End)
+                                    .padding(bottom = 8.dp),
+                            ) {
+                                Icon(Icons.Rounded.SwapVert, null, modifier = Modifier.size(18.dp))
+                                Text(
+                                    stringResource(if (settings.newestFirst) R.string.moments_newest_first else R.string.moments_oldest_first),
+                                    Modifier.padding(start = 8.dp),
+                                )
+                            }
                         }
                     }
                 }
+            }
 
-                // Hinweis, wenn nur der Schlagwort-Filter nichts findet (die Suche zeigt ihren eigenen)
-                if (!searchable && filtering && shown.isEmpty()) {
-                    Text(
-                        stringResource(R.string.moments_no_results),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 24.dp),
-                    )
-                }
-
-                if (calendar && moments.isNotEmpty()) {
-                    val month = YearMonth.of(monthIndex / 12, monthIndex % 12 + 1)
-                    CalendarView(
-                        month = month,
+            if (showTimeline) {
+                itemsIndexed(timeline, contentType = { _, entry -> entry::class }) { index, entry ->
+                    TimelineItem(
+                        entry = entry,
                         today = today,
-                        entries = entries,
-                        anniversaries = MomentCalendar.anniversaries(shown, month),
-                        selected = selectedDay?.let { LocalDate.ofEpochDay(it) }?.takeIf { YearMonth.from(it) == month },
-                        onSelect = { selectedDay = it?.toEpochDay() },
-                        onMonth = {
-                            monthIndex += it
-                            selectedDay = null
-                        },
-                        onToday = {
-                            monthIndex = today.year * 12 + today.monthValue - 1
-                            selectedDay = null
-                        },
-                        onOpen = onOpen,
-                        onAddOn = onAddOn,
+                        isFirst = index == 0,
+                        isLast = index == timeline.lastIndex,
+                        onClick = (entry as? TimelineEntry.Saved)?.let { { onOpen(it.moment) } },
+                        relative = relativeText(context, entry, today),
                     )
-                } else {
-                    if (timeline.size > 1) {
-                        TextButton(
-                            onClick = { onNewestFirst(!settings.newestFirst) },
+                }
+            }
+
+            item(contentType = "footer") {
+                Column(Modifier.fillMaxWidth()) {
+                    if (shown.isNotEmpty()) {
+                        OutlinedButton(
+                            onClick = { onPhotobook(shown.sortedBy { it.date }) },
                             modifier = Modifier
-                                .align(Alignment.End)
-                                .padding(bottom = 8.dp),
+                                .fillMaxWidth()
+                                .padding(top = 8.dp),
                         ) {
-                            Icon(Icons.Rounded.SwapVert, null, modifier = Modifier.size(18.dp))
-                            Text(
-                                stringResource(if (settings.newestFirst) R.string.moments_newest_first else R.string.moments_oldest_first),
-                                Modifier.padding(start = 8.dp),
-                            )
+                            Icon(Icons.Rounded.PictureAsPdf, null)
+                            Text(stringResource(R.string.photobook_save), Modifier.padding(start = 8.dp))
                         }
+                        RecapYearsButton(settings, today, onOpenRecap)
+                        Text(
+                            stringResource(R.string.photobook_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 6.dp),
+                        )
                     }
+
+                    // Platz für die schwebende Leiste
+                    Spacer(Modifier.height(96.dp))
+                    Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
-            }
-        }
-
-        if (showTimeline) {
-            itemsIndexed(timeline, contentType = { _, entry -> entry::class }) { index, entry ->
-                TimelineItem(
-                    entry = entry,
-                    today = today,
-                    isFirst = index == 0,
-                    isLast = index == timeline.lastIndex,
-                    onClick = (entry as? TimelineEntry.Saved)?.let { { onOpen(it.moment) } },
-                    relative = relativeText(context, entry, today),
-                )
-            }
-        }
-
-        item(contentType = "footer") {
-            Column(Modifier.fillMaxWidth()) {
-                if (shown.isNotEmpty()) {
-                    OutlinedButton(
-                        onClick = { onPhotobook(shown.sortedBy { it.date }) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                    ) {
-                        Icon(Icons.Rounded.PictureAsPdf, null)
-                        Text(stringResource(R.string.photobook_save), Modifier.padding(start = 8.dp))
-                    }
-                    RecapYearsButton(settings, today, onOpenRecap)
-                    Text(
-                        stringResource(R.string.photobook_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 6.dp),
-                    )
-                }
-
-                // Platz für die schwebende Leiste
-                Spacer(Modifier.height(96.dp))
-                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             }
         }
     }
@@ -777,19 +819,17 @@ private fun TimelineItem(
                     .size(14.dp)
                     .clip(CircleShape)
                     .background(
-                        if (entry is TimelineEntry.Start) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+                        entry.color ?: if (entry is TimelineEntry.Start) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
                     ),
             )
         }
+        val base = if (entry is TimelineEntry.Start) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
+        // Bei „Alle“ wahlweise leicht in der Farbe der Beziehung, die Schrift bleibt gut lesbar (Issue #124)
+        val tint = entry.color?.takeIf { entry.tinted }
+        val cardColor = tint?.copy(alpha = 0.18f)?.compositeOver(base) ?: base
         Card(
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = if (entry is TimelineEntry.Start) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerLow
-                },
-            ),
+            colors = CardDefaults.cardColors(containerColor = cardColor),
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 8.dp, bottom = 14.dp)

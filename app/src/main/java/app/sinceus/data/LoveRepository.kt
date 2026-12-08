@@ -103,6 +103,16 @@ data class LoveSettings(
     val newestFirst: Boolean = false,
     /** Symbole der Schlagwörter, Schlüssel ist [MomentTags.key], Wert siehe [TagIcons] (Issue #121) */
     val tagIcons: Map<String, String> = emptyMap(),
+    /** Eigene Titelfotos mit Diashow je Beziehung (Issue #124), Schlüssel ist die ID der Beziehung */
+    val relationPhotos: Map<String, RelationPhoto> = emptyMap(),
+    /** Momente-Tab: das Titelfoto verschwommen als Hintergrund (Issue #122) */
+    val momentsPhoto: Boolean = false,
+    /** Wie deutlich das Foto im Momente-Tab zu sehen ist, 0.1 bis 0.6 */
+    val momentsPhotoStrength: Float = 0.3f,
+    /** Momente-Tab: schwebende Herzen wie im Live-Zähler */
+    val momentsHearts: Boolean = false,
+    /** Bei „Alle“ die Momente-Karten leicht in der Farbe ihrer Beziehung einfärben */
+    val relationCards: Boolean = false,
 ) {
     /** Die gerade gezeigte Beziehung (bei „alle“ die erste) */
     val relationship: Relationship
@@ -136,6 +146,36 @@ data class LoveSettings(
     /** Beziehung der Widgets */
     val widget: Relationship get() = relationships.firstOrNull { it.id == widgetRelationship } ?: relationships.first()
 
+    /**
+     * Fotoeinstellungen für [target] (ID einer Beziehung, null = das Foto für alle) als einfache
+     * Einstellungen: [photoPath], Ausschnitt und [slides] sind dann die von [target]. Hat die Beziehung
+     * kein eigenes Foto, gilt das für alle. Für Einstellungen und Foto-Editor.
+     */
+    fun photoFor(target: String?): LoveSettings {
+        val own = target?.let { relationPhotos[it] }
+        val base = if (own == null) {
+            this
+        } else {
+            copy(photoPath = own.path, focusX = own.focusX, focusY = own.focusY, zoom = own.zoom, slides = own.slides)
+        }
+        return base.copy(relationPhotos = emptyMap())
+    }
+
+    /**
+     * Was Startseite und Live zeigen (Issue #124): bei einer Beziehung ihr eigenes Foto mit Diashow
+     * (sonst das für alle), bei „Alle“ das Foto für alle und dazu die Fotos aller Beziehungen in der Diashow.
+     */
+    fun shownPhotos(): LoveSettings = when {
+        relationPhotos.isEmpty() -> this
+        showAll -> copy(
+            slides = (slides + relationships.flatMap { r -> relationPhotos[r.id]?.let { listOf(it.path) + it.slides }.orEmpty() })
+                .distinct()
+                .filterNot { it == photoPath },
+            relationPhotos = emptyMap(),
+        )
+        else -> photoFor(relationship.id)
+    }
+
     /** Dieselben Daten mit der Beziehung der Widgets als gezeigter Beziehung */
     fun forWidget(): LoveSettings = copy(selected = widget.id)
 
@@ -162,6 +202,51 @@ data class LoveSettings(
     }
 }
 
+/** Eigenes Titelfoto einer Beziehung mit Ausschnitt und eigener Diashow (Issue #124) */
+data class RelationPhoto(
+    val path: String,
+    val focusX: Float = 0f,
+    val focusY: Float = DEFAULT_FOCUS_Y,
+    val zoom: Float = 1f,
+    val slides: List<String> = emptyList(),
+)
+
+/** Speichert die eigenen Fotos der Beziehungen als JSON; [file] wandelt Pfade beim Lesen um (null = weglassen) */
+object RelationPhotoCodec {
+    fun encode(map: Map<String, RelationPhoto>, name: (String) -> String = { it }): String = JSONObject().apply {
+        map.forEach { (id, r) ->
+            put(
+                id,
+                JSONObject()
+                    .put("path", name(r.path))
+                    .put("focusX", r.focusX.toDouble())
+                    .put("focusY", r.focusY.toDouble())
+                    .put("zoom", r.zoom.toDouble())
+                    .put("slides", org.json.JSONArray().apply { r.slides.forEach { put(name(it)) } }),
+            )
+        }
+    }.toString()
+
+    fun decode(text: String?, file: (String) -> String?): Map<String, RelationPhoto> {
+        val o = text?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return emptyMap()
+        return o.keys().asSequence().mapNotNull { id ->
+            val r = o.optJSONObject(id) ?: return@mapNotNull null
+            val path = r.optString("path").takeIf { it.isNotBlank() }?.let(file) ?: return@mapNotNull null
+            val slides = r.optJSONArray("slides")
+            id to RelationPhoto(
+                path = path,
+                focusX = r.optDouble("focusX", 0.0).toFloat().coerceIn(-1f, 1f),
+                focusY = r.optDouble("focusY", DEFAULT_FOCUS_Y.toDouble()).toFloat().coerceIn(-1f, 1f),
+                zoom = r.optDouble("zoom", 1.0).toFloat().coerceIn(1f, 4f),
+                slides = (0 until (slides?.length() ?: 0))
+                    .mapNotNull { i -> slides?.optString(i)?.takeIf { it.isNotBlank() }?.let(file) }
+                    .distinct()
+                    .take(MAX_SLIDES),
+            )
+        }.toMap()
+    }
+}
+
 private object Keys {
     val name1 = stringPreferencesKey("name1")
     val name2 = stringPreferencesKey("name2")
@@ -179,6 +264,11 @@ private object Keys {
     val showChangelog = booleanPreferencesKey("show_changelog")
     val newestFirst = booleanPreferencesKey("moments_newest_first")
     val tagIcons = stringPreferencesKey("tag_icons")
+    val relationPhotos = stringPreferencesKey("relation_photos")
+    val momentsPhoto = booleanPreferencesKey("moments_photo")
+    val momentsPhotoStrength = floatPreferencesKey("moments_photo_strength")
+    val momentsHearts = booleanPreferencesKey("moments_hearts")
+    val relationCards = booleanPreferencesKey("relation_cards")
     val lastNotified = longPreferencesKey("last_notified_epoch_day")
     val focusX = floatPreferencesKey("focus_x")
     val focusY = floatPreferencesKey("focus_y")
@@ -299,6 +389,11 @@ class LoveRepository(private val context: Context) {
             showChangelog = this[Keys.showChangelog] ?: d.showChangelog,
             newestFirst = this[Keys.newestFirst] ?: d.newestFirst,
             tagIcons = TagIcons.decode(this[Keys.tagIcons]),
+            relationPhotos = RelationPhotoCodec.decode(this[Keys.relationPhotos]) { p -> p.takeIf { File(it).exists() } },
+            momentsPhoto = this[Keys.momentsPhoto] ?: d.momentsPhoto,
+            momentsPhotoStrength = this[Keys.momentsPhotoStrength] ?: d.momentsPhotoStrength,
+            momentsHearts = this[Keys.momentsHearts] ?: d.momentsHearts,
+            relationCards = this[Keys.relationCards] ?: d.relationCards,
         )
     }
 
@@ -370,7 +465,14 @@ class LoveRepository(private val context: Context) {
     }
 
     /** Entfernt eine Beziehung (nie die letzte); ihre Momente gelten danach für alle. */
-    suspend fun deleteRelationship(id: String) = context.dataStore.edit { prefs ->
+    suspend fun deleteRelationship(id: String) {
+        if (current().relationships.size <= 1) return
+        // Eigenes Foto und Diashow der Beziehung gehen mit (Issue #124)
+        removeRelationPhoto(id)
+        deleteRelationshipData(id)
+    }
+
+    private suspend fun deleteRelationshipData(id: String) = context.dataStore.edit { prefs ->
         val (people, relationships) = prefs.model()
         if (relationships.size <= 1) return@edit
         prefs.writeModel(people, relationships.filterNot { it.id == id })
@@ -618,6 +720,71 @@ class LoveRepository(private val context: Context) {
         }
     }
 
+    /** Ändert die eigenen Fotos der Beziehungen in einem Schritt */
+    private suspend fun editRelationPhotos(f: (Map<String, RelationPhoto>) -> Map<String, RelationPhoto>) =
+        context.dataStore.edit { prefs ->
+            prefs[Keys.relationPhotos] = RelationPhotoCodec.encode(f(RelationPhotoCodec.decode(prefs[Keys.relationPhotos]) { it }))
+        }
+
+    /** Eigenes Titelfoto einer Beziehung (Issue #124); die Diashow der Beziehung bleibt */
+    suspend fun setRelationPhoto(target: String, uri: Uri) {
+        val file = withContext(Dispatchers.IO) {
+            val file = File(slideDir(), "relation_${System.currentTimeMillis()}.jpg")
+            if (PhotoShrink.copy(context, uri, file)) file else null
+        } ?: return
+        val old = current().relationPhotos[target]?.path
+        editRelationPhotos { map ->
+            map + (target to (map[target]?.copy(path = file.absolutePath, focusX = 0f, focusY = DEFAULT_FOCUS_Y, zoom = 1f) ?: RelationPhoto(file.absolutePath)))
+        }
+        old?.let { deleteFile(it) }
+    }
+
+    suspend fun setRelationFrame(target: String, focusX: Float, focusY: Float, zoom: Float) = editRelationPhotos { map ->
+        val r = map[target] ?: return@editRelationPhotos map
+        map + (target to r.copy(focusX = focusX, focusY = focusY, zoom = zoom))
+    }
+
+    /** Weitere Fotos für die Diashow einer Beziehung, nur wenn sie ein eigenes Foto hat */
+    suspend fun addRelationSlides(target: String, uris: List<Uri>) {
+        val room = MAX_SLIDES - (current().relationPhotos[target] ?: return).slides.size
+        if (room <= 0 || uris.isEmpty()) return
+        val stamp = System.currentTimeMillis()
+        val added = withContext(Dispatchers.IO) {
+            uris.take(room).mapIndexedNotNull { i, uri ->
+                val file = File(slideDir(), "relation_slide_${stamp}_$i.jpg")
+                if (PhotoShrink.copy(context, uri, file)) file.absolutePath else null
+            }
+        }
+        editRelationPhotos { map ->
+            val r = map[target] ?: return@editRelationPhotos map
+            map + (target to r.copy(slides = (r.slides + added).take(MAX_SLIDES)))
+        }
+    }
+
+    suspend fun removeRelationSlide(target: String, path: String) {
+        editRelationPhotos { map ->
+            val r = map[target] ?: return@editRelationPhotos map
+            map + (target to r.copy(slides = r.slides - path))
+        }
+        deleteFile(path)
+    }
+
+    /** Beziehung nutzt wieder das Foto für alle; ihr eigenes Foto und ihre Diashow werden gelöscht */
+    suspend fun removeRelationPhoto(target: String) {
+        val old = current().relationPhotos[target] ?: return
+        editRelationPhotos { it - target }
+        (listOf(old.path) + old.slides).forEach { deleteFile(it) }
+    }
+
+    suspend fun setMomentsPhoto(on: Boolean) = context.dataStore.edit { it[Keys.momentsPhoto] = on }
+
+    suspend fun setMomentsPhotoStrength(value: Float) =
+        context.dataStore.edit { it[Keys.momentsPhotoStrength] = value.coerceIn(0.1f, 0.6f) }
+
+    suspend fun setMomentsHearts(on: Boolean) = context.dataStore.edit { it[Keys.momentsHearts] = on }
+
+    suspend fun setRelationCards(on: Boolean) = context.dataStore.edit { it[Keys.relationCards] = on }
+
     suspend fun removeSlide(path: String) {
         context.dataStore.edit { prefs ->
             prefs[Keys.slides] = PathListCodec.encode(PathListCodec.decode(prefs[Keys.slides]) - path)
@@ -649,6 +816,8 @@ class LoveRepository(private val context: Context) {
                 }
                 add(Backup.PHOTOS, s.photoPath)
                 s.slides.forEach { add(Backup.SLIDES, it) }
+                // Eigene Fotos der Beziehungen liegen bei den Diashow-Fotos
+                s.relationPhotos.values.forEach { r -> (listOf(r.path) + r.slides).forEach { add(Backup.SLIDES, it) } }
                 s.moments.forEach { m -> m.photos.forEach { add(Backup.MOMENTS, it) } }
             }
         }
@@ -715,6 +884,10 @@ class LoveRepository(private val context: Context) {
             val result = data.copy(
                 photoPath = move(Backup.PHOTOS, photoDir(), data.photoPath),
                 slides = data.slides.mapNotNull { move(Backup.SLIDES, slideDir(), it) },
+                relationPhotos = data.relationPhotos.mapNotNull { (id, r) ->
+                    val path = move(Backup.SLIDES, slideDir(), r.path) ?: return@mapNotNull null
+                    id to r.copy(path = path, slides = r.slides.mapNotNull { move(Backup.SLIDES, slideDir(), it) })
+                }.toMap(),
                 moments = data.moments.map { m -> m.mapPhotos { move(Backup.MOMENTS, momentDir(), it) } },
             )
             restore.deleteRecursively()
@@ -755,6 +928,11 @@ class LoveRepository(private val context: Context) {
             p[Keys.slides] = PathListCodec.encode(restored.slides)
             p[Keys.newestFirst] = restored.newestFirst
             p[Keys.tagIcons] = TagIcons.encode(restored.tagIcons)
+            p[Keys.relationPhotos] = RelationPhotoCodec.encode(restored.relationPhotos)
+            p[Keys.momentsPhoto] = restored.momentsPhoto
+            p[Keys.momentsPhotoStrength] = restored.momentsPhotoStrength
+            p[Keys.momentsHearts] = restored.momentsHearts
+            p[Keys.relationCards] = restored.relationCards
             p[Keys.showChangelog] = restored.showChangelog
         }
     }

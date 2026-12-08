@@ -104,10 +104,19 @@ class LoveViewModel(app: Application) : AndroidViewModel(app) {
     fun setShowChangelog(on: Boolean) = viewModelScope.launch { repo.setShowChangelog(on) }
 
     fun setNewestFirst(on: Boolean) = viewModelScope.launch { repo.setNewestFirst(on) }
-    fun setPhoto(uri: Uri) = viewModelScope.launch { repo.setPhoto(uri) }
+    /** Foto setzen: [target] = ID einer Beziehung für ihr eigenes Foto, null = das Foto für alle */
+    fun setPhoto(uri: Uri, target: String? = null) =
+        viewModelScope.launch { if (target == null) repo.setPhoto(uri) else repo.setRelationPhoto(target, uri) }
     fun setPreset(index: Int) = viewModelScope.launch { repo.setPreset(index) }
     fun resetPhoto() = viewModelScope.launch { repo.resetPhoto() }
-    fun setPhotoFrame(x: Float, y: Float, zoom: Float) = viewModelScope.launch { repo.setPhotoFrame(x, y, zoom) }
+    fun setPhotoFrame(x: Float, y: Float, zoom: Float, target: String? = null) = viewModelScope.launch {
+        if (target == null) repo.setPhotoFrame(x, y, zoom) else repo.setRelationFrame(target, x, y, zoom)
+    }
+    fun removeRelationPhoto(target: String) = viewModelScope.launch { repo.removeRelationPhoto(target) }
+    fun setMomentsPhoto(on: Boolean) = viewModelScope.launch { repo.setMomentsPhoto(on) }
+    fun setMomentsPhotoStrength(value: Float) = viewModelScope.launch { repo.setMomentsPhotoStrength(value) }
+    fun setMomentsHearts(on: Boolean) = viewModelScope.launch { repo.setMomentsHearts(on) }
+    fun setRelationCards(on: Boolean) = viewModelScope.launch { repo.setRelationCards(on) }
     fun setOnboardingDone(done: Boolean) = viewModelScope.launch { repo.setOnboardingDone(done) }
     fun setHomePage(page: Int) = viewModelScope.launch { repo.setHomePage(page) }
 
@@ -123,8 +132,10 @@ class LoveViewModel(app: Application) : AndroidViewModel(app) {
     fun setCelebrate(on: Boolean) = viewModelScope.launch { repo.setCelebrate(on) }
 
     fun setShowRecap(show: Boolean) = viewModelScope.launch { repo.setShowRecap(show) }
-    fun addSlides(uris: List<Uri>) = viewModelScope.launch { repo.addSlides(uris) }
-    fun removeSlide(path: String) = viewModelScope.launch { repo.removeSlide(path) }
+    fun addSlides(uris: List<Uri>, target: String? = null) =
+        viewModelScope.launch { if (target == null) repo.addSlides(uris) else repo.addRelationSlides(target, uris) }
+    fun removeSlide(path: String, target: String? = null) =
+        viewModelScope.launch { if (target == null) repo.removeSlide(path) else repo.removeRelationSlide(target, path) }
 
     /**
      * Passwort für die nächste geschützte Datei, bis Android die Zieldatei gewählt hat. Liegt nur im

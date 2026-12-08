@@ -36,9 +36,11 @@ object WidgetPhoto {
         val scale = minOf(1f, maxSide / max(widthPx, heightPx))
         val w = (widthPx * scale).roundToInt().coerceAtLeast(1)
         val h = (heightPx * scale).roundToInt().coerceAtLeast(1)
-        val path = s.photoPath ?: return gradient(s.presetIndex, w, h)
-        val source = decode(File(path), max(w, h)) ?: return gradient(s.presetIndex, w, h)
-        return crop(source, w, h, s.focusX, s.focusY, s.zoom)
+        // Eigenes Foto der gezeigten Beziehung, falls sie eins hat (Issue #124)
+        val shown = s.shownPhotos()
+        val path = shown.photoPath ?: return gradient(shown.presetIndex, w, h)
+        val source = decode(File(path), max(w, h)) ?: return gradient(shown.presetIndex, w, h)
+        return crop(source, w, h, shown.focusX, shown.focusY, shown.zoom)
     }
 
     /**
