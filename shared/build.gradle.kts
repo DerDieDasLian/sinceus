@@ -34,6 +34,9 @@ kotlin {
             api("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0")
             // JSON für das Speicherformat, gleiche Felder wie bisher (Apache 2.0)
             implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+            // Speichern der Einstellungen, dieselbe Datei wie bisher auf Android (Apache 2.0)
+            api("androidx.datastore:datastore-preferences-core:1.3.0")
+            api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

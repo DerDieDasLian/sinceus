@@ -45,6 +45,7 @@ internal fun JsonObject.optBoolean(key: String, fallback: Boolean): Boolean =
 
 internal fun JsonObject.getArray(key: String): JsonArray = this[key] as? JsonArray ?: throw IllegalArgumentException("$key ist keine Liste")
 internal fun JsonObject.optArray(key: String): JsonArray? = this[key] as? JsonArray
+internal fun JsonObject.optObject(key: String): JsonObject? = this[key] as? JsonObject
 
 internal fun JsonArray.getObject(index: Int): JsonObject = this[index] as? JsonObject ?: throw IllegalArgumentException("Eintrag $index ist kein Objekt")
 internal fun JsonArray.optObject(index: Int): JsonObject? = getOrNull(index) as? JsonObject
