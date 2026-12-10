@@ -169,8 +169,8 @@ object BackupCodec {
             tagIcons = o.optJSONObject("tagIcons")
                 ?.let { j -> j.keys().asSequence().mapNotNull { k -> j.optString(k).takeIf { it.isNotBlank() }?.let { MomentTags.key(k) to it } }.toMap() }
                 ?: d.tagIcons,
-            relationPhotos = RelationPhotoCodec.decode(o.optJSONObject("relationPhotos")?.toString()) { fileName(it) }
-                .filterKeys { id -> cleanRelationships.any { it.id == id } },
+            relationPhotos = RelationPhotoCodec.decode(o.optJSONObject("relationPhotos")?.toString()) { BackupReader.fileName(it) }
+                .filterKeys { id -> core.relationships.any { it.id == id } },
             momentsPhoto = o.optBoolean("momentsPhoto", d.momentsPhoto),
             momentsPhotoStrength = o.optDouble("momentsPhotoStrength", d.momentsPhotoStrength.toDouble()).toFloat().coerceIn(0.1f, 0.6f),
             momentsHearts = o.optBoolean("momentsHearts", d.momentsHearts),
