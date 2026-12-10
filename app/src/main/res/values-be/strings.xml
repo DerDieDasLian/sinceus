@@ -530,7 +530,7 @@
     <string name="distance_zone_none">Такі ж час, што і тут</string>
     <string name="distance_zone_search">Пошук горада</string>
     <string name="distance_meeting">Наступная сустрэча</string>
-    <string name="distance_no_meeting">Дадайцн дату наступнай сустрэчы ў наладах, пункт «Людзі і стасункі»</string>
+    <string name="distance_no_meeting">Націсніце, каб дадаць дату наступнай сустрэчы</string>
     <string name="distance_today">Вы сустракаецеся сёння</string>
     <string name="distance_time">У %1$s зараз %2$s</string>
     <string name="distance_later">На %1$s пазней</string>
@@ -830,4 +830,9 @@
     <string name="distance_place_map">Не ўпэўненыя? Пашукайце на карце</string>
     <string name="licenses_cities">Даныя пра горад</string>
     <string name="licenses_cities_text">Назвы гарадоў і часавыя зоны з GeoNames (geonames.org) пад ліцэнзіяй Creative Commons Attribution 4.0.</string>
+    <string name="credit_brand_open">Адкрыць whirlybyte.dev</string>
+    <string name="distance_place_zone_other">Выбраць іншы часавы пояс</string>
+    <string name="distance_place_zone_search">Пошук горада або пояса, напрыклад UTC+5</string>
+    <string name="distance_hint_hide">Схаваць падказку</string>
+    <string name="distance_hint">Нагад без сустрэчы</string>
 </resources>
