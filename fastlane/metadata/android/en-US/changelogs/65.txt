@@ -1,4 +1,5 @@
 • Each relationship can have its own photo and slideshow, and with "All" moments show their relationship's color.
 • Moments can have a photo background, floating hearts and cards in relationship colors.
 • Long press a tag to rename it, delete it or pick an icon (drawn or your own emoji).
-• Under the hood: backups are now read by the shared part the upcoming iPhone version uses too. Nothing changes for you.
+• Under the hood: backups, colors and texts now live in the shared part for the upcoming iPhone version.
+• GitHub and F-Droid: the note about supporting Since Us now sits small at the top here.

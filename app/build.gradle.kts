@@ -189,6 +189,8 @@ kotlin {
 dependencies {
     // Daten und Rechnen, gemeinsam mit den anderen Plattformen (Ordner shared)
     implementation(project(":shared"))
+    // Gemeinsame Bildschirme, Farben und Texte (auch fürs iPhone)
+    implementation(project(":ui"))
 
     val composeBom = platform("androidx.compose:compose-bom:2026.06.01")
     implementation(composeBom)
