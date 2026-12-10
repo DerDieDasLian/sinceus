@@ -276,4 +276,17 @@
     <string name="backup_restore_onboarding">Adnavić z rezervovaj kopii</string>
     <string name="backup_saved">Rezervovaja kopija zachavana</string>
     <string name="backup_save_failed">Nie ŭdałosia zachavać rezervovuju kopiju</string>
+    <string name="backup_restored">Rezervovaja kopija adnoŭlena</string>
+    <string name="backup_restore_failed">Hety fajł nie źjaŭlajecca sapraŭdnaj rezervovaj kopijaj Since Us</string>
+    <string name="settings_couple">Ludzi i stasunki</string>
+    <string name="settings_home">Damašni ekran</string>
+    <string name="settings_home_summary">Momanty, žyvy padlik i vidžet</string>
+    <string name="settings_backup_summary">Zachoŭvajcie i adnaŭlajcie ŭsie vašy danyja</string>
+    <string name="settings_about">Pra pragramu</string>
+    <string name="section_reset">Pačać spačatku</string>
+    <string name="photo_own">Svajo fota</string>
+    <string name="notify_off">Vyklučanyja</string>
+    <string name="notify_daily_at">U asablivyja dni a %1$s</string>
+    <string name="all_couples">Dla luboha kachańnia</string>
+    <string name="all_couples_text">Since Us dla ŭsich, chto kachaje, i nia važna, chto vy, kaho kachajecie, i kolki vas.</string>
 </resources>
