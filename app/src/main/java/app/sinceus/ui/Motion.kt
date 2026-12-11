@@ -6,7 +6,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 
-// animationsEnabled() liegt im gemeinsamen Modul ui (Motion.kt)
+// animationsEnabled() liegt im gemeinsamen Modul ui (Animations.kt). Dateinamen dort nie
+// gleich wie hier wählen: gleiches Paket, sonst überdecken sich die Klassen beim Bauen.
 
 /**
  * true, solange die App sichtbar ist. Zähler, Diashow und Uhren laufen nur dann weiter,
