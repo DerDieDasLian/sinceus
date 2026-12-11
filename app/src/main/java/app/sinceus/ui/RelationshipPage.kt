@@ -75,6 +75,9 @@ import app.sinceus.data.isBefore
 import app.sinceus.data.minusYears
 import app.sinceus.data.now
 import app.sinceus.data.plusDays
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.distance_meeting
+import app.sinceus.ui.res.relationship_before_since
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -385,7 +388,7 @@ internal fun RelationshipPage(
         "before" -> DateDialog(
             draft.beforeStart ?: draft.startDate.minusYears(1),
             onDismiss = { pick = null },
-            title = R.string.relationship_before_since,
+            title = Res.string.relationship_before_since,
         ) {
             draft = draft.copy(beforeStart = it)
             pick = null
@@ -409,7 +412,7 @@ internal fun RelationshipPage(
         "meet" -> DateDialog(
             draft.nextMeeting ?: LocalDate.now().plusDays(7),
             onDismiss = { pick = null },
-            title = R.string.distance_meeting,
+            title = Res.string.distance_meeting,
         ) {
             draft = draft.copy(nextMeeting = it)
             pick = null

@@ -69,67 +69,6 @@ import kotlin.math.sin
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-/** Name einer Beziehung für Auswahl und Listen: die eigene Bezeichnung oder die Namen */
-internal fun LoveSettings.titleOf(r: Relationship): String = r.label.ifBlank { namesOf(r) }
-
-/** Auswahl oben im Titelbild, wenn es mehrere Beziehungen gibt */
-@Composable
-internal fun RelationshipSwitch(settings: LoveSettings, onSelect: (String) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        SwitchChip(stringResource(R.string.poly_all), settings.showAll, showIcon = true) { onSelect(ALL_RELATIONSHIPS) }
-        settings.relationships.forEach { r ->
-            SwitchChip(settings.titleOf(r), !settings.showAll && settings.relationship.id == r.id, dot = settings.colorOf(r)) { onSelect(r.id) }
-        }
-    }
-}
-
-@Composable
-private fun SwitchChip(label: String, active: Boolean, showIcon: Boolean = false, dot: Color? = null, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .height(36.dp)
-            .clip(CircleShape)
-            .background(if (active) Color.White else Color.Black.copy(alpha = 0.35f))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (dot != null) {
-            Box(
-                Modifier
-                    .padding(end = 8.dp)
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(dot)
-                    .border(1.dp, Color.Black.copy(alpha = 0.15f), CircleShape),
-            )
-        }
-        if (showIcon) {
-            Icon(
-                Icons.Rounded.Groups,
-                contentDescription = null,
-                tint = if (active) LocalAccent.current.strong else Color.White,
-                modifier = Modifier
-                    .padding(end = 6.dp)
-                    .size(18.dp),
-            )
-        }
-        Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (active) LocalAccent.current.strong else Color.White,
-            maxLines = 1,
-        )
-    }
-}
-
 /** Übersicht über alle Beziehungen: wer mit wem, seit wann und was als Nächstes ansteht */
 @Composable
 internal fun PolyOverview(settings: LoveSettings, today: LocalDate, onSelect: (String) -> Unit) {

@@ -1,0 +1,237 @@
+package app.sinceus.ui
+
+import app.sinceus.data.BirthdayMath
+import app.sinceus.data.FunFacts
+import app.sinceus.data.LoveMath
+import app.sinceus.data.LoveSettings
+import app.sinceus.data.Milestone
+import app.sinceus.data.MilestoneKind
+import app.sinceus.data.MomentMath
+import app.sinceus.data.RelationKind
+import app.sinceus.data.YearRecapMath
+import app.sinceus.data.YearReview
+import app.sinceus.data.YearReviewMath
+import app.sinceus.data.daysBetween
+import app.sinceus.data.formatNumber
+import app.sinceus.data.isAfter
+import app.sinceus.data.longDate
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.all_couples_text
+import app.sinceus.ui.res.beginning
+import app.sinceus.ui.res.pride_title
+import app.sinceus.ui.res.recap_open
+import app.sinceus.ui.res.starts_in
+import app.sinceus.ui.res.stat_hours
+import app.sinceus.ui.res.stat_months
+import app.sinceus.ui.res.stat_weeks
+import app.sinceus.ui.res.today_word
+import app.sinceus.ui.res.unit_days_dative
+import app.sinceus.ui.res.year_review_moments
+import app.sinceus.ui.res.year_review_range
+import app.sinceus.ui.res.year_review_share
+import app.sinceus.ui.res.year_review_title
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
+
+// Übersicht der Startseite (erste Seite), auf jeder Plattform gleich. Teilen übernimmt die App.
+
+@Composable
+fun Overview(
+    settings: LoveSettings,
+    today: LocalDate,
+    onSelect: (String) -> Unit,
+    onSaveRelationship: (app.sinceus.data.Relationship) -> Unit,
+    onOpenRecap: (Int) -> Unit,
+    /** Startseite als Bild teilen */
+    onShare: () -> Unit,
+    /** Jahresrückblick als Bild teilen */
+    onShareYear: (YearReview) -> Unit,
+) {
+    val start = settings.startDate
+    val kind = settings.relationship.kind
+    val together = LoveMath.together(start, today)
+    val future = start.isAfter(today)
+    // Jahrestage der Momente erscheinen mit, solange die Momente nicht ausgeblendet sind
+    val moments = if (settings.showMoments) settings.visibleMoments else emptyList()
+    val members = settings.members()
+    val todays = LoveMath.milestonesOn(start, today) + MomentMath.milestonesOn(moments, today) +
+        BirthdayMath.milestonesOn(members, today) + BirthdayMath.halfLifeOn(members, start, today) +
+        MomentMath.plannedOn(moments, today).map { Milestone(MilestoneKind.PLANNED, 0, today, it.title) }
+    val upcoming = (
+        LoveMath.upcoming(start, today, 4) + MomentMath.upcoming(moments, today, 4) + BirthdayMath.upcoming(members, today, 4) +
+            BirthdayMath.halfLifeUpcoming(members, start, today).take(4) + MomentMath.planned(moments, today, 4)
+        )
+        .sortedBy { it.date }
+        .take(4)
+        .map { it to (null as String?) }
+    val share = onShare
+    // Rückblick am Jahrestag und in der Woche danach, lässt sich in den Einstellungen abschalten
+    val review = if (settings.showRecap) YearReviewMath.reviewFor(start, today, moments) else null
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+    ) {
+        Hero(settings, onSelect)
+
+        Column(
+            Modifier
+                .offset(y = (-28).dp)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (together.totalDays == 0L) {
+                CounterCard(
+                    stringResource(kind.forLabel),
+                    stringResource(Res.string.today_word),
+                    "",
+                    stringResource(Res.string.beginning),
+                    onShare = share,
+                )
+            } else {
+                CounterCard(
+                    label = stringResource(if (future) Res.string.starts_in else kind.forLabel),
+                    big = formatNumber(together.totalDays),
+                    unit = pluralStringResource(Res.plurals.unit_days_dative, together.totalDays.toInt()),
+                    sub = periodText(together.period, dative = true),
+                    onShare = share,
+                )
+            }
+
+            if (todays.isNotEmpty()) TodayBanner(todays.map { milestoneMessageText(it) })
+
+            if (settings.relationship.distance) DistanceCard(settings.relationship, today, onSaveRelationship)
+
+            review?.let {
+                YearReviewCard(it, withMoments = settings.showMoments, onOpen = { onOpenRecap(it.year) }) {
+                    onShareYear(it)
+                }
+            }
+
+            if (LocalPrideMonth.current) RainbowCard(stringResource(Res.string.pride_title), stringResource(Res.string.all_couples_text))
+
+            if (!future) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatTile(Modifier.weight(1f), formatNumber(together.totalMonths), stringResource(Res.string.stat_months))
+                    StatTile(Modifier.weight(1f), formatNumber(together.totalWeeks), stringResource(Res.string.stat_weeks))
+                    StatTile(Modifier.weight(1f), formatNumber(together.totalDays * 24), stringResource(Res.string.stat_hours))
+                }
+                if (settings.showFacts) {
+                    FunFactsCard(
+                        remember(start, today, kind, settings.hiddenFacts, members) {
+                            FunFacts.all(start, today, love = kind == RelationKind.LOVE, hidden = settings.hiddenFacts, people = members)
+                        },
+                    )
+                }
+            }
+
+            if (upcoming.isNotEmpty()) UpcomingCard(upcoming, today)
+
+            val earlier = settings.relationship.earlier.takeUnless { settings.showAll }
+            Text(
+                listOfNotNull(
+                    stringResource(kind.sinceLong, longDate(start)),
+                    earlier?.let { (k, d) -> stringResource(k.beforeLong, longDate(d)) },
+                ).joinToString("\n"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+            )
+        }
+        Spacer(Modifier.height(72.dp))
+        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+    }
+}
+
+@Composable
+fun Hero(settings: LoveSettings, onSelect: (String) -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(heroHeight()),
+    ) {
+        HeroPhoto(settings, Modifier.fillMaxSize())
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(PhotoScrim),
+        )
+        NamesOverlay(settings, Modifier.align(Alignment.BottomStart))
+        if (settings.relationships.size > 1) RelationshipSwitch(settings, onSelect)
+    }
+}
+
+/** Rückblick auf das vergangene Jahr mit ein paar Fotos, dem großen Rückblick und dem Knopf zum Teilen */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun YearReviewCard(review: YearReview, withMoments: Boolean, onOpen: () -> Unit, onShare: () -> Unit) {
+    val photos = review.moments.mapNotNull { m -> m.photoPath?.let { it to m.frameOf(it) } }.take(3)
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(20.dp)) {
+            Text(
+                stringResource(Res.string.year_review_title, review.year.toString()),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                if (withMoments) {
+                    pluralStringResource(Res.plurals.year_review_moments, review.moments.size, formatNumber(review.moments.size.toLong()))
+                } else {
+                    stringResource(Res.string.year_review_range, longDate(review.from), longDate(review.to))
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (photos.isNotEmpty()) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    photos.forEach { (path, frame) ->
+                        FramedPhoto(
+                            model = path,
+                            frame = frame,
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                                .clip(RoundedCornerShape(12.dp)),
+                        )
+                    }
+                }
+            }
+            review.moments.takeLast(3).forEach {
+                Text(
+                    it.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+            FlowRow(
+                Modifier.padding(top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(onClick = onOpen) {
+                    Icon(Icons.Rounded.History, null)
+                    Text(stringResource(Res.string.recap_open), Modifier.padding(start = 8.dp))
+                }
+                FilledTonalButton(onClick = onShare) {
+                    Icon(Icons.Rounded.Share, null)
+                    Text(stringResource(Res.string.year_review_share), Modifier.padding(start = 8.dp))
+                }
+            }
+        }
+    }
+}
