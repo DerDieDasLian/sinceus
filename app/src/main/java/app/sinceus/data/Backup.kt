@@ -184,13 +184,3 @@ object BackupCodec {
     }
 }
 
-/** Liste von Dateipfaden als JSON-Text, für die Diashow-Fotos */
-object PathListCodec {
-    fun encode(paths: List<String>): String = JSONArray().apply { paths.forEach { put(it) } }.toString()
-
-    fun decode(json: String?): List<String> {
-        if (json.isNullOrBlank()) return emptyList()
-        val array = runCatching { JSONArray(json) }.getOrNull() ?: return emptyList()
-        return (0 until array.length()).mapNotNull { array.optString(it).ifBlank { null } }
-    }
-}

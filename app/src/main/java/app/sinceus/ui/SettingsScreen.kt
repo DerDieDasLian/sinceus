@@ -696,13 +696,14 @@ fun SettingsScreen(
                         if (BuildConfig.UPDATE_CHECK) {
                             Section(null) {
                             // Nach einem Update kann noch die alte Meldung gespeichert sein
-                            if (settings.updateVersion != null &&
-                                app.sinceus.update.UpdateChecker.isNewer(settings.updateVersion, BuildConfig.VERSION_NAME)
+                            val newVersion = settings.updateVersion
+                            if (newVersion != null &&
+                                app.sinceus.update.UpdateChecker.isNewer(newVersion, BuildConfig.VERSION_NAME)
                             ) {
                                 ListItem(
                                     headlineContent = {
                                         Text(
-                                            stringResource(R.string.update_available, settings.updateVersion),
+                                            stringResource(R.string.update_available, newVersion),
                                             color = MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.SemiBold,
                                         )
@@ -1232,8 +1233,8 @@ private fun Overview(
         return
     }
 
-    val updateReady = BuildConfig.UPDATE_CHECK && settings.updateVersion != null &&
-        app.sinceus.update.UpdateChecker.isNewer(settings.updateVersion, BuildConfig.VERSION_NAME)
+    val updateReady = BuildConfig.UPDATE_CHECK &&
+        settings.updateVersion?.let { app.sinceus.update.UpdateChecker.isNewer(it, BuildConfig.VERSION_NAME) } == true
     val photo = buildList {
         add(
             if (settings.photoPath != null) {
