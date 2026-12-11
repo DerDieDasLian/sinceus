@@ -137,6 +137,13 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // Fehler in Tests mit vollständiger Meldung im Log, damit sie auf GitHub lesbar sind
+        unitTests.all {
+            it.testLogging {
+                events("failed")
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
+        }
         // Optional: Robolectric-Laufzeit aus lokalem Ordner statt Download
         System.getenv("ROBOLECTRIC_DEPS_DIR")?.let { dir ->
             unitTests.all {
