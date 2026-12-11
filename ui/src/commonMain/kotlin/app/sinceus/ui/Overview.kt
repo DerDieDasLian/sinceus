@@ -71,6 +71,7 @@ import app.sinceus.ui.res.year_review_range
 import app.sinceus.ui.res.year_review_share
 import app.sinceus.ui.res.year_review_title
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 // Übersicht der Startseite (erste Seite), auf jeder Plattform gleich. Teilen übernimmt die App.
