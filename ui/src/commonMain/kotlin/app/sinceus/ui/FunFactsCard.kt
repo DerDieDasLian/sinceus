@@ -77,7 +77,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Karte mit einer lustigen Zahl; Wischen nach links/rechts oder Antippen blättert weiter */
 @Composable
-internal fun FunFactsCard(facts: List<FunFacts.Fact>) {
+fun FunFactsCard(facts: List<FunFacts.Fact>) {
     if (facts.isEmpty()) return
     var index by rememberSaveable { mutableIntStateOf(0) }
     // Richtung der letzten Bewegung: 1 = weiter, -1 = zurück (für die Schiebe-Animation)

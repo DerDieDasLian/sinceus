@@ -54,7 +54,7 @@ private class Piece(
  * Läuft nur einmal pro App-Start und gar nicht, wenn am Handy Animationen ausgeschaltet sind.
  */
 @Composable
-internal fun Confetti(modifier: Modifier = Modifier) {
+fun Confetti(modifier: Modifier = Modifier) {
     val animationsOff = !animationsEnabled()
     if (celebratedThisLaunch || animationsOff) return
     val pieces = remember {
