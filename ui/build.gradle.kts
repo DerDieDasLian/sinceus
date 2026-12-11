@@ -46,6 +46,8 @@ kotlin {
             implementation("org.jetbrains.compose.foundation:foundation:1.11.1")
             implementation("org.jetbrains.compose.ui:ui:1.11.1")
             implementation("org.jetbrains.compose.material3:material3:1.9.0")
+            // Symbole wie in der Android-App (Apache 2.0)
+            implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
             // Texte, Schriften und das Umwandeln von Fotos in Bilder (Apache 2.0)
             api("org.jetbrains.compose.components:components-resources:1.11.1")
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")

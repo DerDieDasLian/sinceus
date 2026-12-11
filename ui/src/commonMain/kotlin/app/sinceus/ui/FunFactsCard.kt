@@ -32,17 +32,48 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.sinceus.R
 import app.sinceus.data.FunFacts
 import app.sinceus.data.formatNumber
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.fact_breaths
+import app.sinceus.ui.res.fact_breaths_sub
+import app.sinceus.ui.res.fact_christmas
+import app.sinceus.ui.res.fact_christmas_sub
+import app.sinceus.ui.res.fact_earth_km
+import app.sinceus.ui.res.fact_earth_km_sub
+import app.sinceus.ui.res.fact_friday_13th
+import app.sinceus.ui.res.fact_friday_13th_sub
+import app.sinceus.ui.res.fact_full_moons
+import app.sinceus.ui.res.fact_full_moons_sub
+import app.sinceus.ui.res.fact_halloweens
+import app.sinceus.ui.res.fact_halloweens_sub
+import app.sinceus.ui.res.fact_heartbeats
+import app.sinceus.ui.res.fact_heartbeats_sub
+import app.sinceus.ui.res.fact_life_share
+import app.sinceus.ui.res.fact_life_share_sub
+import app.sinceus.ui.res.fact_new_years
+import app.sinceus.ui.res.fact_new_years_sub
+import app.sinceus.ui.res.fact_pride_months
+import app.sinceus.ui.res.fact_pride_months_sub
+import app.sinceus.ui.res.fact_seasons
+import app.sinceus.ui.res.fact_seasons_sub
+import app.sinceus.ui.res.fact_valentines
+import app.sinceus.ui.res.fact_valentines_sub
+import app.sinceus.ui.res.fact_weekends
+import app.sinceus.ui.res.fact_weekends_sub
+import app.sinceus.ui.res.facts_next
+import app.sinceus.ui.res.facts_previous
+import app.sinceus.ui.res.facts_title
+import org.jetbrains.compose.resources.PluralStringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Karte mit einer lustigen Zahl; Wischen nach links/rechts oder Antippen blättert weiter */
 @Composable
@@ -56,7 +87,7 @@ internal fun FunFactsCard(facts: List<FunFacts.Fact>) {
     val next = { direction = 1; index = (index % count + 1) % count }
     val previous = { direction = -1; index = (index % count - 1 + count) % count }
     val threshold = with(LocalDensity.current) { 48.dp.toPx() }
-    val previousLabel = stringResource(R.string.facts_previous)
+    val previousLabel = stringResource(Res.string.facts_previous)
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -84,11 +115,11 @@ internal fun FunFactsCard(facts: List<FunFacts.Fact>) {
                     customActions = listOf(CustomAccessibilityAction(previousLabel) { previous(); true })
                 }
             }
-            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.facts_next)) { next() },
+            .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.facts_next)) { next() },
     ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
             Text(
-                stringResource(R.string.facts_title).uppercase(),
+                stringResource(Res.string.facts_title).uppercase(),
                 style = LabelCaps,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -105,7 +136,7 @@ internal fun FunFactsCard(facts: List<FunFacts.Fact>) {
                 Column(Modifier.padding(top = 6.dp)) {
                     Text(
                         f.kind.text()?.let { pluralStringResource(it, f.value.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), formatNumber(f.value)) }
-                            ?: stringResource(R.string.fact_life_share, formatNumber(f.value), f.name.orEmpty()),
+                            ?: stringResource(Res.string.fact_life_share, formatNumber(f.value), f.name.orEmpty()),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -139,34 +170,34 @@ internal fun FunFactsCard(facts: List<FunFacts.Fact>) {
 }
 
 /** Text mit der Zahl, null = eigener Text mit Namen ([FunFacts.Kind.LIFE_SHARE]) */
-private fun FunFacts.Kind.text(): Int? = when (this) {
-    FunFacts.Kind.WEEKENDS -> R.plurals.fact_weekends
-    FunFacts.Kind.FULL_MOONS -> R.plurals.fact_full_moons
-    FunFacts.Kind.VALENTINES -> R.plurals.fact_valentines
-    FunFacts.Kind.PRIDE_MONTHS -> R.plurals.fact_pride_months
-    FunFacts.Kind.HALLOWEENS -> R.plurals.fact_halloweens
-    FunFacts.Kind.CHRISTMAS -> R.plurals.fact_christmas
-    FunFacts.Kind.NEW_YEARS -> R.plurals.fact_new_years
-    FunFacts.Kind.FRIDAY_13TH -> R.plurals.fact_friday_13th
-    FunFacts.Kind.SEASONS -> R.plurals.fact_seasons
-    FunFacts.Kind.EARTH_KM -> R.plurals.fact_earth_km
-    FunFacts.Kind.HEARTBEATS -> R.plurals.fact_heartbeats
-    FunFacts.Kind.BREATHS -> R.plurals.fact_breaths
+private fun FunFacts.Kind.text(): PluralStringResource? = when (this) {
+    FunFacts.Kind.WEEKENDS -> Res.plurals.fact_weekends
+    FunFacts.Kind.FULL_MOONS -> Res.plurals.fact_full_moons
+    FunFacts.Kind.VALENTINES -> Res.plurals.fact_valentines
+    FunFacts.Kind.PRIDE_MONTHS -> Res.plurals.fact_pride_months
+    FunFacts.Kind.HALLOWEENS -> Res.plurals.fact_halloweens
+    FunFacts.Kind.CHRISTMAS -> Res.plurals.fact_christmas
+    FunFacts.Kind.NEW_YEARS -> Res.plurals.fact_new_years
+    FunFacts.Kind.FRIDAY_13TH -> Res.plurals.fact_friday_13th
+    FunFacts.Kind.SEASONS -> Res.plurals.fact_seasons
+    FunFacts.Kind.EARTH_KM -> Res.plurals.fact_earth_km
+    FunFacts.Kind.HEARTBEATS -> Res.plurals.fact_heartbeats
+    FunFacts.Kind.BREATHS -> Res.plurals.fact_breaths
     FunFacts.Kind.LIFE_SHARE -> null
 }
 
-private fun FunFacts.Kind.sub(): Int = when (this) {
-    FunFacts.Kind.WEEKENDS -> R.string.fact_weekends_sub
-    FunFacts.Kind.FULL_MOONS -> R.string.fact_full_moons_sub
-    FunFacts.Kind.VALENTINES -> R.string.fact_valentines_sub
-    FunFacts.Kind.PRIDE_MONTHS -> R.string.fact_pride_months_sub
-    FunFacts.Kind.HALLOWEENS -> R.string.fact_halloweens_sub
-    FunFacts.Kind.CHRISTMAS -> R.string.fact_christmas_sub
-    FunFacts.Kind.NEW_YEARS -> R.string.fact_new_years_sub
-    FunFacts.Kind.FRIDAY_13TH -> R.string.fact_friday_13th_sub
-    FunFacts.Kind.SEASONS -> R.string.fact_seasons_sub
-    FunFacts.Kind.EARTH_KM -> R.string.fact_earth_km_sub
-    FunFacts.Kind.HEARTBEATS -> R.string.fact_heartbeats_sub
-    FunFacts.Kind.BREATHS -> R.string.fact_breaths_sub
-    FunFacts.Kind.LIFE_SHARE -> R.string.fact_life_share_sub
+private fun FunFacts.Kind.sub(): StringResource = when (this) {
+    FunFacts.Kind.WEEKENDS -> Res.string.fact_weekends_sub
+    FunFacts.Kind.FULL_MOONS -> Res.string.fact_full_moons_sub
+    FunFacts.Kind.VALENTINES -> Res.string.fact_valentines_sub
+    FunFacts.Kind.PRIDE_MONTHS -> Res.string.fact_pride_months_sub
+    FunFacts.Kind.HALLOWEENS -> Res.string.fact_halloweens_sub
+    FunFacts.Kind.CHRISTMAS -> Res.string.fact_christmas_sub
+    FunFacts.Kind.NEW_YEARS -> Res.string.fact_new_years_sub
+    FunFacts.Kind.FRIDAY_13TH -> Res.string.fact_friday_13th_sub
+    FunFacts.Kind.SEASONS -> Res.string.fact_seasons_sub
+    FunFacts.Kind.EARTH_KM -> Res.string.fact_earth_km_sub
+    FunFacts.Kind.HEARTBEATS -> Res.string.fact_heartbeats_sub
+    FunFacts.Kind.BREATHS -> Res.string.fact_breaths_sub
+    FunFacts.Kind.LIFE_SHARE -> Res.string.fact_life_share_sub
 }
