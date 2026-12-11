@@ -44,6 +44,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.offsetAt
 import kotlin.time.Clock
 
 /** Karte mit allen Zeitzonen auf sinceus.de, für alle, die ihre Zeitzone nicht kennen */
@@ -163,7 +164,7 @@ private fun OwnPlaceDialog(initialName: String, places: List<Places.Place>, onDi
     val now = remember { Clock.System.now() }
     val zones = remember(country) {
         country?.let { c ->
-            Places.zonesOf(places, c).sortedBy { TimeZone.of(it.zone).rules.getOffset(now).totalSeconds }
+            Places.zonesOf(places, c).sortedBy { TimeZone.of(it.zone).offsetAt(now).totalSeconds }
         }.orEmpty()
     }
     // Neues Land: dessen einzige Zeitzone vorschlagen, sonst eine aus der Liste wählen lassen
@@ -269,7 +270,7 @@ private fun AnyZoneDialog(places: List<Places.Place>, current: String?, onDismis
             .filter { Distance.isZone(it.zone) }
             .distinctBy { it.zone }
             .map { Places.Zone(it.zone, it.name) }
-            .sortedWith(compareBy({ TimeZone.of(it.zone).rules.getOffset(now).totalSeconds }, { it.city }))
+            .sortedWith(compareBy({ TimeZone.of(it.zone).offsetAt(now).totalSeconds }, { it.city }))
             .toList()
     }
     var query by remember { mutableStateOf("") }
