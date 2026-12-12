@@ -31,6 +31,8 @@ fun androidSettingsPlatform(
         appLock = true,
         autoBackup = true,
         lockedFiles = true,
+        widgets = true,
+        testNotification = true,
         syncPage = { SyncPage(settings, pairing, sync, folderSync) },
         syncPaired = pairing != null,
         languageLabel = languageLabel(language),

@@ -372,6 +372,10 @@ class SettingsPlatform(
     val autoBackup: Boolean = false,
     /** Geschützte Fotobücher und Sicherungen öffnen */
     val lockedFiles: Boolean = false,
+    /** Widgets auf dem Startbildschirm */
+    val widgets: Boolean = false,
+    /** Testmitteilung senden */
+    val testNotification: Boolean = false,
     /** Seite für den Abgleich, null = gibt es hier nicht */
     val syncPage: (@Composable () -> Unit)? = null,
     val syncPaired: Boolean = false,
@@ -684,8 +688,10 @@ fun SettingsScreen(
                                 stringResource(Res.string.remind_before),
                                 stringResource(remindLabel(settings.remindBefore)),
                             ) { dialog = "remind" }
-                            Divider()
-                            Row(Icons.Rounded.Send, stringResource(Res.string.send_test), null, onClick = onTestNotification)
+                            if (platform.testNotification) {
+                                Divider()
+                                Row(Icons.Rounded.Send, stringResource(Res.string.send_test), null, onClick = onTestNotification)
+                            }
                         }
                     }
                     SettingsPage.Home -> Section(null) {
@@ -754,8 +760,10 @@ fun SettingsScreen(
                                 )
                             }
                         }
-                        Divider()
-                        Row(Icons.Rounded.Widgets, stringResource(Res.string.add_widget), null, onClick = onAddWidget)
+                        if (platform.widgets) {
+                            Divider()
+                            Row(Icons.Rounded.Widgets, stringResource(Res.string.add_widget), null, onClick = onAddWidget)
+                        }
                     }
                     SettingsPage.Days -> {
                         Section(null) {
@@ -1388,6 +1396,8 @@ private fun Overview(
                     "language" -> platform.languageDialog != null
                     else -> true
                 } &&
+                (e.title != Res.string.add_widget || platform.widgets) &&
+                (e.title != Res.string.send_test || platform.testNotification) &&
                 (listOf(e.title) + e.words + listOfNotNull(e.page?.title)).any { names.getValue(it).contains(needle) }
         }
         if (hits.isEmpty()) {
