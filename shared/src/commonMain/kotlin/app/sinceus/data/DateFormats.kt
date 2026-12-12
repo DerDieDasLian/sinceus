@@ -1,6 +1,7 @@
 package app.sinceus.data
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
 
 /*
  * Datum als Text in der Sprache und im Format des Geräts. Jede Plattform nutzt dafür
@@ -18,3 +19,6 @@ expect fun dateWithWeekday(d: LocalDate): String
 
 /** Tag und Monat ohne Jahr, z. B. „12. Juli“ oder „July 12“ */
 expect fun dayAndMonth(d: LocalDate): String
+
+/** Voller Monatsname zum Alleinstehen, z. B. „Juli“ */
+expect fun monthName(m: Month): String
