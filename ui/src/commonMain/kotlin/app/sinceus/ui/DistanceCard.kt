@@ -24,25 +24,35 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.sinceus.R
 import app.sinceus.data.Distance
 import app.sinceus.data.Relationship
-import app.sinceus.data.Texts
 import app.sinceus.data.formatNumber
 import app.sinceus.data.isBefore
 import app.sinceus.data.offsetMinutes
 import app.sinceus.data.plusDays
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.distance_days
+import app.sinceus.ui.res.distance_earlier
+import app.sinceus.ui.res.distance_hint_hide
+import app.sinceus.ui.res.distance_later
+import app.sinceus.ui.res.distance_meeting
+import app.sinceus.ui.res.distance_mode
+import app.sinceus.ui.res.distance_no_meeting
+import app.sinceus.ui.res.distance_same_time
+import app.sinceus.ui.res.distance_time
+import app.sinceus.ui.res.distance_today
+import app.sinceus.ui.res.hours
+import app.sinceus.ui.res.minutes
+import kotlin.math.abs
+import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toKotlinLocalTime
-import java.time.Instant
-import java.time.ZoneId
-import kotlin.math.abs
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Fernbeziehung: Tage bis zum nächsten Treffen und die Uhrzeit am anderen Ort.
@@ -50,26 +60,25 @@ import kotlin.math.abs
  * danach zeigt die Karte nur noch die Uhrzeit dort (oder verschwindet, wenn keine Zeitzone eingetragen ist).
  */
 @Composable
-internal fun DistanceCard(r: Relationship, today: LocalDate, onSave: (Relationship) -> Unit) {
-    val context = LocalContext.current
-    var now by remember { mutableStateOf(Instant.now()) }
+fun DistanceCard(r: Relationship, today: LocalDate, onSave: (Relationship) -> Unit) {
+    var now by remember { mutableStateOf(Clock.System.now()) }
     // Uhr am anderen Ort: läuft nur, solange die App sichtbar ist, und stimmt beim Zurückkommen sofort
     val visible = appVisible()
     LaunchedEffect(visible) {
         while (visible) {
-            now = Instant.now()
+            now = Clock.System.now()
             delay(20_000)
         }
     }
     val days = Distance.daysUntil(r.nextMeeting, today)
-    val far = r.farZone?.takeIf(Distance::isZone)?.let(ZoneId::of)
+    val far = r.farZone?.takeIf(Distance::isZone)?.let { TimeZone.of(it) }
     val hint = days == null && r.meetingHint
     var picking by remember { mutableStateOf(false) }
     if (picking) {
         DateDialog(
             r.nextMeeting?.takeIf { !it.isBefore(today) } ?: today.plusDays(7),
             onDismiss = { picking = false },
-            title = R.string.distance_meeting,
+            title = Res.string.distance_meeting,
         ) {
             onSave(r.copy(nextMeeting = it))
             picking = false
@@ -87,7 +96,7 @@ internal fun DistanceCard(r: Relationship, today: LocalDate, onSave: (Relationsh
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(r.travel.icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 Text(
-                    stringResource(R.string.distance_mode).uppercase(),
+                    stringResource(Res.string.distance_mode).uppercase(),
                     style = LabelCaps,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(start = 8.dp),
@@ -97,7 +106,7 @@ internal fun DistanceCard(r: Relationship, today: LocalDate, onSave: (Relationsh
                     IconButton(onClick = { onSave(r.copy(meetingHint = false)) }) {
                         Icon(
                             Icons.Rounded.Close,
-                            stringResource(R.string.distance_hint_hide),
+                            stringResource(Res.string.distance_hint_hide),
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(20.dp),
                         )
@@ -107,9 +116,9 @@ internal fun DistanceCard(r: Relationship, today: LocalDate, onSave: (Relationsh
             if (days != null || hint) {
                 Text(
                     when (days) {
-                        null -> stringResource(R.string.distance_no_meeting)
-                        0L -> stringResource(R.string.distance_today)
-                        else -> pluralStringResource(R.plurals.distance_days, days.toInt(), formatNumber(days))
+                        null -> stringResource(Res.string.distance_no_meeting)
+                        0L -> stringResource(Res.string.distance_today)
+                        else -> pluralStringResource(Res.plurals.distance_days, days.toInt(), formatNumber(days))
                     },
                     style = if (days == null) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineSmall,
                     fontWeight = if (days == null) FontWeight.Normal else FontWeight.SemiBold,
@@ -118,26 +127,26 @@ internal fun DistanceCard(r: Relationship, today: LocalDate, onSave: (Relationsh
                 )
             }
             if (far != null) {
-                val here = ZoneId.systemDefault()
-                val time = Texts.time(context, now.atZone(far).toLocalTime().toKotlinLocalTime())
+                val here = TimeZone.currentSystemDefault()
+                val time = timeText(now.toLocalDateTime(far).time)
                 val offset = Distance.offsetMinutes(far, here, now)
                 val diff = when {
-                    offset == 0 -> stringResource(R.string.distance_same_time)
+                    offset == 0 -> stringResource(Res.string.distance_same_time)
                     else -> {
                         val h = abs(offset) / 60
                         val m = abs(offset) % 60
                         val amount = listOfNotNull(
-                            h.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.hours, it, formatNumber(it.toLong())) },
-                            m.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.minutes, it, formatNumber(it.toLong())) },
+                            h.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.hours, it, formatNumber(it.toLong())) },
+                            m.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.minutes, it, formatNumber(it.toLong())) },
                         ).joinToString(" ")
-                        stringResource(if (offset > 0) R.string.distance_later else R.string.distance_earlier, amount)
+                        stringResource(if (offset > 0) Res.string.distance_later else Res.string.distance_earlier, amount)
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 10.dp)) {
                     Icon(Icons.Rounded.Public, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
                     Column(Modifier.padding(start = 8.dp)) {
                         Text(
-                            stringResource(R.string.distance_time, r.farPlaceName ?: Distance.cityName(far.id), time),
+                            stringResource(Res.string.distance_time, r.farPlaceName ?: Distance.cityName(far.id), time),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
