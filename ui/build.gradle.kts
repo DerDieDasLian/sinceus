@@ -58,6 +58,8 @@ kotlin {
             // Texte, Schriften und das Umwandeln von Fotos in Bilder (Apache 2.0)
             api("org.jetbrains.compose.components:components-resources:1.11.1")
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+            // Dateien auf allen Plattformen, wie im Speicher von DataStore (Apache 2.0)
+            implementation("com.squareup.okio:okio:3.10.2")
         }
     }
 }

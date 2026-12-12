@@ -1,52 +1,54 @@
 package app.sinceus.screens
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.window.ComposeUIViewController
-import app.sinceus.data.BackupReader
 import app.sinceus.data.FileSource
-import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.addressOf
-import kotlinx.cinterop.usePinned
-import platform.Foundation.NSData
+import app.sinceus.data.ZipReader
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
-import platform.Foundation.NSTemporaryDirectory
-import platform.Foundation.dataWithBytes
-import platform.Foundation.writeToFile
+import platform.Foundation.NSSearchPathForDirectoriesInDomains
+import platform.Foundation.NSUserDomainMask
 import platform.UIKit.UIViewController
 
 /*
- * Einstieg für die Swift-App in iosApp. Swift kümmert sich um die Dateiauswahl und das Speichern
- * der Sicherung, Kotlin um das Lesen und die Bildschirme.
+ * Einstieg für die Swift-App in iosApp. Swift kümmert sich um die Dateiauswahl,
+ * Kotlin um Speichern, Lesen und die Bildschirme.
  */
 
-private val holder = BackupHolder()
+/** Version der Daten auf dem iPhone; zählt erst mit eigenen Veröffentlichungen hoch */
+private const val VERSION_CODE = 1
+
+private val scope = MainScope()
+
+private val data by lazy {
+    val documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, true).first() as String
+    AppData(documents, VERSION_CODE)
+}
+
+/** Die zuletzt gewählte Datei war keine Sicherung von Since Us */
+private val importFailed = mutableStateOf(false)
 
 /** Der Bildschirm der App; [onPickBackup] öffnet in Swift die Dateiauswahl */
 fun MainViewController(onPickBackup: () -> Unit): UIViewController =
-    ComposeUIViewController { PreviewApp(holder, onPickBackup, ::storePhoto) }
-
-/** Öffnet die Sicherung unter [path]; false, wenn es keine Sicherung von Since Us ist */
-fun openBackup(path: String): Boolean {
-    val source = runCatching { FileSource(path) }.getOrNull()
-    if (source == null) {
-        holder.failed()
-        return false
-    }
-    return holder.show(source)
-}
-
-/** Die gewählte Datei ließ sich nicht kopieren; die vorige Sicherung bleibt sichtbar */
-fun showBackupError() = holder.failed()
+    ComposeUIViewController { SinceUsApp(data, onPickBackup, importFailed.value) }
 
 /**
- * Legt ein Foto aus der Sicherung im Zwischenspeicher der App ab, damit die Bildschirme es wie
- * auf Android über seinen Pfad laden können. iOS darf den Ordner leeren, die Sicherung bleibt ja.
+ * Übernimmt die Sicherung unter [path] in die App und löscht die Datei danach. Ist es keine
+ * Sicherung von Since Us, bleibt alles, wie es war, und ein Hinweis erscheint.
  */
-@OptIn(ExperimentalForeignApi::class)
-private fun storePhoto(folder: String, name: String, bytes: ByteArray): String? {
-    if (bytes.isEmpty() || !BackupReader.isSafeName(name)) return null
-    val dir = NSTemporaryDirectory().trimEnd('/') + "/backup-photos/" + folder
-    NSFileManager.defaultManager.createDirectoryAtPath(dir, withIntermediateDirectories = true, attributes = null, error = null)
-    val path = "$dir/$name"
-    val data = bytes.usePinned { NSData.dataWithBytes(it.addressOf(0), bytes.size.toULong()) }
-    return if (data.writeToFile(path, atomically = true)) path else null
+fun importBackup(path: String) {
+    scope.launch {
+        val ok = runCatching {
+            FileSource(path).use { source -> data.importBackup(ZipReader(source)) }
+        }.isSuccess
+        importFailed.value = !ok
+        NSFileManager.defaultManager.removeItemAtPath(path, error = null)
+    }
+}
+
+/** Die gewählte Datei ließ sich nicht kopieren */
+fun showBackupError() {
+    importFailed.value = true
 }
