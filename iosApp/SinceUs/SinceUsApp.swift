@@ -19,7 +19,7 @@ struct ContentView: View {
     @State private var picking = false
 
     var body: some View {
-        ComposeView(onPickBackup: { picking = true })
+        ComposeView(onPickBackup: { picking = true }, onShareFile: { path in BackupFiles.share(path: path) })
             .ignoresSafeArea()
             .fileImporter(isPresented: $picking, allowedContentTypes: [.zip, .data]) { result in
                 if case .success(let url) = result {
@@ -33,9 +33,10 @@ struct ContentView: View {
 /** Zeigt den Kotlin-Bildschirm in SwiftUI */
 struct ComposeView: UIViewControllerRepresentable {
     let onPickBackup: () -> Void
+    let onShareFile: (String) -> Void
 
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController(onPickBackup: onPickBackup)
+        MainViewControllerKt.MainViewController(onPickBackup: onPickBackup, onShareFile: onShareFile)
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
@@ -57,6 +58,24 @@ enum BackupFiles {
         for file in files where file.lastPathComponent.hasPrefix("backup-") && file.pathExtension == "zip" {
             MainViewControllerKt.importBackup(path: file.path)
         }
+    }
+
+    /**
+     * Bietet eine fertige Sicherung zum Speichern (z. B. in der Dateien-App) oder Teilen an.
+     * Auf dem iPad und dem Mac erscheint das Fenster mittig über der App.
+     */
+    static func share(path: String) {
+        let url = URL(fileURLWithPath: path)
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        guard var top = scene?.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return }
+        while let presented = top.presentedViewController { top = presented }
+        let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = top.view
+            popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
+        top.present(sheet, animated: true)
     }
 
     /** Kopiert die gewählte Datei und übernimmt sie in die App */

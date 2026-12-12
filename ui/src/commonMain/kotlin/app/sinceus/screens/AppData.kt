@@ -14,6 +14,7 @@ import app.sinceus.data.PhotoFrame
 import app.sinceus.data.RelationPhoto
 import app.sinceus.data.StoreKeys
 import app.sinceus.data.ZipReader
+import app.sinceus.data.ZipWriter
 import app.sinceus.data.nowMillis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -186,6 +187,32 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
             }
         }
         dataStore.edit { it.clear() }
+    }
+
+    /**
+     * Schreibt alle Daten mit Fotos als Sicherung nach [target]: backup.json plus die Ordner
+     * photos/, slides/ und moments/, genau wie auf Android.
+     */
+    suspend fun exportBackup(target: String) {
+        val s = current()
+        withContext(Dispatchers.IO) {
+            fs.write(target.toPath()) {
+                val zip = ZipWriter { write(it) }
+                zip.add(BackupReader.JSON, BackupCodec.encode(s).encodeToByteArray())
+                val written = mutableSetOf<String>()
+                fun add(folderName: String, path: String?) {
+                    val file = path?.toPath()?.takeIf { fs.exists(it) } ?: return
+                    val name = "$folderName/${file.name}"
+                    if (written.add(name)) zip.add(name, fs.read(file) { readByteArray() })
+                }
+                add(BackupReader.PHOTOS, s.photoPath)
+                s.slides.forEach { add(BackupReader.SLIDES, it) }
+                // Eigene Fotos der Beziehungen liegen bei den Diashow-Fotos
+                s.relationPhotos.values.forEach { r -> (listOf(r.path) + r.slides).forEach { add(BackupReader.SLIDES, it) } }
+                s.moments.forEach { m -> m.photos.forEach { add(BackupReader.MOMENTS, it) } }
+                zip.finish()
+            }
+        }
     }
 
     suspend fun deleteMoment(id: String) {

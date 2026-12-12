@@ -49,7 +49,14 @@ import kotlinx.datetime.LocalDate
  * Das Zahnrad öffnet die Einstellungen; Bereiche, die es nur auf Android gibt, fehlen dort.
  */
 @Composable
-fun SinceUsApp(data: AppData, onPickBackup: () -> Unit, importFailed: Boolean, versionName: String = "0.1") {
+fun SinceUsApp(
+    data: AppData,
+    onPickBackup: () -> Unit,
+    importFailed: Boolean,
+    versionName: String = "0.1",
+    /** Sicherung schreiben und zum Speichern oder Teilen anbieten */
+    onExportBackup: () -> Unit = {},
+) {
     val texts = remember { Texts.current() }
     val settings by data.settings.collectAsState(null)
     val scope = rememberCoroutineScope()
@@ -160,6 +167,7 @@ fun SinceUsApp(data: AppData, onPickBackup: () -> Unit, importFailed: Boolean, v
                         onMomentsHearts = { scope.launch { data.setMomentsHearts(it) } },
                         onRelationCards = { scope.launch { data.setRelationCards(it) } },
                         onImportBackup = onPickBackup,
+                        onExportBackup = onExportBackup,
                         onShowChangelog = { scope.launch { data.setShowChangelog(it) } },
                         onSavePerson = { scope.launch { data.savePerson(it) } },
                         onDeletePerson = { scope.launch { data.deletePerson(it) } },
