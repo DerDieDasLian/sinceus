@@ -1,9 +1,5 @@
 package app.sinceus.ui
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -69,39 +65,77 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import app.sinceus.R
 import app.sinceus.data.Moment
 import app.sinceus.data.MomentTags
-import app.sinceus.data.PhotoDate
 import app.sinceus.data.PhotoFrame
-import app.sinceus.data.Texts
 import app.sinceus.data.formatNumber
+import app.sinceus.data.longDate
 import app.sinceus.data.ofEpochDay
 import app.sinceus.data.plusDays
 import app.sinceus.data.toEpochDay
 import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.adjust_crop
+import app.sinceus.ui.res.back
+import app.sinceus.ui.res.cancel
+import app.sinceus.ui.res.days
+import app.sinceus.ui.res.delete
+import app.sinceus.ui.res.discard
+import app.sinceus.ui.res.moment_add_end
+import app.sinceus.ui.res.moment_add_photo
+import app.sinceus.ui.res.moment_cover_hint
+import app.sinceus.ui.res.moment_date_from_photo
+import app.sinceus.ui.res.moment_delete
+import app.sinceus.ui.res.moment_delete_question
+import app.sinceus.ui.res.moment_delete_text
+import app.sinceus.ui.res.moment_edit
 import app.sinceus.ui.res.moment_field_date
 import app.sinceus.ui.res.moment_field_end
-import java.io.File
-import java.util.UUID
+import app.sinceus.ui.res.moment_field_from
+import app.sinceus.ui.res.moment_field_note
+import app.sinceus.ui.res.moment_field_place
+import app.sinceus.ui.res.moment_field_title
+import app.sinceus.ui.res.moment_for
+import app.sinceus.ui.res.moment_make_cover
+import app.sinceus.ui.res.moment_more_photos
+import app.sinceus.ui.res.moment_new
+import app.sinceus.ui.res.moment_photo_position
+import app.sinceus.ui.res.moment_remind
+import app.sinceus.ui.res.moment_remind_summary
+import app.sinceus.ui.res.moment_remove_end
+import app.sinceus.ui.res.moment_remove_photo
+import app.sinceus.ui.res.moment_share
+import app.sinceus.ui.res.moment_tag_add
+import app.sinceus.ui.res.moment_tag_new
+import app.sinceus.ui.res.moment_tags
+import app.sinceus.ui.res.moment_unsaved_no_title
+import app.sinceus.ui.res.moment_unsaved_text
+import app.sinceus.ui.res.poly_all
+import app.sinceus.ui.res.save
+import app.sinceus.ui.res.tag_celebration
+import app.sinceus.ui.res.tag_date
+import app.sinceus.ui.res.tag_everyday
+import app.sinceus.ui.res.tag_milestone
+import app.sinceus.ui.res.tag_trip
+import app.sinceus.ui.res.unsaved_title
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Neuen Moment anlegen ([existing] = null, optional mit [suggestedTitle]) oder bestehenden bearbeiten.
  * [onSave] bekommt den Moment und die Fotos in gewünschter Reihenfolge: Pfade bisheriger Fotos
- * und content-Uris neu gewählter Fotos. Das erste Foto ist das Titelbild.
+ * und Links (Android: content-Uri) neu gewählter Fotos. Das erste Foto ist das Titelbild.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalUuidApi::class)
 @Composable
 fun MomentEditorScreen(
     existing: Moment?,
@@ -124,6 +158,8 @@ fun MomentEditorScreen(
     onEditTag: (String, String, String?) -> Unit = { _, _, _ -> },
     /** Schlagwort aus allen Momenten nehmen */
     onDeleteTag: (String) -> Unit = {},
+    /** Aufnahmedatum eines neu gewählten Fotos, null = unbekannt */
+    readPhotoDate: suspend (String) -> LocalDate? = { null },
 ) {
     var title by rememberSaveable { mutableStateOf(existing?.title ?: suggestedTitle.orEmpty()) }
     var epochDay by rememberSaveable { mutableStateOf((existing?.date ?: defaultDate).toEpochDay()) }
@@ -157,15 +193,14 @@ fun MomentEditorScreen(
     // Neuer Moment: Solange niemand das Datum selbst gewählt hat, kommt es vom ersten Foto
     var dateChosen by rememberSaveable { mutableStateOf(existing != null) }
     var dateFromPhoto by rememberSaveable { mutableStateOf(false) }
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
-        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+    val pick = rememberPhotoPicker { picked ->
+        if (picked.isEmpty()) return@rememberPhotoPicker
         val first = photos.isEmpty()
-        photos = ArrayList((photos + uris.map { it.toString() }).distinct())
+        photos = ArrayList((photos + picked).distinct())
         if (first && !dateChosen) {
             scope.launch {
-                val taken = PhotoDate.read(context, uris.first()) ?: return@launch
+                val taken = readPhotoDate(picked.first()) ?: return@launch
                 if (dateChosen) return@launch
                 epochDay = taken.toEpochDay()
                 if ((endDay ?: Long.MAX_VALUE) <= epochDay) endDay = null
@@ -173,7 +208,6 @@ fun MomentEditorScreen(
             }
         }
     }
-    fun pick() = picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
 
     // Hat sich gegenüber dem gespeicherten Moment (oder dem leeren neuen) etwas geändert?
     val changed = title != (existing?.title ?: suggestedTitle.orEmpty()) ||
@@ -190,7 +224,7 @@ fun MomentEditorScreen(
     val canSave = title.isNotBlank()
     fun save() {
         val moment = Moment(
-            id = existing?.id ?: UUID.randomUUID().toString(),
+            id = existing?.id ?: Uuid.random().toString(),
             title = title.trim(),
             date = LocalDate.ofEpochDay(epochDay),
             endDate = endDay?.takeIf { it > epochDay }?.let { LocalDate.ofEpochDay(it) },
@@ -215,19 +249,19 @@ fun MomentEditorScreen(
         modifier = Modifier.backPreview(backPreview),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(if (existing == null) R.string.moment_new else R.string.moment_edit)) },
+                title = { Text(stringResource(if (existing == null) Res.string.moment_new else Res.string.moment_edit)) },
                 navigationIcon = {
                     IconButton(onClick = ::close) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.back))
                     }
                 },
                 actions = {
                     if (existing != null) {
                         IconButton(onClick = { onShare(existing) }) {
-                            Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.moment_share))
+                            Icon(Icons.Rounded.Share, contentDescription = stringResource(Res.string.moment_share))
                         }
                         IconButton(onClick = { deleteDialog = true }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.moment_delete))
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(Res.string.moment_delete))
                         }
                     }
                 },
@@ -246,21 +280,21 @@ fun MomentEditorScreen(
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text(stringResource(R.string.moment_field_title)) },
+                label = { Text(stringResource(Res.string.moment_field_title)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
             ListItem(
                 headlineContent = {
-                    Text(stringResource(if (endDay != null) R.string.moment_field_from else R.string.moment_field_date))
+                    Text(stringResource(if (endDay != null) Res.string.moment_field_from else Res.string.moment_field_date))
                 },
                 supportingContent = {
                     Column {
-                        Text(Texts.longDate(LocalDate.ofEpochDay(epochDay)), color = MaterialTheme.colorScheme.primary)
+                        Text(longDate(LocalDate.ofEpochDay(epochDay)), color = MaterialTheme.colorScheme.primary)
                         if (dateFromPhoto) {
                             Text(
-                                stringResource(R.string.moment_date_from_photo),
+                                stringResource(Res.string.moment_date_from_photo),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -278,17 +312,17 @@ fun MomentEditorScreen(
             if (end == null) {
                 TextButton(onClick = { endDialog = true }) {
                     Icon(Icons.Rounded.DateRange, null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(R.string.moment_add_end), Modifier.padding(start = 8.dp))
+                    Text(stringResource(Res.string.moment_add_end), Modifier.padding(start = 8.dp))
                 }
             } else {
                 val days = end - epochDay + 1
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.moment_field_end)) },
+                    headlineContent = { Text(stringResource(Res.string.moment_field_end)) },
                     supportingContent = {
                         Column {
-                            Text(Texts.longDate(LocalDate.ofEpochDay(end)), color = MaterialTheme.colorScheme.primary)
+                            Text(longDate(LocalDate.ofEpochDay(end)), color = MaterialTheme.colorScheme.primary)
                             Text(
-                                pluralStringResource(R.plurals.days, days.toInt(), formatNumber(days)),
+                                pluralStringResource(Res.plurals.days, days.toInt(), formatNumber(days)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -297,7 +331,7 @@ fun MomentEditorScreen(
                     leadingContent = { Icon(Icons.Rounded.DateRange, null) },
                     trailingContent = {
                         IconButton(onClick = { endDay = null }) {
-                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.moment_remove_end))
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.moment_remove_end))
                         }
                     },
                     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -309,7 +343,7 @@ fun MomentEditorScreen(
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it },
-                label = { Text(stringResource(R.string.moment_field_note)) },
+                label = { Text(stringResource(Res.string.moment_field_note)) },
                 minLines = 3,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
@@ -317,7 +351,7 @@ fun MomentEditorScreen(
             OutlinedTextField(
                 value = place,
                 onValueChange = { place = it },
-                label = { Text(stringResource(R.string.moment_field_place)) },
+                label = { Text(stringResource(Res.string.moment_field_place)) },
                 leadingIcon = { Icon(Icons.Rounded.Place, null) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
@@ -339,7 +373,7 @@ fun MomentEditorScreen(
             )
 
             if (photos.isNotEmpty()) {
-                val adjust = stringResource(R.string.adjust_crop)
+                val adjust = stringResource(Res.string.adjust_crop)
                 Box(
                     Modifier
                         .fillMaxWidth()
@@ -374,14 +408,14 @@ fun MomentEditorScreen(
                                 model = photoModel(item),
                                 frame = frames[item],
                                 isCover = index == 0,
-                                position = stringResource(R.string.moment_photo_position, index + 1, photos.size),
+                                position = stringResource(Res.string.moment_photo_position, index + 1, photos.size),
                                 onClick = { photos = ArrayList(listOf(item) + (photos - item)) },
                                 onRemove = { photos = ArrayList(photos - item) },
                             )
                         }
                     }
                     Text(
-                        stringResource(R.string.moment_cover_hint),
+                        stringResource(Res.string.moment_cover_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -389,23 +423,23 @@ fun MomentEditorScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = ::pick) {
                         Icon(Icons.Rounded.AddPhotoAlternate, null)
-                        Text(stringResource(R.string.moment_more_photos), Modifier.padding(start = 8.dp))
+                        Text(stringResource(Res.string.moment_more_photos), Modifier.padding(start = 8.dp))
                     }
                     if (photos.size == 1) {
-                        TextButton(onClick = { photos = ArrayList() }) { Text(stringResource(R.string.moment_remove_photo)) }
+                        TextButton(onClick = { photos = ArrayList() }) { Text(stringResource(Res.string.moment_remove_photo)) }
                     }
                 }
             } else {
                 FilledTonalButton(onClick = ::pick, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Rounded.AddPhotoAlternate, null)
-                    Text(stringResource(R.string.moment_add_photo), Modifier.padding(start = 8.dp))
+                    Text(stringResource(Res.string.moment_add_photo), Modifier.padding(start = 8.dp))
                 }
             }
 
             if (relationships.size > 1) {
                 Column {
                     Text(
-                        stringResource(R.string.moment_for),
+                        stringResource(Res.string.moment_for),
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.padding(bottom = 4.dp),
                     )
@@ -413,7 +447,7 @@ fun MomentEditorScreen(
                         FilterChip(
                             selected = relationship == null,
                             onClick = { relationship = null },
-                            label = { Text(stringResource(R.string.poly_all)) },
+                            label = { Text(stringResource(Res.string.poly_all)) },
                         )
                         relationships.forEach { (id, name) ->
                             FilterChip(
@@ -427,8 +461,8 @@ fun MomentEditorScreen(
             }
 
             ListItem(
-                headlineContent = { Text(stringResource(R.string.moment_remind)) },
-                supportingContent = { Text(stringResource(R.string.moment_remind_summary)) },
+                headlineContent = { Text(stringResource(Res.string.moment_remind)) },
+                supportingContent = { Text(stringResource(Res.string.moment_remind_summary)) },
                 trailingContent = { Switch(checked = remind, onCheckedChange = null) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 modifier = Modifier.toggleable(value = remind, role = Role.Switch) { remind = it },
@@ -440,7 +474,7 @@ fun MomentEditorScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 24.dp),
-            ) { Text(stringResource(R.string.save)) }
+            ) { Text(stringResource(Res.string.save)) }
         }
     }
 
@@ -505,21 +539,21 @@ fun MomentEditorScreen(
     if (askSave) {
         AlertDialog(
             onDismissRequest = { askSave = false },
-            title = { Text(stringResource(R.string.unsaved_title)) },
-            text = { Text(stringResource(if (canSave) R.string.moment_unsaved_text else R.string.moment_unsaved_no_title)) },
+            title = { Text(stringResource(Res.string.unsaved_title)) },
+            text = { Text(stringResource(if (canSave) Res.string.moment_unsaved_text else Res.string.moment_unsaved_no_title)) },
             confirmButton = {
                 if (canSave) {
                     TextButton(onClick = {
                         askSave = false
                         save()
-                    }) { Text(stringResource(R.string.save)) }
+                    }) { Text(stringResource(Res.string.save)) }
                 }
             },
             dismissButton = {
                 TextButton(onClick = {
                     askSave = false
                     onClose()
-                }) { Text(stringResource(R.string.discard)) }
+                }) { Text(stringResource(Res.string.discard)) }
             },
         )
     }
@@ -527,8 +561,8 @@ fun MomentEditorScreen(
         AlertDialog(
             onDismissRequest = { deleteDialog = false },
             icon = { Icon(Icons.Rounded.DeleteOutline, null) },
-            title = { Text(stringResource(R.string.moment_delete_question)) },
-            text = { Text(stringResource(R.string.moment_delete_text)) },
+            title = { Text(stringResource(Res.string.moment_delete_question)) },
+            text = { Text(stringResource(Res.string.moment_delete_text)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -536,20 +570,20 @@ fun MomentEditorScreen(
                         onDelete(existing)
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text(stringResource(R.string.delete)) }
+                ) { Text(stringResource(Res.string.delete)) }
             },
-            dismissButton = { TextButton(onClick = { deleteDialog = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { deleteDialog = false }) { Text(stringResource(Res.string.cancel)) } },
         )
     }
 }
 
-/** Bisherige Fotos liegen als Pfad im App-Speicher, neu gewählte sind content-Uris */
-private fun photoModel(item: String): Any = if (item.startsWith("/")) File(item) else Uri.parse(item)
+/** Bisherige Fotos liegen als Pfad im App-Speicher, neu gewählte als Link; Coil lädt beides als Text */
+private fun photoModel(item: String): Any = item
 
 /** Vorschaubild in der Fotoleiste: Tippen macht es zum Titelbild, das Kreuz entfernt es */
 @Composable
 private fun PhotoThumb(model: Any, frame: PhotoFrame?, isCover: Boolean, position: String, onClick: () -> Unit, onRemove: () -> Unit) {
-    val makeCover = stringResource(R.string.moment_make_cover)
+    val makeCover = stringResource(Res.string.moment_make_cover)
     Box(
         Modifier
             .size(84.dp)
@@ -576,7 +610,7 @@ private fun PhotoThumb(model: Any, frame: PhotoFrame?, isCover: Boolean, positio
             ) {
                 Icon(
                     Icons.Rounded.Close,
-                    contentDescription = stringResource(R.string.moment_remove_photo),
+                    contentDescription = stringResource(Res.string.moment_remove_photo),
                     tint = Color.White,
                     modifier = Modifier.size(16.dp),
                 )
@@ -587,11 +621,11 @@ private fun PhotoThumb(model: Any, frame: PhotoFrame?, isCover: Boolean, positio
 
 /** Vorschläge für Schlagwörter, solange noch keine eigenen benutzt wurden */
 private val TagSuggestions = listOf(
-    R.string.tag_date,
-    R.string.tag_trip,
-    R.string.tag_milestone,
-    R.string.tag_celebration,
-    R.string.tag_everyday,
+    Res.string.tag_date,
+    Res.string.tag_trip,
+    Res.string.tag_milestone,
+    Res.string.tag_celebration,
+    Res.string.tag_everyday,
 )
 
 /** Schlagwörter antippen zum An- und Abwählen, darunter ein Feld für neue */
@@ -609,7 +643,7 @@ private fun TagPicker(
 ) {
     Column {
         Text(
-            stringResource(R.string.moment_tags),
+            stringResource(Res.string.moment_tags),
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(bottom = 4.dp),
         )
@@ -633,14 +667,14 @@ private fun TagPicker(
         OutlinedTextField(
             value = newTag,
             onValueChange = onNewTag,
-            label = { Text(stringResource(R.string.moment_tag_new)) },
+            label = { Text(stringResource(Res.string.moment_tag_new)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onAdd() }),
             trailingIcon = if (newTag.isNotBlank()) {
                 {
                     IconButton(onClick = onAdd) {
-                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.moment_tag_add))
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.moment_tag_add))
                     }
                 }
             } else {
