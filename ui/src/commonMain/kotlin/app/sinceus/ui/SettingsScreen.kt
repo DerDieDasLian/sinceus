@@ -1337,7 +1337,8 @@ private val SEARCH = listOf(
     SearchEntry(Res.string.licenses, SettingsPage.About),
     SearchEntry(Res.string.how_made, SettingsPage.About),
     SearchEntry(Res.string.version, SettingsPage.About),
-, SearchEntry(Res.string.support_project, dialog = "support", words = listOf(Res.string.support_search)))
+    SearchEntry(Res.string.support_project, dialog = "support", words = listOf(Res.string.support_search)),
+)
 
 /** Vergleich ohne Groß-/Kleinschreibung und ohne Akzente, damit „uber“ auch „Über“ findet */
 private fun fold(text: String): String = Places.fold(text)
