@@ -67,6 +67,8 @@ val copyAppResources by tasks.registering(Sync::class) {
         include("values/strings.xml", "values-*/strings.xml")
         exclude("values-b+*/**", "values-night*/**", "values-v*/**")
     }
+    // Compose Multiplatform ersetzt nur nummerierte Platzhalter (%1$s), Android auch %s und %d
+    filter { line -> Regex("(?<!%)%([sd])").replace(line) { "%1\$" + it.groupValues[1] } }
     into(sharedRes)
 }
 
