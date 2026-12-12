@@ -41,15 +41,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import app.sinceus.R
 import app.sinceus.data.ALL_RELATIONSHIPS
 import app.sinceus.data.BirthdayMath
 import app.sinceus.data.LoveMath
@@ -59,20 +56,27 @@ import app.sinceus.data.MilestoneKind
 import app.sinceus.data.MomentMath
 import app.sinceus.data.Names
 import app.sinceus.data.Relationship
-import app.sinceus.data.Texts
+import app.sinceus.data.formatNumber
 import app.sinceus.data.isAfter
+import app.sinceus.data.mediumDate
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.all_couples_text
+import app.sinceus.ui.res.days
+import app.sinceus.ui.res.in_days
+import app.sinceus.ui.res.poly_title
+import app.sinceus.ui.res.pride_title
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Übersicht über alle Beziehungen: wer mit wem, seit wann und was als Nächstes ansteht */
 @Composable
-internal fun PolyOverview(settings: LoveSettings, today: LocalDate, onSelect: (String) -> Unit) {
-    val context = LocalContext.current
+fun PolyOverview(settings: LoveSettings, today: LocalDate, onSelect: (String) -> Unit) {
     val moments = if (settings.showMoments) settings.moments else emptyList()
     val todays = settings.relationships.flatMap { r ->
         (LoveMath.milestonesOn(r.startDate, today) + BirthdayMath.halfLifeOn(settings.members(r), r.startDate, today))
@@ -109,7 +113,7 @@ internal fun PolyOverview(settings: LoveSettings, today: LocalDate, onSelect: (S
             PolyculeCard(settings)
             if (todays.isNotEmpty()) TodayBanner(todays)
             if (LocalPrideMonth.current) {
-                RainbowCard(stringResource(R.string.pride_title), stringResource(R.string.all_couples_text))
+                RainbowCard(stringResource(Res.string.pride_title), stringResource(Res.string.all_couples_text))
             }
             settings.relationships.forEach { r ->
                 RelationshipCard(settings, r, settings.colorOf(r), today) { onSelect(r.id) }
@@ -132,7 +136,7 @@ private fun PolyculeCard(settings: LoveSettings) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            stringResource(R.string.poly_title).uppercase(),
+            stringResource(Res.string.poly_title).uppercase(),
             style = LabelCaps,
             color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center,
@@ -219,7 +223,6 @@ private val LABEL_WIDTH = 88.dp
 
 @Composable
 private fun RelationshipCard(settings: LoveSettings, r: Relationship, color: Color, today: LocalDate, onClick: () -> Unit) {
-    val context = LocalContext.current
     val days = LoveMath.together(r.startDate, today).totalDays
     Card(
         shape = RoundedCornerShape(24.dp),
@@ -245,8 +248,8 @@ private fun RelationshipCard(settings: LoveSettings, r: Relationship, color: Col
                 Text(
                     listOfNotNull(
                         r.label.ifBlank { null },
-                        stringResource(r.kind.sinceLong, Texts.mediumDate(r.startDate)),
-                        r.earlier?.let { (k, d) -> stringResource(k.beforeLong, Texts.mediumDate(d)) },
+                        stringResource(r.kind.sinceLong, mediumDate(r.startDate)),
+                        r.earlier?.let { (k, d) -> stringResource(k.beforeLong, mediumDate(d)) },
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -254,9 +257,9 @@ private fun RelationshipCard(settings: LoveSettings, r: Relationship, color: Col
             }
             Text(
                 if (r.startDate.isAfter(today)) {
-                    context.resources.getQuantityString(R.plurals.in_days, days.toInt(), app.sinceus.data.formatNumber(days))
+                    pluralStringResource(Res.plurals.in_days, days.toInt(), formatNumber(days))
                 } else {
-                    Texts.count(context, R.plurals.days, days)
+                    countText(Res.plurals.days, days)
                 },
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
