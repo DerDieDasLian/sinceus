@@ -545,7 +545,7 @@ fun SettingsScreen(
                                 if (i > 0) Divider()
                                 ListItem(
                                     headlineContent = { Text(p.name.ifBlank { "?" }) },
-                                    supportingContent = listOfNotNull(p.pronouns.ifBlank { null }, p.birthday?.let(Texts::mediumDate))
+                                    supportingContent = listOfNotNull(p.pronouns.ifBlank { null }, p.birthday?.let(::mediumDate))
                                         .joinToString(" · ").ifBlank { null }?.let { { Text(it) } },
                                     leadingContent = { Avatar(p.name) },
                                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
