@@ -1,5 +1,6 @@
 package app.sinceus.data
 
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 
@@ -22,3 +23,12 @@ expect fun dayAndMonth(d: LocalDate): String
 
 /** Voller Monatsname zum Alleinstehen, z. B. „Juli“ */
 expect fun monthName(m: Month): String
+
+/** Monat mit Jahr für Überschriften, z. B. „März 2025“ */
+expect fun monthAndYear(year: Int, month: Month): String
+
+/** Erster Tag der Woche in der Region des Geräts */
+expect fun firstDayOfWeek(): DayOfWeek
+
+/** Ganz kurzer Name eines Wochentags für Kalenderköpfe, z. B. „M“ */
+expect fun narrowDayName(d: DayOfWeek): String

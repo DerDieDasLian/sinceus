@@ -1,53 +1,20 @@
 package app.sinceus.ui
 
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material.icons.rounded.History
-import app.sinceus.data.YearReviewMath
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import app.sinceus.data.MomentFilter
-import app.sinceus.data.MomentTags
-import androidx.compose.material.icons.rounded.PictureAsPdf
-import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material3.OutlinedButton
-import app.sinceus.data.MomentCalendar
 import androidx.compose.foundation.border
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.rounded.ViewList
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.ui.platform.LocalConfiguration
-import java.time.format.DateTimeFormatter
-import java.time.temporal.WeekFields
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -60,68 +27,146 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.PictureAsPdf
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.sinceus.R
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.Moment
+import app.sinceus.data.MomentCalendar
+import app.sinceus.data.MomentFilter
 import app.sinceus.data.MomentMath
-import app.sinceus.data.Texts
+import app.sinceus.data.MomentTags
+import app.sinceus.data.YearReviewMath
 import app.sinceus.data.atDay
+import app.sinceus.data.dateWithWeekday
+import app.sinceus.data.dayAndMonth
 import app.sinceus.data.daysBetween
+import app.sinceus.data.firstDayOfWeek
 import app.sinceus.data.formatNumber
 import app.sinceus.data.from
 import app.sinceus.data.isAfter
 import app.sinceus.data.isBefore
+import app.sinceus.data.longDate
+import app.sinceus.data.monthAndYear
 import app.sinceus.data.monthValue
+import app.sinceus.data.narrowDayName
 import app.sinceus.data.of
 import app.sinceus.data.ofEpochDay
 import app.sinceus.data.toEpochDay
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.calendar_add_on
+import app.sinceus.ui.res.calendar_anniversaries
+import app.sinceus.ui.res.calendar_empty
+import app.sinceus.ui.res.calendar_empty_day
+import app.sinceus.ui.res.calendar_next
+import app.sinceus.ui.res.calendar_previous
+import app.sinceus.ui.res.calendar_select_day
+import app.sinceus.ui.res.calendar_whole_month
+import app.sinceus.ui.res.days_ago
+import app.sinceus.ui.res.in_days
+import app.sinceus.ui.res.moment_add
+import app.sinceus.ui.res.moment_added_by
+import app.sinceus.ui.res.moment_anniversary_title
+import app.sinceus.ui.res.moment_next_anniversary
+import app.sinceus.ui.res.moment_no_maps
+import app.sinceus.ui.res.moment_ongoing
+import app.sinceus.ui.res.moment_open_place
+import app.sinceus.ui.res.moment_photo_position
+import app.sinceus.ui.res.moment_together_start
+import app.sinceus.ui.res.moments_count
+import app.sinceus.ui.res.moments_empty_sub
+import app.sinceus.ui.res.moments_empty_title
+import app.sinceus.ui.res.moments_newest_first
+import app.sinceus.ui.res.moments_no_results
+import app.sinceus.ui.res.moments_oldest_first
+import app.sinceus.ui.res.moments_search
+import app.sinceus.ui.res.moments_search_clear
+import app.sinceus.ui.res.moments_title
+import app.sinceus.ui.res.moments_view_calendar
+import app.sinceus.ui.res.moments_view_list
+import app.sinceus.ui.res.photo_show_full
+import app.sinceus.ui.res.photobook_hint
+import app.sinceus.ui.res.photobook_save
+import app.sinceus.ui.res.recap_close
+import app.sinceus.ui.res.recap_pick_year
+import app.sinceus.ui.res.recap_years
+import app.sinceus.ui.res.suggest_first_date
+import app.sinceus.ui.res.suggest_first_kiss
+import app.sinceus.ui.res.suggest_first_trip
+import app.sinceus.ui.res.suggest_i_love_you
+import app.sinceus.ui.res.suggest_met
+import app.sinceus.ui.res.suggest_moved_in
+import app.sinceus.ui.res.today_word
+import app.sinceus.ui.res.year_review_range
+import app.sinceus.ui.res.year_review_title
+import app.sinceus.ui.res.years
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toKotlinDayOfWeek
-import java.io.File
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Vorschläge im leeren Zustand, in der Reihenfolge einer typischen Beziehung */
 val MomentSuggestions = listOf(
-    R.string.suggest_met,
-    R.string.suggest_first_date,
-    R.string.suggest_first_kiss,
-    R.string.suggest_i_love_you,
-    R.string.suggest_first_trip,
-    R.string.suggest_moved_in,
+    Res.string.suggest_met,
+    Res.string.suggest_first_date,
+    Res.string.suggest_first_kiss,
+    Res.string.suggest_i_love_you,
+    Res.string.suggest_first_trip,
+    Res.string.suggest_moved_in,
 )
 
 /** Eintrag der Zeitleiste: ein gespeicherter Moment oder euer Starttag */
@@ -174,7 +219,6 @@ fun MomentsScreen(
     /** Schlagwort aus allen Momenten nehmen */
     onDeleteTag: (String) -> Unit = {},
 ) {
-    val context = LocalContext.current
     // Lange gedrücktes Schlagwort, das gerade bearbeitet wird
     var editingTag by rememberSaveable { mutableStateOf<String?>(null) }
     // Mit mehreren Beziehungen steht an jedem Eintrag, zu wem er gehört
@@ -221,7 +265,7 @@ fun MomentsScreen(
     val entries = (
         shown.map { m ->
             // Nach einem Abgleich steht dabei, wer den Moment angelegt hat
-            val by = m.addedBy?.let(settings::person)?.name?.let { context.getString(R.string.moment_added_by, it) }
+            val by = m.addedBy?.let(settings::person)?.name?.let { stringResource(Res.string.moment_added_by, it) }
             TimelineEntry.Saved(
                 m,
                 listOfNotNull(who(m.relationshipId), by).joinToString(" · ").ifBlank { null },
@@ -263,7 +307,7 @@ fun MomentsScreen(
             item(contentType = "header") {
                 Column(Modifier.fillMaxWidth()) {
                     Text(
-                        stringResource(R.string.moments_title),
+                        stringResource(Res.string.moments_title),
                         style = MaterialTheme.typography.displaySmall,
                         modifier = Modifier.padding(top = 28.dp),
                     )
@@ -271,7 +315,7 @@ fun MomentsScreen(
                         if (moments.isEmpty()) {
                             ""
                         } else {
-                            pluralStringResource(R.plurals.moments_count, moments.size, formatNumber(moments.size.toLong()))
+                            pluralStringResource(Res.plurals.moments_count, moments.size, formatNumber(moments.size.toLong()))
                         },
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -295,13 +339,13 @@ fun MomentsScreen(
                                     BeatingHeart(size = 34.dp)
                                 }
                                 Text(
-                                    stringResource(R.string.moments_empty_title),
+                                    stringResource(Res.string.moments_empty_title),
                                     style = MaterialTheme.typography.titleLarge,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(top = 16.dp),
                                 )
                                 Text(
-                                    stringResource(R.string.moments_empty_sub),
+                                    stringResource(Res.string.moments_empty_sub),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
@@ -328,7 +372,7 @@ fun MomentsScreen(
                             .padding(bottom = 20.dp),
                     ) {
                         Icon(Icons.Rounded.Add, null)
-                        Text(stringResource(R.string.moment_add), Modifier.padding(start = 8.dp))
+                        Text(stringResource(Res.string.moment_add), Modifier.padding(start = 8.dp))
                     }
 
                     if (moments.isNotEmpty()) {
@@ -337,7 +381,7 @@ fun MomentsScreen(
                                 .fillMaxWidth()
                                 .padding(bottom = 16.dp),
                         ) {
-                            listOf(false to R.string.moments_view_list, true to R.string.moments_view_calendar).forEachIndexed { i, (value, label) ->
+                            listOf(false to Res.string.moments_view_list, true to Res.string.moments_view_calendar).forEachIndexed { i, (value, label) ->
                                 SegmentedButton(
                                     selected = calendar == value,
                                     onClick = { calendar = value },
@@ -360,12 +404,12 @@ fun MomentsScreen(
                         OutlinedTextField(
                             query,
                             { query = it },
-                            placeholder = { Text(stringResource(R.string.moments_search)) },
+                            placeholder = { Text(stringResource(Res.string.moments_search)) },
                             leadingIcon = { Icon(Icons.Rounded.Search, null) },
                             trailingIcon = if (query.isNotEmpty()) {
                                 {
                                     IconButton(onClick = { query = "" }) {
-                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.moments_search_clear))
+                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.moments_search_clear))
                                     }
                                 }
                             } else {
@@ -401,7 +445,7 @@ fun MomentsScreen(
                         }
                         if (filtering && shown.isEmpty()) {
                             Text(
-                                stringResource(R.string.moments_no_results),
+                                stringResource(Res.string.moments_no_results),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
@@ -436,7 +480,7 @@ fun MomentsScreen(
                     // Hinweis, wenn nur der Schlagwort-Filter nichts findet (die Suche zeigt ihren eigenen)
                     if (!searchable && filtering && shown.isEmpty()) {
                         Text(
-                            stringResource(R.string.moments_no_results),
+                            stringResource(Res.string.moments_no_results),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -476,7 +520,7 @@ fun MomentsScreen(
                             ) {
                                 Icon(Icons.Rounded.SwapVert, null, modifier = Modifier.size(18.dp))
                                 Text(
-                                    stringResource(if (settings.newestFirst) R.string.moments_newest_first else R.string.moments_oldest_first),
+                                    stringResource(if (settings.newestFirst) Res.string.moments_newest_first else Res.string.moments_oldest_first),
                                     Modifier.padding(start = 8.dp),
                                 )
                             }
@@ -493,7 +537,7 @@ fun MomentsScreen(
                         isFirst = index == 0,
                         isLast = index == timeline.lastIndex,
                         onClick = (entry as? TimelineEntry.Saved)?.let { { onOpen(it.moment) } },
-                        relative = relativeText(context, entry, today),
+                        relative = relativeText(entry, today),
                     )
                 }
             }
@@ -508,11 +552,11 @@ fun MomentsScreen(
                                 .padding(top = 8.dp),
                         ) {
                             Icon(Icons.Rounded.PictureAsPdf, null)
-                            Text(stringResource(R.string.photobook_save), Modifier.padding(start = 8.dp))
+                            Text(stringResource(Res.string.photobook_save), Modifier.padding(start = 8.dp))
                         }
                         RecapYearsButton(settings, today, onOpenRecap)
                         Text(
-                            stringResource(R.string.photobook_hint),
+                            stringResource(Res.string.photobook_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -566,8 +610,6 @@ private fun CalendarView(
     onOpen: (Moment) -> Unit,
     onAddOn: (LocalDate) -> Unit,
 ) {
-    val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
     // Momente über mehrere Tage stehen an jedem ihrer Tage (Issue #77)
     fun daysOf(e: TimelineEntry) = when (e) {
         is TimelineEntry.Saved -> MomentCalendar.daysIn(e.moment, month)
@@ -579,7 +621,7 @@ private fun CalendarView(
     // Mit ausgewähltem Tag zeigt die Liste nur diesen Tag
     val listed = if (selected != null) byDay[selected].orEmpty() else inMonth
     val listedAnniversaries = if (selected != null) anniversaries.filter { it.date == selected } else anniversaries
-    val selectLabel = stringResource(R.string.calendar_select_day)
+    val selectLabel = stringResource(Res.string.calendar_select_day)
     val colors = MaterialTheme.colorScheme
 
     Card(
@@ -592,10 +634,9 @@ private fun CalendarView(
         Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { onMonth(-1) }) {
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(R.string.calendar_previous))
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(Res.string.calendar_previous))
                 }
-                val title = month.atDay(1).toJavaLocalDate().format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
-                    .replaceFirstChar { it.titlecase(locale) }
+                val title = monthAndYear(month.year, month.month)
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,
@@ -607,14 +648,14 @@ private fun CalendarView(
                         .padding(vertical = 8.dp),
                 )
                 IconButton(onClick = { onMonth(1) }) {
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.calendar_next))
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(Res.string.calendar_next))
                 }
             }
-            val firstDay = WeekFields.of(locale).firstDayOfWeek
+            val firstDay = firstDayOfWeek()
             Row(Modifier.padding(top = 4.dp)) {
-                (0L until 7L).forEach { i ->
+                (0 until 7).forEach { i ->
                     Text(
-                        firstDay.plus(i).getDisplayName(java.time.format.TextStyle.NARROW, locale),
+                        narrowDayName(DayOfWeek.entries[(firstDay.ordinal + i) % 7]),
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -622,7 +663,7 @@ private fun CalendarView(
                     )
                 }
             }
-            MomentCalendar.cells(month, firstDay.toKotlinDayOfWeek()).chunked(7).forEach { week ->
+            MomentCalendar.cells(month, firstDay).chunked(7).forEach { week ->
                 Row(Modifier.padding(top = 4.dp)) {
                     week.forEach { day ->
                         Box(
@@ -686,15 +727,13 @@ private fun CalendarView(
     }
 
     if (selected != null) {
-        val dayText = selected.toJavaLocalDate().format(
-            DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale),
-        )
+        val dayText = dayAndMonth(selected)
         FilledTonalButton(
             onClick = { onAddOn(selected) },
             modifier = Modifier.fillMaxWidth(),
         ) {
             Icon(Icons.Rounded.Add, null)
-            Text(stringResource(R.string.calendar_add_on, dayText), Modifier.padding(start = 8.dp))
+            Text(stringResource(Res.string.calendar_add_on, dayText), Modifier.padding(start = 8.dp))
         }
         Box(
             Modifier
@@ -703,14 +742,14 @@ private fun CalendarView(
             contentAlignment = Alignment.Center,
         ) {
             TextButton(onClick = { onSelect(null) }) {
-                Text(stringResource(R.string.calendar_whole_month))
+                Text(stringResource(Res.string.calendar_whole_month))
             }
         }
     }
 
     if (listedAnniversaries.isNotEmpty()) {
         Text(
-            stringResource(R.string.calendar_anniversaries).uppercase(),
+            stringResource(Res.string.calendar_anniversaries).uppercase(),
             style = LabelCaps,
             color = colors.primary,
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
@@ -730,13 +769,13 @@ private fun CalendarView(
                 Column(Modifier.padding(start = 12.dp)) {
                     Text(
                         stringResource(
-                            R.string.moment_anniversary_title,
+                            Res.string.moment_anniversary_title,
                             a.moment.title,
-                            context.resources.getQuantityString(R.plurals.years, a.years, formatNumber(a.years.toLong())),
+                            pluralStringResource(Res.plurals.years, a.years, formatNumber(a.years.toLong())),
                         ),
                         style = MaterialTheme.typography.titleSmall,
                     )
-                    Text(Texts.dateWithWeekday(a.date), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    Text(dateWithWeekday(a.date), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
             }
         }
@@ -745,7 +784,7 @@ private fun CalendarView(
 
     if (listed.isEmpty() && listedAnniversaries.isEmpty()) {
         Text(
-            stringResource(if (selected != null) R.string.calendar_empty_day else R.string.calendar_empty),
+            stringResource(if (selected != null) Res.string.calendar_empty_day else Res.string.calendar_empty),
             style = MaterialTheme.typography.bodyLarge,
             color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -761,22 +800,23 @@ private fun CalendarView(
             isFirst = index == 0,
             isLast = index == listed.lastIndex,
             onClick = (entry as? TimelineEntry.Saved)?.let { { onOpen(it.moment) } },
-            relative = relativeText(context, entry, today),
+            relative = relativeText(entry, today),
         )
     }
 }
 
-private fun relativeText(context: android.content.Context, entry: TimelineEntry, today: LocalDate): String {
+@Composable
+private fun relativeText(entry: TimelineEntry, today: LocalDate): String {
     // Ein Zeitraum, der schon begonnen hat und noch läuft (Issue #77)
     val moment = (entry as? TimelineEntry.Saved)?.moment
     if (moment != null && moment.isRange && moment.date.isBefore(today) && moment.covers(today)) {
-        return context.getString(R.string.moment_ongoing)
+        return stringResource(Res.string.moment_ongoing)
     }
     val days = daysBetween(entry.date, today)
     return when {
-        days == 0L -> context.getString(R.string.today_word)
-        days > 0 -> context.resources.getQuantityString(R.plurals.days_ago, days.toInt(), formatNumber(days))
-        else -> context.resources.getQuantityString(R.plurals.in_days, (-days).toInt(), formatNumber(-days))
+        days == 0L -> stringResource(Res.string.today_word)
+        days > 0 -> pluralStringResource(Res.plurals.days_ago, days.toInt(), formatNumber(days))
+        else -> pluralStringResource(Res.plurals.in_days, (-days).toInt(), formatNumber(-days))
     }
 }
 
@@ -839,7 +879,7 @@ private fun TimelineItem(
             val moment = (entry as? TimelineEntry.Saved)?.moment
             if (moment != null && moment.photos.isNotEmpty()) MomentPhotos(moment)
             // Bei mehreren Tagen steht der ganze Zeitraum da (Issue #77)
-            val dateText = moment?.let { momentDateText(it) } ?: Texts.longDate(entry.date)
+            val dateText = moment?.let { momentDateText(it) } ?: longDate(entry.date)
             Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
                 Text(
                     "$dateText · $relative".uppercase(),
@@ -847,7 +887,7 @@ private fun TimelineItem(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    moment?.title ?: (entry as? TimelineEntry.Start)?.title ?: stringResource(R.string.moment_together_start),
+                    moment?.title ?: (entry as? TimelineEntry.Start)?.title ?: stringResource(Res.string.moment_together_start),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(top = 4.dp),
@@ -877,8 +917,8 @@ private fun TimelineItem(
                         )
                         Text(
                             stringResource(
-                                R.string.moment_next_anniversary,
-                                Texts.dateWithWeekday(MomentMath.nextAnniversary(moment, today)),
+                                Res.string.moment_next_anniversary,
+                                dateWithWeekday(MomentMath.nextAnniversary(moment, today)),
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -894,14 +934,14 @@ private fun TimelineItem(
 /** Ort eines Moments, Antippen öffnet ihn in der Karten-App (Since Us selbst braucht dafür kein Internet) */
 @Composable
 private fun PlaceLink(place: String) {
-    val context = LocalContext.current
-    val label = stringResource(R.string.moment_open_place, place)
+    val openPlace = rememberPlaceOpener()
+    val label = stringResource(Res.string.moment_open_place, place)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .padding(top = 6.dp)
             .clip(RoundedCornerShape(8.dp))
-            .clickable(onClickLabel = label) { openPlace(context, place) }
+            .clickable(onClickLabel = label) { openPlace(place) }
             .padding(vertical = 4.dp),
     ) {
         Icon(Icons.Rounded.Place, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
@@ -911,16 +951,6 @@ private fun PlaceLink(place: String) {
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(start = 6.dp),
         )
-    }
-}
-
-/** Sucht den Ort in der Karten-App, die auf dem Handy eingestellt ist */
-fun openPlace(context: android.content.Context, place: String) {
-    val uri = android.net.Uri.parse("geo:0,0?q=" + android.net.Uri.encode(place))
-    try {
-        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri))
-    } catch (_: android.content.ActivityNotFoundException) {
-        android.widget.Toast.makeText(context, R.string.moment_no_maps, android.widget.Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -934,15 +964,15 @@ private fun MomentPhotos(moment: Moment) {
     val photos = moment.photos
     var viewing by rememberSaveable(moment.id) { mutableStateOf<Int?>(null) }
     viewing?.let { start ->
-        PhotoViewer(photos.map { File(it) }, start, onClose = { viewing = null })
+        PhotoViewer(photos, start, onClose = { viewing = null })
     }
-    val showFull = stringResource(R.string.photo_show_full)
+    val showFull = stringResource(Res.string.photo_show_full)
     val imageModifier = Modifier
         .fillMaxWidth()
         .aspectRatio(MOMENT_PHOTO_RATIO)
     if (photos.size == 1) {
         FramedPhoto(
-            model = File(photos.first()),
+            model = photos.first(),
             frame = moment.frameOf(photos.first()),
             modifier = imageModifier.clickable(onClickLabel = showFull) { viewing = 0 },
         )
@@ -954,14 +984,14 @@ private fun MomentPhotos(moment: Moment) {
     Box(imageModifier) {
         HorizontalPager(pager, Modifier.fillMaxSize(), key = { photos[it] }) { page ->
             FramedPhoto(
-                model = File(photos[page]),
+                model = photos[page],
                 frame = moment.frameOf(photos[page]),
                 modifier = Modifier
                     .fillMaxSize()
                     .clickable(onClickLabel = showFull) { viewing = page },
             )
         }
-        val position = stringResource(R.string.moment_photo_position, pager.currentPage + 1, photos.size)
+        val position = stringResource(Res.string.moment_photo_position, pager.currentPage + 1, photos.size)
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1010,21 +1040,21 @@ private fun RecapYearsButton(settings: LoveSettings, today: LocalDate, onOpen: (
             .padding(top = 8.dp),
     ) {
         Icon(Icons.Rounded.History, null)
-        Text(stringResource(R.string.recap_years), Modifier.padding(start = 8.dp))
+        Text(stringResource(Res.string.recap_years), Modifier.padding(start = 8.dp))
     }
     if (picking) {
         AlertDialog(
             onDismissRequest = { picking = false },
-            title = { Text(stringResource(R.string.recap_pick_year)) },
+            title = { Text(stringResource(Res.string.recap_pick_year)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     // Das neueste Jahr zuerst
                     (years downTo 1).forEach { year ->
                         val review = YearReviewMath.reviewOf(settings.startDate, year, emptyList())
                         ListItem(
-                            headlineContent = { Text(stringResource(R.string.year_review_title, year.toString())) },
+                            headlineContent = { Text(stringResource(Res.string.year_review_title, year.toString())) },
                             supportingContent = {
-                                Text(stringResource(R.string.year_review_range, Texts.longDate(review.from), Texts.longDate(review.to)))
+                                Text(stringResource(Res.string.year_review_range, longDate(review.from), longDate(review.to)))
                             },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                             modifier = Modifier.clickable {
@@ -1035,7 +1065,7 @@ private fun RecapYearsButton(settings: LoveSettings, today: LocalDate, onOpen: (
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.recap_close)) } },
+            confirmButton = { TextButton(onClick = { picking = false }) { Text(stringResource(Res.string.recap_close)) } },
         )
     }
 }
