@@ -6,13 +6,6 @@ import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import androidx.core.content.IntentCompat
-import app.sinceus.ui.SyncActions
-import app.sinceus.ui.ProtectDialog
-import app.sinceus.ui.UnlockDialog
-import app.sinceus.data.LockedFile
-import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
 import android.os.Bundle
 import android.os.SystemClock
 import android.widget.Toast
@@ -33,38 +26,46 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.CompositionLocalProvider
-import app.sinceus.ui.LocalPrideMonth
-import app.sinceus.ui.isPrideMonth
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.sinceus.data.Backup
-import app.sinceus.ui.ChangelogDialog
 import app.sinceus.data.Changelog
+import app.sinceus.data.LockedFile
 import app.sinceus.data.MAX_SLIDES
 import app.sinceus.data.ofEpochDay
 import app.sinceus.data.toEpochDay
 import app.sinceus.notify.Notifier
 import app.sinceus.share.ShareCard
+import app.sinceus.ui.ChangelogDialog
 import app.sinceus.ui.HomeScreen
+import app.sinceus.ui.HomeSharing
 import app.sinceus.ui.LicensesScreen
+import app.sinceus.ui.LocalPrideMonth
 import app.sinceus.ui.LockScreen
+import app.sinceus.ui.LoveTheme
+import app.sinceus.ui.LoveViewModel
 import app.sinceus.ui.MomentEditorScreen
 import app.sinceus.ui.OnboardingScreen
 import app.sinceus.ui.PhotoEditorScreen
-import app.sinceus.ui.LoveTheme
-import app.sinceus.ui.LoveViewModel
+import app.sinceus.ui.ProtectDialog
 import app.sinceus.ui.SettingsScreen
+import app.sinceus.ui.SyncActions
+import app.sinceus.ui.UnlockDialog
+import app.sinceus.ui.isPrideMonth
 import app.sinceus.widget.PhotoWidgetReceiver
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
@@ -497,6 +498,11 @@ class MainActivity : ComponentActivity() {
                                     onSaveRelationship = vm::saveRelationship,
                                     jumpTo = homeJump,
                                     onJumped = { homeJump = null },
+                                    sharing = HomeSharing(
+                                        card = { st, day -> ShareCard.share(this@MainActivity, st, day, ShareCard.defaultText(this@MainActivity, st, day)) },
+                                        live = { st, day, text -> ShareCard.share(this@MainActivity, st, day, text) },
+                                        year = { st, review -> ShareCard.shareYear(this@MainActivity, st, review) },
+                                    ),
                                 )
                             }
                         }
