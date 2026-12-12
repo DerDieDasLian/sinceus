@@ -1,6 +1,7 @@
 package app.sinceus.data
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSDateComponents
 import platform.Foundation.NSDateFormatter
@@ -40,4 +41,10 @@ private fun template(d: LocalDate, skeleton: String): String {
     f.locale = NSLocale.currentLocale
     f.setLocalizedDateFormatFromTemplate(skeleton)
     return nsDate(d)?.let { f.stringFromDate(it) } ?: d.toString()
+}
+
+actual fun monthName(m: Month): String {
+    val f = NSDateFormatter()
+    f.locale = NSLocale.currentLocale
+    return f.standaloneMonthSymbols.getOrNull(m.ordinal) as? String ?: m.name
 }

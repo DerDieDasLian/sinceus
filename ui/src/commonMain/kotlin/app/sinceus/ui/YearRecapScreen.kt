@@ -44,28 +44,50 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.sinceus.R
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.Moment
 import app.sinceus.data.Names
-import app.sinceus.data.Texts
 import app.sinceus.data.YearRecap
 import app.sinceus.data.YearRecapMath
 import app.sinceus.data.daysBetween
 import app.sinceus.data.formatNumber
+import app.sinceus.data.longDate
+import app.sinceus.data.monthName
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.recap_close
+import app.sinceus.ui.res.recap_days
+import app.sinceus.ui.res.recap_end
+import app.sinceus.ui.res.recap_first_label
+import app.sinceus.ui.res.recap_full_moons
+import app.sinceus.ui.res.recap_in_days
+import app.sinceus.ui.res.recap_intro_label
+import app.sinceus.ui.res.recap_last_label
+import app.sinceus.ui.res.recap_moments
+import app.sinceus.ui.res.recap_moments_label
+import app.sinceus.ui.res.recap_next_label
+import app.sinceus.ui.res.recap_no_moments
+import app.sinceus.ui.res.recap_page
+import app.sinceus.ui.res.recap_photos
+import app.sinceus.ui.res.recap_photos_label
+import app.sinceus.ui.res.recap_places
+import app.sinceus.ui.res.recap_places_label
+import app.sinceus.ui.res.recap_tags_label
+import app.sinceus.ui.res.recap_time_label
+import app.sinceus.ui.res.recap_times
+import app.sinceus.ui.res.recap_top_month
+import app.sinceus.ui.res.recap_top_place
+import app.sinceus.ui.res.recap_weekends
+import app.sinceus.ui.res.year_review_range
+import app.sinceus.ui.res.year_review_share
+import app.sinceus.ui.res.year_review_title
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toJavaMonth
-import java.io.File
-import java.time.format.TextStyle
-import java.util.Locale
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Die Seiten des Rückblicks; Seiten ohne Inhalt fallen weg */
 private enum class RecapPage { Intro, Time, Moments, Tags, Photos, FirstLast, Next }
@@ -153,11 +175,11 @@ fun YearRecapScreen(settings: LoveSettings, recap: YearRecap, today: LocalDate, 
                 }
             }
             IconButton(onClick = onClose) {
-                Icon(Icons.Rounded.Close, stringResource(R.string.recap_close), tint = Color.White)
+                Icon(Icons.Rounded.Close, stringResource(Res.string.recap_close), tint = Color.White)
             }
         }
         Text(
-            stringResource(R.string.recap_page, pager.currentPage + 1, pages.size),
+            stringResource(Res.string.recap_page, pager.currentPage + 1, pages.size),
             style = MaterialTheme.typography.labelMedium,
             color = Color.White.copy(alpha = 0.7f),
             modifier = Modifier
@@ -221,39 +243,39 @@ private fun IntroPage(settings: LoveSettings, w: YearRecap) {
     Column {
         Icon(settings.relationship.kind.icon, null, tint = Color.White, modifier = Modifier.size(36.dp))
         Spacer(Modifier.height(20.dp))
-        Label(stringResource(R.string.recap_intro_label))
-        Big(stringResource(R.string.year_review_title, w.review.year.toString()))
+        Label(stringResource(Res.string.recap_intro_label))
+        Big(stringResource(Res.string.year_review_title, w.review.year.toString()))
         Line(Names.join(settings.memberNames()), strong = true)
-        Line(stringResource(R.string.year_review_range, Texts.longDate(w.review.from), Texts.longDate(w.review.to)))
+        Line(stringResource(Res.string.year_review_range, longDate(w.review.from), longDate(w.review.to)))
     }
 }
 
 @Composable
 private fun TimePage(w: YearRecap) {
     Column {
-        Label(stringResource(R.string.recap_time_label))
+        Label(stringResource(Res.string.recap_time_label))
         Big(formatNumber(w.days))
-        Line(pluralStringResource(R.plurals.recap_days, w.days.toInt()), strong = true)
+        Line(pluralStringResource(Res.plurals.recap_days, w.days.toInt()), strong = true)
         Spacer(Modifier.height(24.dp))
-        Line(pluralStringResource(R.plurals.recap_weekends, w.weekends.toInt(), formatNumber(w.weekends)))
-        Line(pluralStringResource(R.plurals.recap_full_moons, w.fullMoons.toInt(), formatNumber(w.fullMoons)))
+        Line(pluralStringResource(Res.plurals.recap_weekends, w.weekends.toInt(), formatNumber(w.weekends)))
+        Line(pluralStringResource(Res.plurals.recap_full_moons, w.fullMoons.toInt(), formatNumber(w.fullMoons)))
     }
 }
 
 @Composable
 private fun MomentsPage(w: YearRecap) {
     Column {
-        Label(stringResource(R.string.recap_moments_label))
+        Label(stringResource(Res.string.recap_moments_label))
         if (w.moments.isEmpty()) {
-            Line(stringResource(R.string.recap_no_moments), strong = true)
+            Line(stringResource(Res.string.recap_no_moments), strong = true)
             return@Column
         }
         Big(formatNumber(w.moments.size.toLong()))
-        Line(pluralStringResource(R.plurals.recap_moments, w.moments.size), strong = true)
-        if (w.photos > 0) Line(pluralStringResource(R.plurals.recap_photos, w.photos, formatNumber(w.photos.toLong())))
+        Line(pluralStringResource(Res.plurals.recap_moments, w.moments.size), strong = true)
+        if (w.photos > 0) Line(pluralStringResource(Res.plurals.recap_photos, w.photos, formatNumber(w.photos.toLong())))
         w.topMonth?.let { month ->
-            val name = month.toJavaMonth().getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
-            Line(pluralStringResource(R.plurals.recap_top_month, w.topMonthCount, name, formatNumber(w.topMonthCount.toLong())))
+            val name = monthName(month)
+            Line(pluralStringResource(Res.plurals.recap_top_month, w.topMonthCount, name, formatNumber(w.topMonthCount.toLong())))
         }
     }
 }
@@ -262,7 +284,7 @@ private fun MomentsPage(w: YearRecap) {
 private fun TagsPage(w: YearRecap) {
     Column {
         if (w.topTags.isNotEmpty()) {
-            Label(stringResource(R.string.recap_tags_label))
+            Label(stringResource(Res.string.recap_tags_label))
             w.topTags.forEachIndexed { i, (tag, count) ->
                 Row(Modifier.padding(top = if (i == 0) 12.dp else 6.dp), verticalAlignment = Alignment.Bottom) {
                     Text(
@@ -275,7 +297,7 @@ private fun TagsPage(w: YearRecap) {
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Text(
-                        pluralStringResource(R.plurals.recap_times, count, formatNumber(count.toLong())),
+                        pluralStringResource(Res.plurals.recap_times, count, formatNumber(count.toLong())),
                         style = MaterialTheme.typography.titleMedium,
                         color = Color.White.copy(alpha = 0.8f),
                         modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
@@ -285,9 +307,9 @@ private fun TagsPage(w: YearRecap) {
         }
         if (w.places > 0) {
             if (w.topTags.isNotEmpty()) Spacer(Modifier.height(36.dp))
-            Label(stringResource(R.string.recap_places_label))
-            Line(pluralStringResource(R.plurals.recap_places, w.places, formatNumber(w.places.toLong())), strong = true)
-            w.topPlace?.let { Line(stringResource(R.string.recap_top_place, it)) }
+            Label(stringResource(Res.string.recap_places_label))
+            Line(pluralStringResource(Res.plurals.recap_places, w.places, formatNumber(w.places.toLong())), strong = true)
+            w.topPlace?.let { Line(stringResource(Res.string.recap_top_place, it)) }
         }
     }
 }
@@ -297,7 +319,7 @@ private fun PhotosPage(w: YearRecap) {
     val photos = remember(w) { YearRecapMath.collage(w.moments) }
     val frames = remember(w) { w.moments.flatMap { it.frames.entries }.associate { it.key to it.value } }
     Column {
-        Label(stringResource(R.string.recap_photos_label))
+        Label(stringResource(Res.string.recap_photos_label))
         Spacer(Modifier.height(16.dp))
         // Zwei Spalten, damit die Fotos groß genug bleiben
         photos.chunked(2).forEach { row ->
@@ -309,7 +331,7 @@ private fun PhotosPage(w: YearRecap) {
             ) {
                 row.forEach { path ->
                     FramedPhoto(
-                        model = File(path),
+                        model = path,
                         frame = frames[path],
                         modifier = Modifier
                             .weight(1f)
@@ -326,10 +348,10 @@ private fun PhotosPage(w: YearRecap) {
 @Composable
 private fun FirstLastPage(w: YearRecap) {
     Column {
-        w.first?.let { MomentLine(stringResource(R.string.recap_first_label), it) }
+        w.first?.let { MomentLine(stringResource(Res.string.recap_first_label), it) }
         w.last?.let {
             Spacer(Modifier.height(40.dp))
-            MomentLine(stringResource(R.string.recap_last_label), it)
+            MomentLine(stringResource(Res.string.recap_last_label), it)
         }
     }
 }
@@ -339,7 +361,7 @@ private fun MomentLine(label: String, m: Moment) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         m.photoPath?.let { path ->
             FramedPhoto(
-                model = File(path),
+                model = path,
                 frame = m.frameOf(path),
                 modifier = Modifier
                     .size(84.dp)
@@ -369,18 +391,17 @@ private fun MomentLine(label: String, m: Moment) {
 
 @Composable
 private fun NextPage(w: YearRecap, today: LocalDate, onShare: () -> Unit, onClose: () -> Unit) {
-    val context = LocalContext.current
     Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.Center) {
         w.next?.let { next ->
-            Label(stringResource(R.string.recap_next_label))
+            Label(stringResource(Res.string.recap_next_label))
             Big(milestoneTitleText(next))
-            Line(Texts.longDate(next.date), strong = true)
+            Line(longDate(next.date), strong = true)
             val days = daysBetween(today, next.date)
-            if (days > 0) Line(pluralStringResource(R.plurals.recap_in_days, days.toInt(), formatNumber(days)))
+            if (days > 0) Line(pluralStringResource(Res.plurals.recap_in_days, days.toInt(), formatNumber(days)))
             Spacer(Modifier.height(40.dp))
         }
         Text(
-            stringResource(R.string.recap_end),
+            stringResource(Res.string.recap_end),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,
             color = Color.White,
@@ -392,10 +413,10 @@ private fun NextPage(w: YearRecap, today: LocalDate, onShare: () -> Unit, onClos
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = LocalAccent.current.strong),
             ) {
                 Icon(Icons.Rounded.Share, null)
-                Text(stringResource(R.string.year_review_share), Modifier.padding(start = 8.dp))
+                Text(stringResource(Res.string.year_review_share), Modifier.padding(start = 8.dp))
             }
             TextButton(onClick = onClose) {
-                Text(stringResource(R.string.recap_close), color = Color.White)
+                Text(stringResource(Res.string.recap_close), color = Color.White)
             }
         }
     }
