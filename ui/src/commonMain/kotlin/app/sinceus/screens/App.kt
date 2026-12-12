@@ -35,12 +35,16 @@ import app.sinceus.data.LoveSettings
 import app.sinceus.data.MomentTags
 import app.sinceus.data.Names
 import app.sinceus.data.now
+import app.sinceus.ui.FontCatalog
+import app.sinceus.ui.FontsPage
 import app.sinceus.ui.HomeScreen
 import app.sinceus.ui.MomentEditorScreen
 import app.sinceus.ui.OnboardingScreen
 import app.sinceus.ui.PhotoEditorScreen
 import app.sinceus.ui.SettingsPlatform
 import app.sinceus.ui.SettingsScreen
+import app.sinceus.ui.fontsBundled
+import app.sinceus.ui.label
 import app.sinceus.ui.rememberPhotoPicker
 import app.sinceus.ui.res.Res
 import app.sinceus.ui.res.test_notification
@@ -94,7 +98,7 @@ fun SinceUsApp(
         return
     }
     if (!s.onboardingDone) {
-        SinceUsTheme(s.colors) {
+        SinceUsTheme(s.colors, s.font) {
             Screen {
                 Box(Modifier.fillMaxSize()) {
                     if (adjusting && s.photoPath != null) {
@@ -134,7 +138,7 @@ fun SinceUsApp(
         return
     }
     NotificationSync(s, today)
-    SinceUsTheme(s.colors) {
+    SinceUsTheme(s.colors, s.font) {
         Screen {
             Box(Modifier.fillMaxSize()) {
                 val id = editing
@@ -144,7 +148,15 @@ fun SinceUsApp(
                     SettingsScreen(
                         settings = s,
                         notificationsAllowed = allowed,
-                        platform = remember(versionName) { SettingsPlatform(versionName = versionName, source = "ios", testNotification = true) },
+                        platform = SettingsPlatform(
+                            versionName = versionName,
+                            source = "ios",
+                            testNotification = true,
+                            fontLabel = if (fontsBundled) FontCatalog.find(s.font).label() else null,
+                            fontPage = { onClose ->
+                                FontsPage(s.font, onSelect = { id -> scope.launch { data.setFont(id) } }, onClose = onClose)
+                            },
+                        ),
                         onTestNotification = {
                             if (allowed) LocalNotifications.showNow(Names.join(s.shownNames()), testText) else setNotifications(true)
                         },

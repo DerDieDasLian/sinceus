@@ -105,8 +105,23 @@ val copyAppResources by tasks.registering(Sync::class) {
     into(sharedRes)
 }
 
+/*
+ * Schriften nur für das iPhone: Android hat sie schon in app/src/main/res/font,
+ * so landen sie dort nicht doppelt in der App.
+ */
+val copyIosFonts by tasks.registering(Sync::class) {
+    from(rootProject.file("app/src/main/res/font")) {
+        include("*.ttf")
+        into("font")
+    }
+    into(layout.buildDirectory.dir("generated/iosRes"))
+}
+
 compose.resources {
     publicResClass = true
     packageOfResClass = "app.sinceus.ui.res"
     customDirectory("commonMain", copyAppResources.map { objects.directoryProperty().fileValue(it.destinationDir).get() })
+    if (System.getProperty("os.name").startsWith("Mac")) {
+        customDirectory("iosMain", copyIosFonts.map { objects.directoryProperty().fileValue(it.destinationDir).get() })
+    }
 }
