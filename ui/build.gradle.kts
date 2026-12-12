@@ -76,6 +76,8 @@ val copyAppResources by tasks.registering(Sync::class) {
     }
     // Compose Multiplatform ersetzt nur nummerierte Platzhalter (%1$s), Android auch %s und %d
     filter { line -> Regex("(?<!%)%([sd])").replace(line) { "%1\$" + it.groupValues[1] } }
+    // Ändert sich die Umwandlung, muss Gradle neu kopieren (sonst bleibt eine alte Kopie liegen)
+    inputs.property("placeholders", 1)
     into(sharedRes)
 }
 
