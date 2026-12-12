@@ -108,6 +108,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -1238,9 +1239,9 @@ private fun Credit() {
 
 /** Bereiche der Einstellungen, auf der Übersicht in Gruppen sortiert (Reihenfolge = Anzeige) */
 enum class SettingsPage(
-    val title: Int,
+    val title: StringResource,
     val icon: ImageVector,
-    val group: Int,
+    val group: StringResource,
 ) {
     Couple(Res.string.settings_couple, Icons.Rounded.People, Res.string.settings_group_love),
     Notifications(Res.string.section_notifications, Icons.Rounded.NotificationsActive, Res.string.settings_group_love),
@@ -1270,7 +1271,7 @@ enum class SettingsPage(
  * und weitere Wörter, unter denen man ihn findet.
  */
 private class SearchEntry(
-    val title: Int,
+    val title: StringResource,
     val page: SettingsPage? = null,
     val dialog: String? = null,
     val words: List<StringResource> = emptyList(),
