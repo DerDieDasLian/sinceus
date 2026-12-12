@@ -61,12 +61,13 @@ import app.sinceus.data.Names
 import app.sinceus.data.Relationship
 import app.sinceus.data.Texts
 import app.sinceus.data.isAfter
-import kotlinx.datetime.LocalDate
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Farben der Beziehungen in der Übersicht, damit Linien und Karten zusammenpassen.
