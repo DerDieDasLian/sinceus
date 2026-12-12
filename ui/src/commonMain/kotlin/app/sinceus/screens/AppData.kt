@@ -75,6 +75,37 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
         oldPhotos.filter { it !in kept }.forEach(::delete)
     }
 
+    /** Hintergrund statt Foto: altes Foto für alle löschen, Vorlage [index] wählen */
+    suspend fun setPreset(index: Int) {
+        withContext(Dispatchers.IO) { deleteCouplePhotos() }
+        dataStore.edit {
+            it.remove(StoreKeys.photo)
+            it[StoreKeys.preset] = index
+        }
+    }
+
+    /** Kopiert das gewählte Bild (Pfad aus der Fotoauswahl) als Foto für alle in den App-Ordner */
+    suspend fun setPhoto(path: String) {
+        val target = withContext(Dispatchers.IO) {
+            deleteCouplePhotos()
+            // Neuer Dateiname pro Foto, damit der Bild-Cache sicher aktualisiert
+            val file = folder(BackupReader.PHOTOS) / "photo_${nowMillis()}.jpg"
+            runCatching { fs.copy(path.toPath(), file) }.getOrNull() ?: return@withContext null
+            file
+        } ?: return
+        dataStore.edit {
+            it[StoreKeys.photo] = target.toString()
+            // Neues Foto startet mit dem Standard-Ausschnitt
+            it.remove(StoreKeys.focusX)
+            it.remove(StoreKeys.focusY)
+            it.remove(StoreKeys.zoom)
+        }
+    }
+
+    private fun deleteCouplePhotos() {
+        runCatching { fs.list(folder(BackupReader.PHOTOS)).forEach { fs.delete(it, mustExist = false) } }
+    }
+
     suspend fun deleteMoment(id: String) {
         val old = current().moments.firstOrNull { it.id == id } ?: return
         dataStore.edit { prefs ->
