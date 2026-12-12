@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
@@ -66,6 +67,7 @@ private class PickerDelegate(private val done: (List<String>) -> Unit) : NSObjec
     }
 }
 
+@OptIn(ExperimentalForeignApi::class)
 private fun toJpeg(source: String): String? {
     val image = UIImage.imageWithContentsOfFile(source) ?: return null
     val data = UIImageJPEGRepresentation(image, 0.9) ?: return null

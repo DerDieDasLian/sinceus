@@ -421,7 +421,7 @@ fun MomentEditorScreen(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = ::pick) {
+                    OutlinedButton(onClick = pick) {
                         Icon(Icons.Rounded.AddPhotoAlternate, null)
                         Text(stringResource(Res.string.moment_more_photos), Modifier.padding(start = 8.dp))
                     }
@@ -430,7 +430,7 @@ fun MomentEditorScreen(
                     }
                 }
             } else {
-                FilledTonalButton(onClick = ::pick, modifier = Modifier.fillMaxWidth()) {
+                FilledTonalButton(onClick = pick, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Rounded.AddPhotoAlternate, null)
                     Text(stringResource(Res.string.moment_add_photo), Modifier.padding(start = 8.dp))
                 }
