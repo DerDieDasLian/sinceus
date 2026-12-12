@@ -80,7 +80,23 @@ val copyAppResources by tasks.registering(Sync::class) {
     }
     filteringCharset = "UTF-8"
     // Ändert sich die Umwandlung, muss Gradle neu kopieren (sonst bleibt eine alte Kopie liegen)
-    inputs.property("placeholders", 2)
+    inputs.property("placeholders", 3)
+    // Zeichen von whirlybyte für den Hinweis ganz unten in den Einstellungen
+    from(appRes) {
+        include("drawable-nodpi/whirlybyte_mascot.png")
+        eachFile { path = "drawable/$name" }
+    }
+    // Die Wortmarke nutzt auf Android eine Farbe aus values/values-night, hier steht sie direkt drin
+    from(appRes) {
+        include("drawable/whirlybyte_wordmark.xml")
+        filter { line -> line.replace("@color/whirlybyte_ink", "#0D1117") }
+    }
+    from(appRes) {
+        include("drawable/whirlybyte_wordmark.xml")
+        eachFile { path = "drawable-dark/$name" }
+        filter { line -> line.replace("@color/whirlybyte_ink", "#FFFFFF") }
+    }
+    includeEmptyDirs = false
     // Städteliste für die Fernbeziehung (gebaut von .github/scripts/cities.py), auf allen Plattformen
     from(rootProject.file("ui/data")) {
         include("cities.txt")
