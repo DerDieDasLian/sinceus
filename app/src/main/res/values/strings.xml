@@ -23,6 +23,7 @@
     <string name="notify_blocked">Notifications are blocked in the Android settings</string>
     <string name="notify_summary">Monthly and yearly anniversaries, every 100 days and more</string>
     <string name="notify_time">Time</string>
+    <!-- The time as the phone formats it (e.g. 09:00 or 9:00 AM). Often shown on its own. Only change this if your language adds a word, e.g. German uses "%1$s Uhr". Otherwise keep %1$s. -->
     <string name="time_value">%1$s</string>
     <string name="send_test">Send test notification</string>
     <string name="add_widget">Add widget to home screen</string>
@@ -119,7 +120,7 @@
     <string name="licenses_libraries">Libraries used</string>
     <string name="licenses_show_text">Show Apache License 2.0</string>
     <string name="licenses_hide_text">Hide license text</string>
-    <string name="version_value">%1$s (%2$s)</string>
+    <string name="version_value" translatable="false">%1$s (%2$s)</string>
     <plurals name="years">
         <item quantity="one">%s year</item>
         <item quantity="other">%s years</item>
@@ -210,6 +211,7 @@
     <string name="moment_delete_text">The moment and its photos will be removed from this device.</string>
     <string name="delete">Delete</string>
     <string name="moment_next_anniversary">Next anniversary: %1$s</string>
+    <!-- Anniversary of a moment: %1$s = moment title, %2$s = duration, e.g. "First holiday (2 years)". Adjust brackets or order if your language needs it. -->
     <string name="moment_anniversary_title">%1$s (%2$s)</string>
     <string name="notify_moment">Today %1$s ago: %2$s</string>
     <plurals name="moments_count">
