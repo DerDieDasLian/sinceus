@@ -340,12 +340,12 @@ private fun Overview(
                     label = stringResource(if (future) Res.string.starts_in else kind.forLabel),
                     big = formatNumber(together.totalDays),
                     unit = pluralStringResource(R.plurals.unit_days_dative, together.totalDays.toInt()),
-                    sub = Texts.period(context, together.period, dative = true),
+                    sub = periodText(together.period, dative = true),
                     onShare = share,
                 )
             }
 
-            if (todays.isNotEmpty()) TodayBanner(todays.map { Texts.milestoneMessage(context, it) })
+            if (todays.isNotEmpty()) TodayBanner(todays.map { milestoneMessageText(it) })
 
             if (settings.relationship.distance) DistanceCard(settings.relationship, today, onSaveRelationship)
 
@@ -716,7 +716,7 @@ internal fun UpcomingCard(upcoming: List<Pair<Milestone, String?>>, today: Local
                             .weight(1f)
                             .padding(horizontal = 16.dp),
                     ) {
-                        Text(Texts.milestoneTitle(context, m), style = MaterialTheme.typography.titleMedium)
+                        Text(milestoneTitleText(m), style = MaterialTheme.typography.titleMedium)
                         Text(
                             listOfNotNull(who, Texts.dateWithWeekday(m.date)).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,

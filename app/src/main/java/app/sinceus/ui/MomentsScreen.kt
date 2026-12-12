@@ -839,7 +839,7 @@ private fun TimelineItem(
             val moment = (entry as? TimelineEntry.Saved)?.moment
             if (moment != null && moment.photos.isNotEmpty()) MomentPhotos(moment)
             // Bei mehreren Tagen steht der ganze Zeitraum da (Issue #77)
-            val dateText = moment?.let { Texts.momentDate(LocalContext.current, it) } ?: Texts.longDate(entry.date)
+            val dateText = moment?.let { momentDateText(it) } ?: Texts.longDate(entry.date)
             Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
                 Text(
                     "$dateText · $relative".uppercase(),
