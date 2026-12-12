@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.MomentTags
+import app.sinceus.data.Names
 import app.sinceus.data.now
 import app.sinceus.ui.HomeScreen
 import app.sinceus.ui.MomentEditorScreen
@@ -40,8 +42,11 @@ import app.sinceus.ui.PhotoEditorScreen
 import app.sinceus.ui.SettingsPlatform
 import app.sinceus.ui.SettingsScreen
 import app.sinceus.ui.rememberPhotoPicker
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.test_notification
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Die App auf iPhone und Desktop: Startseite und Momente bearbeiten, Daten aus [data].
@@ -74,6 +79,14 @@ fun SinceUsApp(
     val pickPhoto = rememberPhotoPicker { picked ->
         picked.firstOrNull()?.let { path -> scope.launch { data.setPhotoFor(photoTarget, path) } }
     }
+    // Ob das System Mitteilungen erlaubt
+    var allowed by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { LocalNotifications.check { allowed = it } }
+    val setNotifications: (Boolean) -> Unit = { on ->
+        scope.launch { data.setNotifications(on) }
+        if (on) LocalNotifications.request { allowed = it }
+    }
+    val testText = stringResource(Res.string.test_notification)
     val pickSlides = rememberPhotoPicker { picked -> scope.launch { data.addSlides(picked, photoTarget) } }
     val s = settings
     if (s == null) {
@@ -89,8 +102,7 @@ fun SinceUsApp(
                     } else {
                         OnboardingScreen(
                             settings = s,
-                            // Mitteilungen kommen auf dem iPhone später, die Wahl wird schon gespeichert
-                            notificationsAllowed = true,
+                            notificationsAllowed = allowed,
                             onNames = { scope.launch { data.setNames(it) } },
                             onStartDate = { scope.launch { data.setStartDate(it) } },
                             onPickPhoto = {
@@ -103,7 +115,7 @@ fun SinceUsApp(
                                 adjusting = true
                             },
                             onPreset = { scope.launch { data.setPreset(it) } },
-                            onNotifications = { scope.launch { data.setNotifications(it) } },
+                            onNotifications = setNotifications,
                             onNotifyTime = { h, m -> scope.launch { data.setNotifyTime(h, m) } },
                             onFinish = { scope.launch { data.setOnboardingDone(true) } },
                             onStartTime = { scope.launch { data.setStartTime(it) } },
@@ -121,6 +133,7 @@ fun SinceUsApp(
         }
         return
     }
+    NotificationSync(s, today)
     SinceUsTheme(s.colors) {
         Screen {
             Box(Modifier.fillMaxSize()) {
@@ -130,14 +143,16 @@ fun SinceUsApp(
                 } else if (showSettings) {
                     SettingsScreen(
                         settings = s,
-                        // Mitteilungen kommen auf dem iPhone später, die Wahl wird schon gespeichert
-                        notificationsAllowed = true,
-                        platform = remember(versionName) { SettingsPlatform(versionName = versionName, source = "ios") },
+                        notificationsAllowed = allowed,
+                        platform = remember(versionName) { SettingsPlatform(versionName = versionName, source = "ios", testNotification = true) },
+                        onTestNotification = {
+                            if (allowed) LocalNotifications.showNow(Names.join(s.shownNames()), testText) else setNotifications(true)
+                        },
                         onBack = { showSettings = false },
                         onPickPhoto = pickPhoto,
                         onPreset = { scope.launch { data.setPreset(it) } },
                         onResetPhoto = { scope.launch { data.setPreset(0) } },
-                        onNotifications = { scope.launch { data.setNotifications(it) } },
+                        onNotifications = setNotifications,
                         onNotifyTime = { h, m -> scope.launch { data.setNotifyTime(h, m) } },
                         onRemindBefore = { scope.launch { data.setRemindBefore(it) } },
                         onColors = { scope.launch { data.setColors(it) } },
