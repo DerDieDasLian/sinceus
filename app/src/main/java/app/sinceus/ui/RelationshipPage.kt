@@ -420,22 +420,6 @@ internal fun RelationshipPage(
     }
 }
 
-/** Auswahl des Verkehrsmittels, in der Beziehungsseite und in der Einrichtung */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun TravelChips(selected: Travel, onPick: (Travel) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Travel.entries.forEach { t ->
-            FilterChip(
-                selected = selected == t,
-                onClick = { onPick(t) },
-                label = { Text(stringResource(t.title)) },
-                leadingIcon = { Icon(t.icon, null, Modifier.size(18.dp)) },
-            )
-        }
-    }
-}
-
 /** Farbwahl einer Beziehung: automatisch oder eine der festen Farben */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
