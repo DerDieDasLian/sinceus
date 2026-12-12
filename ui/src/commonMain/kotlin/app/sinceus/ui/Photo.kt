@@ -1,7 +1,5 @@
 package app.sinceus.ui
 
-import app.sinceus.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -30,8 +28,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,12 +51,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import app.sinceus.data.DEFAULT_FOCUS_Y
 import app.sinceus.data.LoveSettings
-import java.io.File
-import kotlinx.coroutines.delay
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.adjust_crop
+import app.sinceus.ui.res.cancel
+import app.sinceus.ui.res.done
+import app.sinceus.ui.res.editor_hint
+import app.sinceus.ui.res.other_photo
+import app.sinceus.ui.res.reset
+import app.sinceus.ui.res.your_photo
+import coil3.compose.AsyncImage
 import kotlin.math.max
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.stringResource
 
 /** Höhe des Titelbilds: 60 % des Bildschirms, damit Hochformat-Fotos gut passen. */
 @Composable
@@ -86,8 +92,8 @@ fun CouplePhoto(
     Box(modifier.clipToBounds()) {
         if (path != null) {
             AsyncImage(
-                model = File(path),
-                contentDescription = stringResource(R.string.your_photo),
+                model = path,
+                contentDescription = stringResource(Res.string.your_photo),
                 contentScale = ContentScale.Crop,
                 alignment = BiasAlignment(fx, fy),
                 onSuccess = { onImageSize(it.painter.intrinsicSize) },
@@ -141,8 +147,8 @@ fun HeroPhoto(all: LoveSettings, modifier: Modifier = Modifier) {
             CouplePhoto(settings, Modifier.fillMaxSize())
         } else {
             AsyncImage(
-                model = File(slide),
-                contentDescription = stringResource(R.string.your_photo),
+                model = slide,
+                contentDescription = stringResource(Res.string.your_photo),
                 contentScale = ContentScale.Crop,
                 alignment = BiasAlignment(0f, DEFAULT_FOCUS_Y),
                 modifier = Modifier.fillMaxSize(),
@@ -237,13 +243,13 @@ fun PhotoEditorScreen(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Rounded.OpenWith, null, tint = Color.White.copy(alpha = 0.8f))
                 Text(
-                    stringResource(R.string.adjust_crop),
+                    stringResource(Res.string.adjust_crop),
                     style = MaterialTheme.typography.titleLarge,
                     color = Color.White,
                     modifier = Modifier.padding(top = 8.dp),
                 )
                 Text(
-                    stringResource(R.string.editor_hint),
+                    stringResource(Res.string.editor_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.7f),
                     textAlign = TextAlign.Center,
@@ -252,12 +258,12 @@ fun PhotoEditorScreen(
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton(onClick = onPickOther) { Text(stringResource(R.string.other_photo), color = Color.White) }
+                    OutlinedButton(onClick = onPickOther) { Text(stringResource(Res.string.other_photo), color = Color.White) }
                     OutlinedButton(onClick = {
                         fx = 0f
                         fy = DEFAULT_FOCUS_Y
                         zoom = 1f
-                    }) { Text(stringResource(R.string.reset), color = Color.White) }
+                    }) { Text(stringResource(Res.string.reset), color = Color.White) }
                 }
                 Row(
                     Modifier
@@ -266,10 +272,10 @@ fun PhotoEditorScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     TextButton(onClick = onCancel, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.cancel), color = Color.White)
+                        Text(stringResource(Res.string.cancel), color = Color.White)
                     }
                     Button(onClick = { onSave(fx, fy, zoom) }, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.done))
+                        Text(stringResource(Res.string.done))
                     }
                 }
             }

@@ -59,16 +59,23 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import app.sinceus.R
 import app.sinceus.data.PhotoFrame
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.adjust_crop
+import app.sinceus.ui.res.cancel
+import app.sinceus.ui.res.close
+import app.sinceus.ui.res.done
+import app.sinceus.ui.res.editor_hint
+import app.sinceus.ui.res.moment_crop_pick
+import app.sinceus.ui.res.moment_photo_position
+import app.sinceus.ui.res.reset
 import coil3.compose.AsyncImage
 import kotlin.math.max
+import org.jetbrains.compose.resources.stringResource
 
 /** Seitenverhältnis der Fotos in der Zeitleiste; danach richtet sich auch der Editor */
 const val MOMENT_PHOTO_RATIO = 16f / 10f
@@ -113,7 +120,7 @@ fun FramedPhoto(
 fun PhotoViewer(photos: List<Any>, start: Int, onClose: () -> Unit) {
     Dialog(
         onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        properties = fullScreenDialog(),
     ) {
         val pager = rememberPagerState(initialPage = start.coerceIn(0, (photos.size - 1).coerceAtLeast(0))) { photos.size }
         var zoomed by remember { mutableStateOf(false) }
@@ -142,11 +149,11 @@ fun PhotoViewer(photos: List<Any>, start: Int, onClose: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.close), tint = Color.White)
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.close), tint = Color.White)
                 }
                 if (photos.size > 1) {
                     Text(
-                        stringResource(R.string.moment_photo_position, pager.currentPage + 1, photos.size),
+                        stringResource(Res.string.moment_photo_position, pager.currentPage + 1, photos.size),
                         style = MaterialTheme.typography.titleSmall,
                         color = Color.White,
                         modifier = Modifier.padding(start = 4.dp),
@@ -260,7 +267,7 @@ fun PhotoFrameEditor(
 
     Dialog(
         onDismissRequest = onCancel,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        properties = fullScreenDialog(),
     ) {
         Column(
             Modifier
@@ -273,13 +280,13 @@ fun PhotoFrameEditor(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(Icons.Rounded.OpenWith, null, tint = Color.White.copy(alpha = 0.8f))
                 Text(
-                    stringResource(R.string.adjust_crop),
+                    stringResource(Res.string.adjust_crop),
                     style = MaterialTheme.typography.titleLarge,
                     color = Color.White,
                     modifier = Modifier.padding(top = 8.dp),
                 )
                 Text(
-                    stringResource(R.string.editor_hint),
+                    stringResource(Res.string.editor_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.7f),
                     textAlign = TextAlign.Center,
@@ -324,7 +331,7 @@ fun PhotoFrameEditor(
                         modifier = Modifier.padding(horizontal = 16.dp),
                     ) {
                         itemsIndexed(photos, key = { _, item -> item }) { i, item ->
-                            val position = stringResource(R.string.moment_photo_position, i + 1, photos.size)
+                            val position = stringResource(Res.string.moment_photo_position, i + 1, photos.size)
                             FramedPhoto(
                                 model = models[i],
                                 frame = current[item],
@@ -340,7 +347,7 @@ fun PhotoFrameEditor(
                         }
                     }
                     Text(
-                        stringResource(R.string.moment_crop_pick),
+                        stringResource(Res.string.moment_crop_pick),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.7f),
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
@@ -354,13 +361,13 @@ fun PhotoFrameEditor(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     OutlinedButton(onClick = { set(PhotoFrame.CENTER) }, enabled = frame != PhotoFrame.CENTER) {
-                        Text(stringResource(R.string.reset), color = Color.White)
+                        Text(stringResource(Res.string.reset), color = Color.White)
                     }
                     TextButton(onClick = onCancel, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.cancel), color = Color.White)
+                        Text(stringResource(Res.string.cancel), color = Color.White)
                     }
                     Button(onClick = { onDone(PhotoFrame.decodeMap(edited)) }, modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.done))
+                        Text(stringResource(Res.string.done))
                     }
                 }
             }
