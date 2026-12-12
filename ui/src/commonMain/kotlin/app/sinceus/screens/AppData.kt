@@ -4,10 +4,14 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import app.sinceus.data.BackupCodec
 import app.sinceus.data.BackupReader
+import app.sinceus.data.DEFAULT_FOCUS_Y
 import app.sinceus.data.LoveStore
+import app.sinceus.data.MAX_SLIDES
 import app.sinceus.data.Moment
 import app.sinceus.data.MomentCodec
+import app.sinceus.data.PathListCodec
 import app.sinceus.data.PhotoFrame
+import app.sinceus.data.RelationPhoto
 import app.sinceus.data.StoreKeys
 import app.sinceus.data.ZipReader
 import app.sinceus.data.nowMillis
@@ -104,6 +108,84 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
 
     private fun deleteCouplePhotos() {
         runCatching { fs.list(folder(BackupReader.PHOTOS)).forEach { fs.delete(it, mustExist = false) } }
+    }
+
+    /** Kopiert eine Datei aus der Fotoauswahl in [folderName], null = ging nicht */
+    private fun copyIn(path: String, folderName: String, name: String): String? {
+        val target = folder(folderName) / name
+        return runCatching { fs.copy(path.toPath(), target) }.getOrNull()?.let { target.toString() }
+    }
+
+    /** Foto für alle ([target] null) oder für eine Beziehung */
+    suspend fun setPhotoFor(target: String?, path: String) {
+        if (target == null) return setPhoto(path)
+        val file = withContext(Dispatchers.IO) { copyIn(path, BackupReader.SLIDES, "relation_${nowMillis()}.jpg") } ?: return
+        val old = current().relationPhotos[target]?.path
+        editRelationPhotos { map ->
+            map + (target to (map[target]?.copy(path = file, focusX = 0f, focusY = DEFAULT_FOCUS_Y, zoom = 1f) ?: RelationPhoto(file)))
+        }
+        old?.let(::delete)
+    }
+
+    /** Weitere Fotos für die Diashow, für alle oder für eine Beziehung mit eigenem Foto */
+    suspend fun addSlides(paths: List<String>, target: String?) {
+        val now = current()
+        val have = if (target == null) now.slides.size else (now.relationPhotos[target] ?: return).slides.size
+        val room = MAX_SLIDES - have
+        if (room <= 0 || paths.isEmpty()) return
+        val stamp = nowMillis()
+        val prefix = if (target == null) "slide" else "relation_slide"
+        val added = withContext(Dispatchers.IO) {
+            paths.take(room).mapIndexedNotNull { i, path -> copyIn(path, BackupReader.SLIDES, "${prefix}_${stamp}_$i.jpg") }
+        }
+        if (target == null) {
+            dataStore.edit { prefs ->
+                prefs[StoreKeys.slides] = PathListCodec.encode(PathListCodec.decode(prefs[StoreKeys.slides]) + added)
+            }
+        } else {
+            editRelationPhotos { map ->
+                val r = map[target] ?: return@editRelationPhotos map
+                map + (target to r.copy(slides = (r.slides + added).take(MAX_SLIDES)))
+            }
+        }
+    }
+
+    suspend fun removeSlide(path: String, target: String?) {
+        if (target == null) {
+            dataStore.edit { prefs ->
+                prefs[StoreKeys.slides] = PathListCodec.encode(PathListCodec.decode(prefs[StoreKeys.slides]) - path)
+            }
+        } else {
+            editRelationPhotos { map ->
+                val r = map[target] ?: return@editRelationPhotos map
+                map + (target to r.copy(slides = r.slides - path))
+            }
+        }
+        delete(path)
+    }
+
+    /** Beziehung nutzt wieder das Foto für alle; ihr eigenes Foto und ihre Diashow werden gelöscht */
+    suspend fun removeRelationPhoto(target: String) {
+        val old = current().relationPhotos[target] ?: return
+        editRelationPhotos { it - target }
+        (listOf(old.path) + old.slides).forEach(::delete)
+    }
+
+    /** Entfernt eine Beziehung (nie die letzte); ihre Momente gelten danach für alle */
+    suspend fun deleteRelationship(id: String) {
+        if (current().relationships.size <= 1) return
+        removeRelationPhoto(id)
+        deleteRelationshipData(id)
+    }
+
+    /** Löscht alle Daten und Fotos, danach startet die Einrichtung neu */
+    suspend fun resetAll() {
+        withContext(Dispatchers.IO) {
+            listOf(BackupReader.PHOTOS, BackupReader.SLIDES, BackupReader.MOMENTS).forEach { name ->
+                runCatching { fs.list(folder(name)).forEach { fs.delete(it, mustExist = false) } }
+            }
+        }
+        dataStore.edit { it.clear() }
     }
 
     suspend fun deleteMoment(id: String) {
