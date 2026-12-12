@@ -1,17 +1,14 @@
 package app.sinceus.data
 
-import android.content.Context
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import java.text.Normalizer
-import java.util.Locale
+import kotlin.concurrent.Volatile
 
 /**
  * Eingebaute Städteliste für die Fernbeziehung: alle Orte ab 15.000 Einwohnern aus GeoNames
  * (geonames.org, CC BY 4.0) mit Land und Zeitzone. Die Liste steckt in der App
- * (assets/cities.txt, gebaut von .github/scripts/cities.py), es wird nichts geladen.
+ * (app/src/main/assets/cities.txt, gebaut von .github/scripts/cities.py), es wird nichts geladen.
+ * Jede Plattform liest die Datei selbst und reicht ihren Text an [load].
  */
 object Places {
     /** Ein Ort: Name, Land (ISO-Code wie „RU“), Zeitzone und andere Namen, z. B. „München“ zu „Munich“ */
@@ -30,11 +27,9 @@ object Places {
     private var cache: List<Place>? = null
     private val lock = Mutex()
 
-    /** Lädt die Liste beim ersten Aufruf aus der App, danach aus dem Speicher */
-    suspend fun load(context: Context): List<Place> = cache ?: lock.withLock {
-        cache ?: withContext(Dispatchers.IO) {
-            context.applicationContext.assets.open("cities.txt").bufferedReader().useLines { parse(it) }
-        }.also { cache = it }
+    /** Lädt die Liste beim ersten Aufruf über [read] (Inhalt von cities.txt), danach aus dem Speicher */
+    suspend fun load(read: suspend () -> String): List<Place> = cache ?: lock.withLock {
+        cache ?: parse(read().lineSequence()).also { cache = it }
     }
 
     /** Liest das Format von cities.py: Kommentar, Zeile „Z“ mit allen Zeitzonen, dann ein Ort pro Zeile */
@@ -57,10 +52,7 @@ object Places {
     }
 
     /** Klein und ohne Akzente: „München“ wird „munchen“ */
-    fun fold(text: String): String =
-        Normalizer.normalize(text.trim().lowercase(Locale.ROOT), Normalizer.Form.NFD).replace(MARKS, "")
-
-    private val MARKS = Regex("\\p{Mn}+")
+    fun fold(text: String): String = withoutAccents(text.trim().lowercase())
 
     /**
      * Sucht Orte nach Namen. Orte, deren Name mit der Suche beginnt, kommen zuerst, sonst die größten.
@@ -86,14 +78,13 @@ object Places {
         return (starts + contains).take(limit)
     }
 
-    /** Alle Länder der Liste als ISO-Codes, nach dem Namen in [locale] sortiert */
-    fun countries(places: List<Place>, locale: Locale): List<String> =
-        places.mapTo(HashSet()) { it.country }.sortedBy { countryName(it, locale).lowercase(locale) }
+    /** Alle Länder der Liste als ISO-Codes, nach dem Namen in der Sprache [language] sortiert */
+    fun countries(places: List<Place>, language: String): List<String> =
+        places.mapTo(HashSet()) { it.country }.sortedBy { countryName(it, language).lowercase() }
 
-    /** Name eines Landes in der Sprache der App, z. B. „RU“ wird „Russland“ */
-    fun countryName(code: String, locale: Locale): String =
-        runCatching { Locale.Builder().setRegion(code).build().getDisplayCountry(locale) }.getOrNull()
-            ?.takeIf { it.isNotBlank() } ?: code
+    /** Name eines Landes in der Sprache [language] (z. B. „de“), „RU“ wird „Russland“ */
+    fun countryName(code: String, language: String): String =
+        runCatching { displayCountry(code, language) }.getOrNull()?.takeIf { it.isNotBlank() } ?: code
 
     /** Die Zeitzonen eines Landes, die mit der größten Stadt zuerst */
     fun zonesOf(places: List<Place>, country: String): List<Zone> =
@@ -103,3 +94,9 @@ object Places {
             .map { Zone(it.zone, it.name) }
             .toList()
 }
+
+/** Text ohne Akzente und andere Zeichen darüber: „München“ wird „Munchen“ */
+expect fun withoutAccents(text: String): String
+
+/** Name des Landes [code] (ISO, z. B. „RU“) in der Sprache [language] (z. B. „de“) */
+expect fun displayCountry(code: String, language: String): String
