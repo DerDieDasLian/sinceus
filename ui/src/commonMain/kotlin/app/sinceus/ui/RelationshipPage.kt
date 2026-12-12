@@ -330,7 +330,7 @@ fun RelationshipPage(
                         headlineContent = { Text(stringResource(Res.string.distance_meeting)) },
                         supportingContent = {
                             Text(
-                                draft.nextMeeting?.let(Texts::mediumDate) ?: stringResource(Res.string.not_set),
+                                draft.nextMeeting?.let(::mediumDate) ?: stringResource(Res.string.not_set),
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         },
