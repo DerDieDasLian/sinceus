@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.window.ComposeUIViewController
 import app.sinceus.data.FileSource
 import app.sinceus.data.ZipReader
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import platform.Foundation.NSDocumentDirectory
@@ -38,6 +39,7 @@ fun MainViewController(onPickBackup: () -> Unit): UIViewController =
  * Übernimmt die Sicherung unter [path] in die App und löscht die Datei danach. Ist es keine
  * Sicherung von Since Us, bleibt alles, wie es war, und ein Hinweis erscheint.
  */
+@OptIn(ExperimentalForeignApi::class)
 fun importBackup(path: String) {
     scope.launch {
         val ok = runCatching {
