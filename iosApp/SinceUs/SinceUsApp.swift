@@ -43,6 +43,10 @@ struct ContentView: View {
     var body: some View {
         ComposeView(onPickBackup: { picking = true }, onShareFile: { path in BackupFiles.share(path: path) })
             .ignoresSafeArea()
+            // Auf dem Mac ("Designed for iPad") blendet macOS sonst beim Hinfahren mit der Maus
+            // einen Streifen für die iPad-Statusleiste ein; auf dem iPhone bleibt sie wie gewohnt
+            .statusBarHidden(ProcessInfo.processInfo.isiOSAppOnMac)
+            .persistentSystemOverlays(ProcessInfo.processInfo.isiOSAppOnMac ? .hidden : .automatic)
             .fileImporter(isPresented: $picking, allowedContentTypes: [.zip, .data]) { result in
                 if case .success(let url) = result {
                     BackupFiles.importBackup(from: url)
