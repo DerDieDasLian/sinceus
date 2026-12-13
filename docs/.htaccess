@@ -20,7 +20,9 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 # Zwischenspeichern im Browser: Schrift lange, Bilder eine Woche, Stil und Skript kurz,
-# die Seiten selbst gar nicht, damit Änderungen sofort ankommen
+# die Seiten selbst gar nicht, damit Änderungen sofort ankommen.
+# Bei Änderungen an style.css oder site.js die Zahl hinter "?v=" in allen Seiten erhöhen,
+# sonst sehen Besucher:innen bis zu einer Stunde neue Seiten mit altem Stil.
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresDefault "access plus 1 hour"
