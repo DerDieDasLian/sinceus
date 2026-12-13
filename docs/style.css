@@ -367,3 +367,35 @@ html, body { overflow-x: clip; }
   .involve .icon { grid-row: span 2; margin: 0; }
   .involve h3 { margin: 0; }
 }
+
+/* Mehr Leben: Raster im Hero, schwebende Karten, farbige Flächen */
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 44px 44px; opacity: .45;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+          mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%); }
+.chip { animation: bob 6s ease-in-out infinite; }
+.chip.c2 { animation-delay: -3s; background: var(--butter); }
+.chip.c2 .dot { background: var(--surface); }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.tiles .card { transition: transform .25s ease; }
+.tiles .card:hover { transform: translateY(-4px); }
+#moments .wrap { background: var(--surface-2); border-radius: 40px; padding: 56px 48px; max-width: 1120px; }
+.demo { background: var(--rose); }
+.demo.share { background: var(--lilac); }
+.privacy .box { background: var(--peach); }
+.involve li:nth-child(1) .icon { background: var(--rose); }
+.involve li:nth-child(2) .icon { background: var(--butter); }
+.involve li:nth-child(3) .icon { background: var(--sky); }
+.involve li:nth-child(4) .icon { background: var(--sage); }
+.store:nth-child(1) .badge { background: var(--sage); color: var(--fg); }
+.store:nth-child(2) .badge { background: var(--sky); color: var(--fg); }
+.badge.later { background: var(--butter); color: var(--fg); box-shadow: none; }
+@media (prefers-color-scheme: dark) {
+  #moments .wrap { background: color-mix(in srgb, #b48cff 8%, var(--surface)); }
+  .privacy .box { background: color-mix(in srgb, #ffa36b 8%, var(--surface)); }
+  .demo { background: color-mix(in srgb, #ff8597 14%, var(--surface)); }
+  .demo.share { background: color-mix(in srgb, #b48cff 14%, var(--surface)); }
+  .chip.c2 { background: color-mix(in srgb, #ffd25a 18%, var(--surface-2)); }
+}
+@media (max-width: 640px) { #moments .wrap { border-radius: 28px; padding: 32px 22px; margin: 0 12px; } }
