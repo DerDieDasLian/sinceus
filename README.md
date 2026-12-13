@@ -96,7 +96,7 @@ The money is held by the nonprofit Open Source Europe. Working time is not paid 
 
 The GitHub version checks for a new release once a day, notifies you and installs it with one tap (can be turned off). It also works with [Obtainium](https://github.com/ImranR98/Obtainium). The three versions are signed differently, so switching between them requires uninstalling first.
 
-**iPhone:** an iPhone version is in the works ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)). A first test version via TestFlight is planned for early 2027, no fixed date yet. If you'd like to help with the Apple developer fee (99 euros a year), you can [support Since Us on Open Collective](https://opencollective.com/sinceus).
+**iPhone:** an iPhone version is in the works ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)). The first test version via TestFlight should be ready around December 16, 2026. I don't own an iPhone, so once it's live I'll need iPhone users to test it and report every bug or difference to the Android app. If you'd like to help with the Apple developer fee (99 euros a year), you can [support Since Us on Open Collective](https://opencollective.com/sinceus).
 
 Tip: if notifications arrive late, set *Settings → Apps → Since Us → Battery* to "Unrestricted".
 
