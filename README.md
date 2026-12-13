@@ -136,6 +136,8 @@ A few notes:
 
 ### Help test on Google Play
 
+The closed test is almost done. After that, Google reviews the app, and the launch on Google Play is planned for January 2027.
+
 Before Since Us can go live on Google Play, Google wants the app tested for 14 days by at least 12 people. Want to help? You need an Android phone and a Google account.
 
 1. Write to [contact@sinceus.de](mailto:contact@sinceus.de?subject=Since%20Us%20Google%20Play%20test) with the Google address (Gmail) you use on your phone.
