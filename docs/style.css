@@ -399,3 +399,49 @@ html, body { overflow-x: clip; }
   .chip.c2 { background: color-mix(in srgb, #ffd25a 18%, var(--surface-2)); }
 }
 @media (max-width: 640px) { #moments .wrap { border-radius: 28px; padding: 32px 22px; margin: 0 12px; } }
+
+/* Neuer Hero: Text in der Mitte, drei Handys als Fächer darunter */
+.hero { padding: 140px 0 40px; text-align: center; }
+.hero .wrap { display: block; }
+.hero-text { max-width: 760px; margin: 0 auto; }
+.hero p.lead { margin: 0 auto 30px; max-width: 580px; }
+.hero .cta { justify-content: center; }
+.glow { left: 50%; right: auto; top: 40%; transform: translateX(-50%); width: min(760px, 100%); }
+.fan { position: relative; height: 560px; max-width: 760px; margin: 64px auto 0; }
+.fan .phone { width: 250px; top: 0; left: 50%; }
+.fan .f-mid { z-index: 2; transform: translateX(-50%); }
+.fan .f-left { transform: translateX(-112%) translateY(56px) rotate(-9deg); }
+.fan .f-right { transform: translateX(12%) translateY(56px) rotate(9deg); }
+.fan .chip { text-align: left; }
+.fan .chip.c1 { left: 0; top: 300px; }
+.fan .chip.c2 { right: 0; left: auto; top: 90px; }
+.hero::after { -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 25%, #000 30%, transparent 75%);
+                       mask-image: radial-gradient(ellipse 60% 50% at 50% 25%, #000 30%, transparent 75%); }
+@media (max-width: 960px) {
+  .hero { padding-top: 112px; }
+  .fan { height: 440px; }
+  .fan .phone { width: 190px; }
+}
+@media (max-width: 640px) {
+  .fan { height: 340px; margin-top: 44px; }
+  .fan .phone { width: 140px; border-radius: 24px; padding: 6px; }
+  .fan .phone img { border-radius: 19px; }
+  .fan .f-left { transform: translateX(-108%) translateY(40px) rotate(-9deg); }
+  .fan .f-right { transform: translateX(8%) translateY(40px) rotate(9deg); }
+  .fan .chip.c1 { top: 250px; }
+  .fan .chip.c2 { top: 8px; }
+}
+
+/* Download als kräftiges Farbband */
+#download .dl-band { background: var(--hero-2); color: #fff; border-radius: 40px; padding: 56px 48px; max-width: 1120px; }
+.dl-band .head { text-align: center; margin: 0 auto 40px; }
+.dl-band .eyebrow { color: #ffd9dc; }
+.dl-band .head p { color: rgba(255, 255, 255, .8); }
+.dl-band .card { background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); color: #fff; }
+.dl-band .card p, .dl-band .store .more, .dl-band .store .wait { color: rgba(255, 255, 255, .78); }
+.dl-band .btn-accent { background: #fff; color: var(--hero-2); }
+.dl-band .btn-accent:hover { background: #ffd9dc; }
+.dl-band .btn-ghost { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5); }
+.dl-band .btn-ghost:hover { background: rgba(255, 255, 255, .1); }
+@media (prefers-color-scheme: dark) { #download .dl-band { background: #5a1422; } }
+@media (max-width: 640px) { #download .dl-band { border-radius: 28px; padding: 36px 20px; margin: 0 12px; } }
