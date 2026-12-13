@@ -191,6 +191,7 @@ import app.sinceus.ui.res.days_birthday_hint
 import app.sinceus.ui.res.delete_all
 import app.sinceus.ui.res.delete_all_summary
 import app.sinceus.ui.res.discreet
+import app.sinceus.ui.res.discreet_off
 import app.sinceus.ui.res.discreet_summary
 import app.sinceus.ui.res.distance_meeting
 import app.sinceus.ui.res.distance_mode
@@ -1472,10 +1473,15 @@ private fun Overview(
             stringResource(Res.string.settings_days_summary)
         },
         SettingsPage.Photo to photo,
-        SettingsPage.Privacy to listOfNotNull(
-            if (platform.appLock) stringResource(if (appLock) Res.string.app_lock_on else Res.string.app_lock_off) else null,
-            if (settings.discreet) stringResource(Res.string.discreet) else null,
-        ).joinToString(", "),
+        SettingsPage.Privacy to if (platform.appLock) {
+            listOfNotNull(
+                stringResource(if (appLock) Res.string.app_lock_on else Res.string.app_lock_off),
+                if (settings.discreet) stringResource(Res.string.discreet) else null,
+            ).joinToString(", ")
+        } else {
+            // Ohne App-Sperre (iPhone) sonst leere Zeile: Stand des diskreten Modus zeigen
+            stringResource(if (settings.discreet) Res.string.discreet else Res.string.discreet_off)
+        },
         SettingsPage.Notifications to when {
             !settings.notificationsEnabled -> stringResource(Res.string.notify_off)
             !notificationsAllowed -> stringResource(Res.string.notify_blocked)
