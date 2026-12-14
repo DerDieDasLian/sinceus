@@ -1,2 +1,3 @@
+• Umfrage zum Cloud-Abgleich: sinceus.de/umfrage
 • Unter der Haube: Die Einstellungen speichert jetzt der gemeinsame Teil, den auch die kommende iPhone-Version nutzt. Für dich ändert sich nichts, alle Daten bleiben erhalten.
 • Über die App > Open-Source-Lizenzen: Neuer Hinweis, dass Since Us von Lian stammt. Kopien und veränderte Versionen müssen ihn behalten.

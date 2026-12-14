@@ -190,6 +190,9 @@ section[id] { scroll-margin-top: 80px; }
 .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
 .hero h1 { font: 700 clamp(2.8rem, 6.4vw, 5rem)/.98 var(--serif); margin: 0 0 22px; letter-spacing: -.035em; }
 .hero h1 em { font-style: normal; color: var(--accent); }
+.poll-note { display: inline-block; margin: 0 0 18px; padding: 8px 16px; border-radius: 999px; background: var(--accent-soft); color: var(--fg); text-decoration: none; font-size: .92rem; font-weight: 500; }
+.poll-note b { color: var(--accent); margin-left: 4px; }
+.poll-note:hover b { text-decoration: underline; }
 .hero p.lead { font-size: 1.18rem; color: var(--muted); max-width: 520px; margin: 0 0 30px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; font-weight: 600; text-decoration: none; transition: background .2s ease, color .2s ease; }

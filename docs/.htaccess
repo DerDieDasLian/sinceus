@@ -8,6 +8,9 @@ RewriteRule ^ https://sinceus.de%{REQUEST_URI} [L,R=301]
 
 ErrorDocument 404 /404.html
 
+# Kurze Links zur Umfrage (Discussion #168), z. B. für die Update-Notiz in der App
+RewriteRule ^(poll|umfrage)/?$ https://github.com/DerDieDasLian/sinceus/discussions/168 [L,R=302]
+
 # Sicherheits-Header: nur HTTPS, keine Einbettung in fremde Seiten, nur eigene Inhalte laden.
 # Die Seite hat kleine Skripte und Stile direkt im HTML, deshalb 'unsafe-inline'.
 <IfModule mod_headers.c>
