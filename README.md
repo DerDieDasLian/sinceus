@@ -13,6 +13,8 @@ Counts how long you have been together and reminds you of every special day.
 [![Open Collective](https://img.shields.io/opencollective/all/sinceus?label=Open%20Collective)](https://opencollective.com/sinceus)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
+> **Poll until January 31, 2027:** Would you use a separate Since Us app with easy, end-to-end encrypted sync, free for everyone? [Vote here](https://github.com/DerDieDasLian/sinceus/discussions/168) or write to contact@sinceus.de.
+
 [Website](https://sinceus.de/) · [Download](#download) · [Help translate](#help-translate) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Scope](SCOPE.md) · [Support](#support-the-project)
 
 <a href="#download"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-download-dark.png"><img src=".github/readme/btn-download-light.png" width="150" alt="Download"></picture></a>&nbsp;&nbsp;<a href="#support-the-project"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-support-dark.png"><img src=".github/readme/btn-support-light.png" width="222" alt="Support the project"></picture></a>
