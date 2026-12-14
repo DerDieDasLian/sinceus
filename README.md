@@ -189,4 +189,4 @@ Still, I'm only one person doing all of this in my free time, so now and then a 
 
 ## License
 
-[GNU General Public License v3.0 or later](LICENSE)
+[GNU General Public License v3.0 or later](LICENSE), with an [additional attribution term](NOTICE.md) under section 7(b): copies and modified versions keep the line "Based on Since Us by Lian" with a link to this repository.
