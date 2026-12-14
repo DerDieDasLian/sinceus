@@ -115,6 +115,7 @@
     <string name="version">Version</string>
     <string name="licenses">Open-Source-Lizenzen</string>
     <string name="licenses_app">Since Us ist freie Software unter der GNU General Public License 3.0 oder neuer. Der Quellcode liegt auf GitHub:</string>
+    <string name="licenses_origin">Since Us wird von Lian entwickelt. Kopien und veränderte Versionen müssen den Hinweis „Based on Since Us by Lian“ mit Link zum ursprünglichen Quellcode behalten (Zusatzbedingung nach Abschnitt 7(b) der Lizenz):</string>
     <string name="licenses_libraries">Verwendete Bibliotheken</string>
     <string name="licenses_show_text">Apache License 2.0 anzeigen</string>
     <string name="licenses_hide_text">Lizenztext ausblenden</string>
