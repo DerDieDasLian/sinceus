@@ -1,2 +1,3 @@
 • Unter der Haube: Die Einstellungen speichert jetzt der gemeinsame Teil, den auch die kommende iPhone-Version nutzt. Für dich ändert sich nichts, alle Daten bleiben erhalten.
+• Über die App > Open-Source-Lizenzen: Neuer Hinweis, dass Since Us von Lian stammt. Kopien und veränderte Versionen müssen ihn behalten.
 • Chinesisch: Der Datenschutz-Hinweis in der GitHub-Version sagt jetzt richtig, dass nur nach Updates gesucht wird.

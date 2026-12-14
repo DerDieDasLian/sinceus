@@ -1,2 +1,3 @@
 • Under the hood: settings are now saved by the shared part the upcoming iPhone version uses too. Nothing changes for you, all your data stays.
+• About > Open source licenses: new note that Since Us is made by Lian. Copies and modified versions must keep it.
 • Chinese: the privacy note in the GitHub version now correctly says it only checks for updates.

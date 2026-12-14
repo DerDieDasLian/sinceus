@@ -37,7 +37,7 @@ Every feature, fix and reply here comes from one person who really cares about t
 
 ## Why Since Us
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/why-dark.png"><img src=".github/readme/why-light.png" width="880" alt="Why Since Us: poly friendly, queer at its core, private by design (no account, no server, no tracking), free forever (no ads, no subscription, no premium version), open source under the GPL, and available in English, German, Spanish, Italian, Dutch, Belarusian and Chinese with more on the way."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/why-dark.png"><img src=".github/readme/why-light.png" width="880" alt="Why Since Us: poly friendly, queer at its core, private by design (no account, no server, no tracking), free forever (no ads, no subscription, no premium version), open source under the GPL, and available in nine languages with more on the way."></picture>
 
 **A promise, and an honest note:** Since Us on Android has no internet access in the F-Droid and Google Play versions (the GitHub version only checks for updates), and that will stay that way. The planned iPhone version may need the internet to sync with storage you run yourself, encrypted and only if you turn it on, because folder sync is hard on iPhones. More in [SCOPE.md](SCOPE.md#an-honest-note-about-the-iphone-version).
 
@@ -65,23 +65,28 @@ The money is held by the nonprofit Open Source Europe. Working time is not paid 
 
 ## Features
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/features-dark.png"><img src=".github/readme/features-light.png" width="880" alt="What Since Us can do: live counter, reminders, moments, your photos, widgets, poly mode, sync without a server, backup, and your style with light and dark mode, color themes, fonts and seven languages."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/features-dark.png"><img src=".github/readme/features-light.png" width="880" alt="What Since Us can do: live counter, reminders, moments (timeline, calendar, photo book), your photos, widgets, poly mode, sync without a server, backup with optional password, and your style with light and dark mode, color themes, fonts and nine languages."></picture>
 
 <details>
 <summary><b>All features in detail</b></summary>
 
 - Days, weeks, months and hours together, plus a live counter down to the second
 - Your own photo with adjustable framing, or one of several backgrounds, plus an optional slideshow with more photos
-- Notifications on monthly and yearly anniversaries, every 100 days, fun numbers like 222 and every 50 weeks, at a time you choose
-- Upcoming special days with a countdown
-- Moments: a timeline of important moments with note, photo and yearly reminder (can be hidden)
-- Two home screen widgets: a love card with your names and days together, and a compact counter in Material You colors
+- Notifications on monthly and yearly anniversaries, birthdays, every 100 days, fun numbers like 222 and every 50 weeks, at a time you choose
+- Upcoming special days with a countdown, and confetti on your anniversary
+- Moments: note, place, tags and as many photos as you like, for one day or several (a vacation, for example), as a timeline or a calendar, with a yearly reminder
+- Save your moments as a photo book (PDF), protected with a password if you like
+- A year in review to swipe through on your anniversary, for earlier years too (can be turned off)
+- Home screen widgets: a love card with your names and days together, a countdown, a daily memory with a photo and a compact counter
+- Share your days, the live counter or a single moment as a picture for your status or story
+- Long distance: counts down to your next meeting and shows the time at the other place, with a built-in list of about 34,000 cities
 - Guided setup, optional start time, one-tap "delete all data"
-- Backup as a file (all data and photos) to move to a new phone, without internet
+- Backup as a file (all data and photos) to move to a new phone, without internet, protected with a password if you like
 - Sync between phones without a server: pair once with a QR code, then send each other an encrypted file (AES-256-GCM) that opens right in the app and only on your paired phones. Or let it happen by itself through a folder that another app keeps in sync, also with several devices per person, while Since Us itself stays offline
-- Light and dark mode, English, German, Spanish, Italian, Dutch, Russian, Belarusian, Japanese and Chinese (more on the way), language can be changed right in the app
-- No account, no ads, no tracking, all data stays on the device
-- Poly mode: more than two people and several relationships, each with its own date, special days and reminders, plus a discreet mode with initials only
+- Light and dark mode, color themes, your own color or the colors of your wallpaper, several fonts
+- English, German, Spanish, Italian, Dutch, Russian, Belarusian, Japanese and Chinese (more on the way), language can be changed right in the app
+- No account, no ads, no tracking, all data stays on the device, optional app lock with fingerprint or PIN
+- Poly mode: more than two people and several relationships, each with its own date, color, photo, special days and reminders, plus a discreet mode with initials only
 - For every kind of love, no matter who you are, whom you love or how many of you there are, with a little rainbow decoration in Pride Month (June)
 
 </details>
@@ -91,10 +96,14 @@ The money is held by the nonprofit Open Source Europe. Working time is not paid 
 <p align="center">
 <a href="https://github.com/DerDieDasLian/sinceus/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-github-dark.png"><img src=".github/readme/dl-github-light.png" width="270" alt="GitHub: updates right in the app, also works with Obtainium. Latest release"></picture></a>
 <a href="https://f-droid.org/packages/app.sinceus/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-fdroid-dark.png"><img src=".github/readme/dl-fdroid-light.png" width="270" alt="F-Droid: built from source by F-Droid, no internet access. Get it on F-Droid"></picture></a>
-<a href="#help-test-on-google-play"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-play-dark.png"><img src=".github/readme/dl-play-light.png" width="270" alt="Google Play: closed test right now, testers are very welcome. Help test"></picture></a>
+<a href="#google-play"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-play-dark.png"><img src=".github/readme/dl-play-light.png" width="270" alt="Google Play: launch planned for January 2027, after Google's review. More info"></picture></a>
 </p>
 
 The GitHub version checks for a new release once a day, notifies you and installs it with one tap (can be turned off). It also works with [Obtainium](https://github.com/ImranR98/Obtainium). The three versions are signed differently, so switching between them requires uninstalling first.
+
+### Google Play
+
+The 14-day closed test with at least 12 testers is almost done, thank you to everyone who helped! After that, Google reviews the app, and the launch on Google Play is planned for January 2027.
 
 **iPhone:** an iPhone version is in the works ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)). The first test version via TestFlight should be ready around December 16, 2026. I don't own an iPhone, so once it's live I'll need iPhone users to test it and report every bug or difference to the Android app. If you'd like to help with the Apple developer fee (99 euros a year), you can [support Since Us on Open Collective](https://opencollective.com/sinceus).
 
@@ -134,18 +143,6 @@ A few notes:
 - Found a wrong or awkward text in the app? Fix it right on Weblate, or open an [issue](https://github.com/DerDieDasLian/sinceus/issues/new/choose).
 - Something unclear in the English text? Leave a comment on Weblate or open an [issue](https://github.com/DerDieDasLian/sinceus/issues/new/choose).
 
-### Help test on Google Play
-
-The closed test is almost done. After that, Google reviews the app, and the launch on Google Play is planned for January 2027.
-
-Before Since Us can go live on Google Play, Google wants the app tested for 14 days by at least 12 people. Want to help? You need an Android phone and a Google account.
-
-1. Write to [contact@sinceus.de](mailto:contact@sinceus.de?subject=Since%20Us%20Google%20Play%20test) with the Google address (Gmail) you use on your phone.
-2. You get a link to join the test and install Since Us from Google Play.
-3. Keep the app installed for 14 days and open it now and then. Feedback is welcome, but not required.
-
-Your address is only used to add you to the test.
-
 ## For developers
 
 <details>
@@ -166,21 +163,23 @@ Tests, screenshots and store graphics: `./gradlew testGithubDebugUnitTest` (outp
 - **Signing:** create `keystore.properties` (not committed) with `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. Without it, release builds stay unsigned (this is what F-Droid expects). In GitHub Actions the secrets `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS` and `UPLOAD_KEY_PASSWORD` are used.
 - **Releases are made on purpose:** changes collect on the default branch until a release is started by hand (Actions > Release > Run workflow, type `auto`, `patch`, `minor` or `major`; `auto` honors `[minor]`/`[major]` in commit messages). The workflow bumps the version, checks that `fastlane/metadata/android/{de-DE,en-US}/changelogs/<versionCode>.txt` exist (at most 500 characters, shown in the app, on F-Droid and on GitHub), runs the tests, builds all variants, then commits the version, tags `v<versionName>` and publishes the signed APK. F-Droid builds every new tag. Every app change adds a line to the notes for the next versionCode; the Build workflow warns while they are missing. Pull before working, since the release workflow pushes version commits.
 - **F-Droid** builds the `fdroid` variant from source; store texts and images are in `fastlane/`, a metadata template is in `fdroid/`.
-- **Website:** `docs/` (landing page and privacy policy) is published via GitHub Pages and can be copied to any static web server.
+- **Website:** `docs/` (landing page, privacy policy, legal notice and time zone page) is uploaded to [sinceus.de](https://sinceus.de/) on every push to the default branch. It is plain HTML and CSS and works on any static web server.
 
 ### Tech
 
 Kotlin, Jetpack Compose (Material 3), Glance widgets, DataStore, Coil. Minimum Android 8.0.
 
+The project has three modules: `app` (the Android app), `shared` (data models, calculations, backup and sync formats, written with Kotlin Multiplatform so they also run on the iPhone) and `ui` (screens moving to Compose Multiplatform). The iPhone app lives in `iosApp/` and is built with Xcode. Shared tests: `./gradlew :shared:jvmTest`.
+
 ### Third-party libraries
 
-Since Us uses Android Jetpack (AndroidX, Jetpack Compose, Material 3, Glance, DataStore), Kotlin and kotlinx.coroutines, Coil, Okio, Guava ListenableFuture, Accompanist, JSpecify, Material Symbols, ZXing and ZXing Android Embedded (QR codes). All of them are licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The app lists them under *Settings → Open source licenses*.
+Since Us uses Android Jetpack (AndroidX, Jetpack Compose, Material 3, Glance, DataStore), Compose Multiplatform, Kotlin, kotlinx.coroutines, kotlinx.serialization and kotlinx-datetime, Coil, Okio, Guava ListenableFuture, Accompanist, JSpecify, Material Symbols, ZXing and ZXing Android Embedded (QR codes). All of them are licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Password protection uses [Bouncy Castle](https://www.bouncycastle.org/) (MIT-style Bouncy Castle License). The app lists them under *Settings → Open source licenses*.
 
 </details>
 
 ## Website
 
-[sinceus.de](https://sinceus.de/), with the privacy policy in [English](docs/privacy-en.html) and [German](docs/privacy-de.html).
+[sinceus.de](https://sinceus.de/) in English and German, with the privacy policy in [English](https://sinceus.de/privacy-en.html) and [German](https://sinceus.de/privacy-de.html).
 
 ## How this app was made
 
@@ -190,4 +189,4 @@ Still, I'm only one person doing all of this in my free time, so now and then a 
 
 ## License
 
-[GNU General Public License v3.0 or later](LICENSE)
+[GNU General Public License v3.0 or later](LICENSE), with an [additional attribution term](NOTICE.md) under section 7(b): copies and modified versions keep the line "Based on Since Us by Lian" with a link to this repository.
