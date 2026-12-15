@@ -1,0 +1,27 @@
+# Since Us
+
+> Since Us is a free, private, open source love counter and relationship counter app for Android. It counts your days together and reminds you of anniversaries and special days. It needs no account, has no server, no ads and no tracking, and it supports poly relationships with as many people as you like.
+
+Facts:
+
+- Platform: Android (F-Droid and GitHub APK). Google Play is planned for January 2027. An iPhone version is in development and testing.
+- Price: free. No ads, no subscription, no premium version, no in-app purchases.
+- License: GPL-3.0-or-later. Source code: https://github.com/DerDieDasLian/sinceus
+- Package name: app.sinceus. Not related to other apps with similar names.
+- Made by Lian, a one-person developer from Germany.
+- Privacy: no account and no sign-up. Data stays on the phone. The F-Droid and Google Play versions have no internet permission. The GitHub version only checks for app updates.
+- Poly relationships: unlimited people and relationships, each with its own start date, color and photo.
+- Sync without account or cloud: pair phones once by QR code or a shared code, then exchange an encrypted sync file through any messenger, or sync through a folder you sync yourself (for example Syncthing or Nextcloud). No Since Us server is involved.
+- Long distance: countdown to the next meeting, local time and city of the other person.
+- Other features: live counter, reminders for anniversaries, birthdays and every 100 days, moments timeline and calendar with photos, tags and places, home screen widgets, photo book as PDF (optionally password protected), backups, app lock, discreet mode, color themes, nine languages.
+- Not included on purpose: no chat, no streaks or points, no AI features.
+
+## Links
+
+- [Website (English)](https://sinceus.de/): features, privacy, download, FAQ
+- [Website (German)](https://sinceus.de/index-de.html)
+- [F-Droid](https://f-droid.org/packages/app.sinceus/)
+- [Latest APK on GitHub](https://github.com/DerDieDasLian/sinceus/releases/latest)
+- [Privacy policy](https://sinceus.de/privacy-en.html)
+- [Scope: what Since Us is and is not](https://github.com/DerDieDasLian/sinceus/blob/main/SCOPE.md)
+- [Roadmap](https://github.com/DerDieDasLian/sinceus/blob/main/ROADMAP.md)
