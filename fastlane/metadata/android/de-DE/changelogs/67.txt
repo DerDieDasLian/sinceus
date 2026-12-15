@@ -1,1 +1,2 @@
 • Unter der Haube: Startseite, Momente, Einrichtung und Einstellungen nutzen jetzt den gemeinsamen Teil, aus dem auch die kommende iPhone-Version gebaut wird. Für dich ändert sich nichts, alle Daten bleiben erhalten. Fällt dir trotzdem etwas Ungewohntes auf, melde es gern über Einstellungen > Hilfe und Feedback.
+• Besser lesbar und mit TalkBack bedienbar: mehr Kontrast im Jahresrückblick, auf der Live-Seite und beim Beziehungs-Umschalter. TalkBack sagt jetzt, was ausgewählt ist.
