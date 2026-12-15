@@ -116,6 +116,7 @@
     <string name="version">Version</string>
     <string name="licenses">Open source licenses</string>
     <string name="licenses_app">Since Us is free software under the GNU General Public License 3.0 or later. The source code is on GitHub:</string>
+    <string name="licenses_origin">Since Us is made by Lian. Copies and modified versions must keep the note \"Based on Since Us by Lian\" with a link to the original source code (additional term under section 7(b) of the license):</string>
     <string name="licenses_libraries">Libraries used</string>
     <string name="licenses_show_text">Show Apache License 2.0</string>
     <string name="licenses_hide_text">Hide license text</string>
