@@ -393,6 +393,7 @@ html, body { overflow-x: clip; }
 .involve li:nth-child(4) .icon { background: var(--sage); }
 .store:nth-child(1) .badge { background: var(--sage); color: var(--fg); }
 .store:nth-child(2) .badge { background: var(--sky); color: var(--fg); }
+.store:nth-child(3) .badge { background: var(--lilac); color: var(--fg); }
 .badge.later { background: var(--butter); color: var(--fg); box-shadow: none; }
 @media (prefers-color-scheme: dark) {
   #moments .wrap { background: color-mix(in srgb, #b48cff 8%, var(--surface)); }
