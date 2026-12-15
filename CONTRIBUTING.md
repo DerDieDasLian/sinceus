@@ -12,7 +12,7 @@ Please read [What Since Us is (and what it isn't)](SCOPE.md) first. Since Us is 
 - **Suggest an idea:** use the idea template and tell us why it would help.
 - **Accessibility:** if something is hard to use with TalkBack, large text or other settings, there is a template just for that.
 - **Translate:** Since Us is translated on [Weblate](https://hosted.weblate.org/engage/since-us/). Please don't send translations as pull requests, Weblate takes care of that.
-- **Test on Google Play:** see [Help test on Google Play](README.md#help-test-on-google-play).
+- **Test on iPhone:** the iPhone version needs testers, because I don't own an iPhone. Progress and the TestFlight link will be in [#53](https://github.com/DerDieDasLian/sinceus/issues/53).
 
 ## Pull requests
 

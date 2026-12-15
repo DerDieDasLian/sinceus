@@ -104,6 +104,18 @@ fun LicensesScreen(onBack: () -> Unit) {
                 modifier = Modifier.clickable { Feedback.openWeb(context, "https://github.com/${BuildConfig.GITHUB_REPO}") },
             )
             Text(
+                stringResource(R.string.licenses_origin),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            // Fester Link aufs Original, absichtlich nicht BuildConfig.GITHUB_REPO (Zusatzbedingung in NOTICE.md)
+            Text(
+                "github.com/DerDieDasLian/sinceus",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clickable { Feedback.openWeb(context, "https://github.com/DerDieDasLian/sinceus") },
+            )
+            Text(
                 stringResource(R.string.licenses_libraries),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 12.dp),
