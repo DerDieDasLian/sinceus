@@ -75,4 +75,7 @@
     <string name="delete_all">Supprimer toutes les données</string>
     <string name="delete_all_summary">Remise à zéro complète des paramètres de l\'appli</string>
     <string name="ob_notify_sub">L\'appli vous rappelle des anniversaires en mois et en années, et des nombres ronds comme 100, 200 ou 300 et les nombres à répétition comme 222.</string>
+    <string name="delete_all_text">Noms, dates, photos, moments et tous les paramètres seront supprimés ce cet appareil et l\'installation recommencera. Cette action est irréversible.</string>
+    <string name="your_names">Vos noms</string>
+    <string name="save">Enregistrer</string>
 </resources>
