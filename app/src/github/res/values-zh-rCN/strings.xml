@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_text">你们的名字、日期、照片和时光记录均保存在本设备上。此版本仅连接 GitHub 以检查新版本（可在设置中关闭）。没有跟踪，也没有广告。只有在保存备份、向已配对的手机发送同步文件，或使用 Android 备份（Google 备份）时，数据才会离开手机。</string>
+</resources>
