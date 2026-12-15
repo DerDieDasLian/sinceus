@@ -1,9 +1,18 @@
 name: Build
 
+# Reine Website- und Text-Änderungen brauchen keinen App-Build
 on:
   push:
     branches: ["**"]
+    paths-ignore:
+      - "docs/**"
+      - ".github/readme/**"
+      - "*.md"
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - ".github/readme/**"
+      - "*.md"
   workflow_dispatch:
 
 # Der Lauf darf das Repository nur lesen
