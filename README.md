@@ -98,7 +98,7 @@ The money is held by the nonprofit Open Source Europe. Working time is not paid 
 <p align="center">
 <a href="https://github.com/DerDieDasLian/sinceus/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-github-dark.png"><img src=".github/readme/dl-github-light.png" width="270" alt="GitHub: updates right in the app, also works with Obtainium. Latest release"></picture></a>
 <a href="https://f-droid.org/packages/app.sinceus/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-fdroid-dark.png"><img src=".github/readme/dl-fdroid-light.png" width="270" alt="F-Droid: built from source by F-Droid, no internet access. Get it on F-Droid"></picture></a>
-<a href="https://play.google.com/apps/testing/app.sinceus"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-play-dark.png"><img src=".github/readme/dl-play-light.png" width="270" alt="Google Play: open test, anyone can join. Official launch planned for January 2027. Join the test"></picture></a>
+<a href="https://play.google.com/apps/testing/app.sinceus"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-play-dark.png"><img src=".github/readme/dl-play-light.png" width="270" alt="Google Play: open test, anyone can join. Official launch planned for January 1, 2027, around 1 to 2 pm CET. Join the test"></picture></a>
 </p>
 
 The GitHub version checks for a new release once a day, notifies you and installs it with one tap (can be turned off). It also works with [Obtainium](https://github.com/ImranR98/Obtainium). The three versions are signed differently, so switching between them requires uninstalling first.
@@ -110,7 +110,7 @@ Since Us is in an open test on Google Play, and anyone can join:
 1. [Join the test](https://play.google.com/apps/testing/app.sinceus) with the Google account you use on your phone.
 2. Install Since Us from the [store page](https://play.google.com/store/apps/details?id=app.sinceus). Until the official launch, it doesn't show up in the Play Store search yet.
 
-The official launch on Google Play is planned for January 2027. Thank you to everyone who helped with the closed test!
+The official launch on Google Play is planned for January 1, 2027, around 1 to 2 pm CET. Thank you to everyone who helped with the closed test!
 
 **iPhone:** an iPhone version is in the works ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)). The first test version via TestFlight should be ready around December 16, 2026. I don't own an iPhone, so once it's live I'll need iPhone users to test it and report every bug or difference to the Android app. If you'd like to help with the Apple developer fee (99 euros a year), you can [support Since Us on Open Collective](https://opencollective.com/sinceus).
 
