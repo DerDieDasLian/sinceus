@@ -78,6 +78,7 @@ import app.sinceus.data.newId
 import app.sinceus.data.now
 import app.sinceus.data.plusDays
 import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.add_person
 import app.sinceus.ui.res.add_relationship
 import app.sinceus.ui.res.back
 import app.sinceus.ui.res.discard
@@ -103,6 +104,7 @@ import app.sinceus.ui.res.relationship_kind
 import app.sinceus.ui.res.relationship_label
 import app.sinceus.ui.res.relationship_label_hint
 import app.sinceus.ui.res.relationship_members
+import app.sinceus.ui.res.relationship_members_hint
 import app.sinceus.ui.res.relationship_notify
 import app.sinceus.ui.res.relationship_start_title
 import app.sinceus.ui.res.relationship_start_title_help
@@ -136,6 +138,8 @@ fun RelationshipPage(
     onWidget: (String) -> Unit,
     /** Neuen Menschen speichern, direkt von hier aus */
     onAddPerson: (Person) -> Unit = {},
+    /** Fenster zum Anlegen eines Menschen (liegt bei den Einstellungen); null = kein Knopf */
+    personDialog: (@Composable (person: Person, onDismiss: () -> Unit, onSave: (Person) -> Unit) -> Unit)? = null,
     onSave: (Relationship) -> Unit,
 ) {
     var draft by remember { mutableStateOf(relationship) }
@@ -192,10 +196,10 @@ fun RelationshipPage(
                             )
                         }
                         // Wer noch fehlt, kann gleich hier angelegt werden (sonst nur über Menschen)
-                        if (settings.people.size < MAX_PEOPLE) {
+                        if (personDialog != null && settings.people.size < MAX_PEOPLE) {
                             AssistChip(
                                 onClick = { newPerson = Person(newId(), "") },
-                                label = { Text(stringResource(R.string.add_person)) },
+                                label = { Text(stringResource(Res.string.add_person)) },
                                 leadingIcon = { Icon(Icons.Rounded.PersonAdd, null, Modifier.size(18.dp)) },
                             )
                         }
@@ -203,7 +207,7 @@ fun RelationshipPage(
                     // Sonst bleibt Speichern ohne Erklärung grau
                     if (draft.members.size < 2) {
                         Text(
-                            stringResource(R.string.relationship_members_hint),
+                            stringResource(Res.string.relationship_members_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -438,14 +442,9 @@ fun RelationshipPage(
         )
     }
 
+    val dialog = personDialog
     newPerson?.let { fresh ->
-        PersonDialog(
-            person = fresh,
-            isNew = true,
-            canDelete = false,
-            onDismiss = { newPerson = null },
-            onDelete = {},
-        ) {
+        if (dialog != null) dialog(fresh, { newPerson = null }) {
             onAddPerson(it)
             draft = draft.copy(members = draft.members + it.id)
             newPerson = null

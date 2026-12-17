@@ -298,6 +298,9 @@ fun SettingsScreen(
                 },
                 onWidget = onWidgetRelationship,
                 onAddPerson = onSavePerson,
+                personDialog = { person, onDismiss, onSave ->
+                    PersonDialog(person = person, isNew = true, canDelete = false, onDismiss = onDismiss, onDelete = {}, onSave = onSave)
+                },
             ) {
                 onSaveRelationship(it)
                 editing = null
