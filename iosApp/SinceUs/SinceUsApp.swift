@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import UserNotifications
 import SinceUsKit
 
 /*
@@ -8,10 +9,31 @@ import SinceUsKit
  */
 @main
 struct SinceUsApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
+    }
+}
+
+/** Zeigt Mitteilungen auch, während die App offen ist (z. B. die Testmitteilung) */
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .sound])
     }
 }
 
@@ -21,6 +43,10 @@ struct ContentView: View {
     var body: some View {
         ComposeView(onPickBackup: { picking = true }, onShareFile: { path in BackupFiles.share(path: path) })
             .ignoresSafeArea()
+            // Auf dem Mac ("Designed for iPad") blendet macOS sonst beim Hinfahren mit der Maus
+            // einen Streifen für die iPad-Statusleiste ein; auf dem iPhone bleibt sie wie gewohnt
+            .statusBarHidden(ProcessInfo.processInfo.isiOSAppOnMac)
+            .persistentSystemOverlays(ProcessInfo.processInfo.isiOSAppOnMac ? .hidden : .automatic)
             .fileImporter(isPresented: $picking, allowedContentTypes: [.zip, .data]) { result in
                 if case .success(let url) = result {
                     BackupFiles.importBackup(from: url)

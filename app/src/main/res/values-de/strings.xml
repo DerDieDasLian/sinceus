@@ -319,6 +319,7 @@
     <string name="relationship_widget">Im Widget zeigen</string>
     <string name="discreet">Diskreter Modus</string>
     <string name="discreet_summary">Widgets und Mitteilungen zeigen nur Anfangsbuchstaben</string>
+    <string name="discreet_off">Diskreter Modus aus</string>
     <string name="moment_for">Gehört zu</string>
     <plurals name="relationships_count">
         <item quantity="one">%1$s Beziehung</item>

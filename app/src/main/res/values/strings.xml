@@ -322,6 +322,7 @@
     <string name="relationship_widget">Show in widget</string>
     <string name="discreet">Discreet mode</string>
     <string name="discreet_summary">Widgets and notifications only show initials</string>
+    <string name="discreet_off">Discreet mode off</string>
     <string name="moment_for">Belongs to</string>
     <plurals name="relationships_count">
         <item quantity="one">%1$s relationship</item>
