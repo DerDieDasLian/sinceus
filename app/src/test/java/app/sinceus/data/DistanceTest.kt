@@ -7,8 +7,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
+import kotlin.time.Instant
 
 // JSON braucht die echte Android-Umgebung, daher Robolectric
 @RunWith(RobolectricTestRunner::class)
@@ -26,22 +26,22 @@ class DistanceTest {
 
     @Test
     fun offsetFollowsSummerTime() {
-        val berlin = ZoneId.of("Europe/Berlin")
-        val newYork = ZoneId.of("America/New_York")
+        val berlin = TimeZone.of("Europe/Berlin")
+        val newYork = TimeZone.of("America/New_York")
         // Im Sommer sechs Stunden, im Herbst kurz fünf, weil die USA später auf Winterzeit gehen
         assertEquals(-360, Distance.offsetMinutes(newYork, berlin, Instant.parse("2026-07-01T12:00:00Z")))
         assertEquals(-300, Distance.offsetMinutes(newYork, berlin, Instant.parse("2026-10-27T12:00:00Z")))
-        assertEquals(210, Distance.offsetMinutes(ZoneId.of("Asia/Kolkata"), berlin, Instant.parse("2026-07-01T12:00:00Z")))
+        assertEquals(210, Distance.offsetMinutes(TimeZone.of("Asia/Kolkata"), berlin, Instant.parse("2026-07-01T12:00:00Z")))
     }
 
     @Test
     fun utcLabelShowsTheOffset() {
         val summer = Instant.parse("2026-07-01T12:00:00Z")
-        assertEquals("UTC+5", Distance.utcLabel(ZoneId.of("Asia/Yekaterinburg"), summer))
-        assertEquals("UTC+2", Distance.utcLabel(ZoneId.of("Europe/Berlin"), summer))
-        assertEquals("UTC-2:30", Distance.utcLabel(ZoneId.of("America/St_Johns"), summer))
-        assertEquals("UTC+5:30", Distance.utcLabel(ZoneId.of("Asia/Kolkata"), summer))
-        assertEquals("UTC", Distance.utcLabel(ZoneId.of("UTC"), summer))
+        assertEquals("UTC+5", Distance.utcLabel(TimeZone.of("Asia/Yekaterinburg"), summer))
+        assertEquals("UTC+2", Distance.utcLabel(TimeZone.of("Europe/Berlin"), summer))
+        assertEquals("UTC-2:30", Distance.utcLabel(TimeZone.of("America/St_Johns"), summer))
+        assertEquals("UTC+5:30", Distance.utcLabel(TimeZone.of("Asia/Kolkata"), summer))
+        assertEquals("UTC", Distance.utcLabel(TimeZone.of("UTC"), summer))
     }
 
     @Test

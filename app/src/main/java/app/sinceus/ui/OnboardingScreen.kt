@@ -1,12 +1,5 @@
 package app.sinceus.ui
 
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material3.OutlinedButton
-import app.sinceus.R
-import app.sinceus.data.Texts
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
@@ -27,6 +20,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -34,13 +28,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
+import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Collections
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.OpenWith
+import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -49,8 +51,10 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,30 +68,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import app.sinceus.data.LoveSettings
-import app.sinceus.data.MAX_PEOPLE
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.PersonAdd
-import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.rounded.CardGiftcard
-import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Public
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.sinceus.R
 import app.sinceus.data.FunFacts
+import app.sinceus.data.LoveSettings
+import app.sinceus.data.MAX_PEOPLE
 import app.sinceus.data.Person
 import app.sinceus.data.Relationship
+import app.sinceus.data.Texts
 import app.sinceus.data.minusYears
 import app.sinceus.data.now
 import app.sinceus.data.ofUtcMillis
 import app.sinceus.data.plusDays
 import app.sinceus.data.toUtcMillis
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.birthday
+import app.sinceus.ui.res.distance_meeting
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
@@ -481,7 +484,7 @@ fun OnboardingScreen(
         current == "meet" -> DateDialog(
             settings.relationships.first().nextMeeting ?: LocalDate.now().plusDays(7),
             onDismiss = { pick = null },
-            title = R.string.distance_meeting,
+            title = Res.string.distance_meeting,
         ) {
             onSaveRelationship(settings.relationships.first().copy(nextMeeting = it))
             pick = null
@@ -492,7 +495,7 @@ fun OnboardingScreen(
                 DateDialog(
                     person.birthday ?: LocalDate.now().minusYears(25),
                     onDismiss = { pick = null },
-                    title = R.string.birthday,
+                    title = Res.string.birthday,
                 ) {
                     onSavePerson(person.copy(birthday = it))
                     pick = null
