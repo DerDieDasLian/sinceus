@@ -180,7 +180,11 @@ fun HomeScreen(
                         onShareYear = { ShareCard.shareYear(context, settings, it) },
                     )
                 }
-                HomePage.Live -> LiveScreen(settings, active = pager.currentPage == page)
+                HomePage.Live -> LiveScreen(
+                    settings,
+                    active = pager.currentPage == page,
+                    onShare = { s, day, text -> ShareCard.share(context, s, day, text) },
+                )
                 HomePage.Moments -> CompositionLocalProvider(LocalTagIcons provides settings.tagIcons) {
                     MomentsScreen(
                         settings,

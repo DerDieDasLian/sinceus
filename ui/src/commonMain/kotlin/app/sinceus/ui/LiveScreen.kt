@@ -1,6 +1,5 @@
 package app.sinceus.ui
 
-import androidx.annotation.PluralsRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -58,46 +57,58 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.sinceus.R
 import app.sinceus.data.LiveSpan
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.RelationKind
-import app.sinceus.data.Texts
 import app.sinceus.data.isAfter
 import app.sinceus.data.liveSpan
 import app.sinceus.data.now
-import app.sinceus.share.ShareCard
+import app.sinceus.data.nowMillis
 import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.days
+import app.sinceus.ui.res.hours
+import app.sinceus.ui.res.live_hint
 import app.sinceus.ui.res.live_together
 import app.sinceus.ui.res.live_until
+import app.sinceus.ui.res.minutes
+import app.sinceus.ui.res.months
+import app.sinceus.ui.res.seconds
+import app.sinceus.ui.res.share
+import app.sinceus.ui.res.share_text
+import app.sinceus.ui.res.years
 import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** So lange bleibt eine angetippte Gesamtzahl stehen */
 private const val FOCUS_MS = 4000L
 
-private data class LiveRow(val key: String, val value: Long, @PluralsRes val unit: Int, val total: Long)
+private data class LiveRow(val key: String, val value: Long, val unit: PluralStringResource, val total: Long)
 
 private fun LiveSpan.rows(): List<LiveRow> = buildList {
-    if (years > 0) add(LiveRow("y", years.toLong(), R.plurals.years, years.toLong()))
-    add(LiveRow("mo", months.toLong(), R.plurals.months, totalMonths))
-    add(LiveRow("d", days.toLong(), R.plurals.days, totalDays))
-    add(LiveRow("h", hours.toLong(), R.plurals.hours, totalHours))
-    add(LiveRow("mi", minutes.toLong(), R.plurals.minutes, totalMinutes))
-    add(LiveRow("s", seconds.toLong(), R.plurals.seconds, totalSeconds))
+    if (years > 0) add(LiveRow("y", years.toLong(), Res.plurals.years, years.toLong()))
+    add(LiveRow("mo", months.toLong(), Res.plurals.months, totalMonths))
+    add(LiveRow("d", days.toLong(), Res.plurals.days, totalDays))
+    add(LiveRow("h", hours.toLong(), Res.plurals.hours, totalHours))
+    add(LiveRow("mi", minutes.toLong(), Res.plurals.minutes, totalMinutes))
+    add(LiveRow("s", seconds.toLong(), Res.plurals.seconds, totalSeconds))
 }
 
 /** Sekundengenauer Live-Zähler auf eurem (weichgezeichneten) Foto. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun LiveScreen(all: LoveSettings, active: Boolean, now: LocalDateTime? = null) {
+fun LiveScreen(
+    all: LoveSettings,
+    active: Boolean,
+    now: LocalDateTime? = null,
+    onShare: (LoveSettings, LocalDate, String) -> Unit = { _, _, _ -> },
+) {
     // Bei „Alle“ lässt sich oben wählen, welche Beziehung live gezählt wird
     var shownId by rememberSaveable { mutableStateOf(all.relationships.first().id) }
     val settings = if (all.showAll) {
@@ -111,7 +122,7 @@ fun LiveScreen(all: LoveSettings, active: Boolean, now: LocalDateTime? = null) {
     LaunchedEffect(active, visible, now) {
         while (active && visible && now == null) {
             current = LocalDateTime.now()
-            delay(1000 - System.currentTimeMillis() % 1000)
+            delay(1000 - nowMillis() % 1000)
         }
     }
     val start = settings.startDateTime
@@ -125,16 +136,10 @@ fun LiveScreen(all: LoveSettings, active: Boolean, now: LocalDateTime? = null) {
             focused = null
         }
     }
-    val context = LocalContext.current
     // Teilen als Bild, mit den aktuellen Live-Werten als Begleittext
-    val shareLive = {
-        val text = context.getString(
-            R.string.share_text,
-            settings.names,
-            span.rows().filter { it.value > 0 }.joinToString(", ") { Texts.count(context, it.unit, it.value) },
-        )
-        ShareCard.share(context, settings, current.date, text)
-    }
+    val parts = span.rows().filter { it.value > 0 }.map { countText(it.unit, it.value) }
+    val shareText = stringResource(Res.string.share_text, settings.names, parts.joinToString(", "))
+    val shareLive = { onShare(settings, current.date, shareText) }
 
     Box(
         Modifier
@@ -185,7 +190,7 @@ fun LiveScreen(all: LoveSettings, active: Boolean, now: LocalDateTime? = null) {
                 // Weichzeichnen: die Schrift wird unsichtbar, nur ihr weicher Schatten bleibt stehen.
                 // Funktioniert auf allen Android-Versionen (Modifier.blur erst ab Android 12).
                 val soft by animateFloatAsState(if (dimmed) 1f else 0f, tween(350), label = "soft")
-                val text = Texts.count(context, row.unit, if (total) row.total else row.value)
+                val text = countText(row.unit, if (total) row.total else row.value)
                 AnimatedContent(
                     targetState = text,
                     transitionSpec = {
@@ -226,10 +231,10 @@ fun LiveScreen(all: LoveSettings, active: Boolean, now: LocalDateTime? = null) {
                 modifier = Modifier.padding(top = 32.dp),
             ) {
                 Icon(Icons.Rounded.IosShare, null, tint = Color.White, modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.share), color = Color.White, modifier = Modifier.padding(start = 8.dp))
+                Text(stringResource(Res.string.share), color = Color.White, modifier = Modifier.padding(start = 8.dp))
             }
             Text(
-                stringResource(R.string.live_hint),
+                stringResource(Res.string.live_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White.copy(alpha = 0.6f),
                 textAlign = TextAlign.Center,
@@ -241,7 +246,7 @@ fun LiveScreen(all: LoveSettings, active: Boolean, now: LocalDateTime? = null) {
 
 /** Langsam aufsteigende, halbtransparente Herzen im Hintergrund (auch im Momente-Tab, Issue #122). */
 @Composable
-internal fun FloatingHearts(tint: Color = LocalAccent.current.glow.copy(alpha = 0.16f)) {
+fun FloatingHearts(tint: Color = LocalAccent.current.glow.copy(alpha = 0.16f)) {
     // Reine Dekoration: mit "Animationen entfernen" am Handy fällt sie weg
     if (!animationsEnabled()) return
     val transition = rememberInfiniteTransition(label = "hearts")
