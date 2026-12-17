@@ -1,3 +1,3 @@
 • Behoben: Eine neue Beziehung ließ sich manchmal nicht speichern, und die App sagte nicht, warum. "Speichern" erklärt jetzt, was fehlt, ein Hinweis erscheint bei weniger als zwei Menschen, und neue Personen lassen sich direkt auf der Beziehungsseite hinzufügen. Wird das Startdatum vor eine frühere Phase gelegt, rückt diese mit.
 • Unter der Haube: Vieles nutzt jetzt den gemeinsamen Teil der kommenden iPhone-Version. Alle Daten bleiben.
-• Mehr Kontrast und bessere Ansagen für TalkBack.
+• Mehr Kontrast, klarere TalkBack-Ansagen.
