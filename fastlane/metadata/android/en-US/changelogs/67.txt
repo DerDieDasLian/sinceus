@@ -1,3 +1,1 @@
 • Fixed: a new relationship sometimes could not be saved, and the app did not say why. Tapping "Save" now explains what is missing, a hint shows when fewer than two people are selected, and you can add a new person right on the relationship page. If you move the start date before an earlier phase, the earlier phase now moves along.
-• Under the hood: much of the app now uses the shared part of the upcoming iPhone version. All data stays.
-• More contrast and clearer TalkBack announcements.
