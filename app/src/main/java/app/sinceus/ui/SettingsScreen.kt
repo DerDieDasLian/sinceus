@@ -297,6 +297,7 @@ fun SettingsScreen(
                     editing = null
                 },
                 onWidget = onWidgetRelationship,
+                onAddPerson = onSavePerson,
             ) {
                 onSaveRelationship(it)
                 editing = null
@@ -1439,7 +1440,7 @@ private fun Avatar(name: String) {
 
 /** Name, Pronomen und Geburtstag eines Menschen bearbeiten */
 @Composable
-private fun PersonDialog(
+internal fun PersonDialog(
     person: Person,
     isNew: Boolean,
     canDelete: Boolean,
