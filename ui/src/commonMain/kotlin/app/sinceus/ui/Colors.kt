@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import app.sinceus.data.LoveSettings
+import app.sinceus.data.Relationship
 import app.sinceus.data.monthValue
 import app.sinceus.ui.res.Res
 import app.sinceus.ui.res.colors_custom
@@ -262,3 +264,25 @@ fun Modifier.rainbow(): Modifier = graphicsLayer { compositingStrategy = Composi
 
 /** Gibt es Farben aus dem Hintergrundbild (Material You)? */
 internal expect fun systemColorsAvailable(): Boolean
+
+/**
+ * Farben der Beziehungen in der Übersicht, damit Linien und Karten zusammenpassen.
+ * Die ersten sechs sind die bisherigen automatischen Farben, die Reihenfolge darf sich nicht ändern.
+ */
+val RelationshipColors = listOf(
+    Color(0xFFFF8FA3),
+    Color(0xFFB39DDB),
+    Color(0xFF80CBC4),
+    Color(0xFFFFCC80),
+    Color(0xFF90CAF9),
+    Color(0xFFF48FB1),
+    Color(0xFFA5D6A7),
+    Color(0xFFE6EE9C),
+)
+
+/** Farbe einer Beziehung: die selbst gewählte oder eine nach der Reihenfolge */
+fun LoveSettings.colorOf(r: Relationship): Color {
+    // Eine neue Beziehung, die noch nicht gespeichert ist, kommt ans Ende
+    val index = r.color ?: relationships.indexOfFirst { it.id == r.id }.takeIf { it >= 0 } ?: relationships.size
+    return RelationshipColors[index % RelationshipColors.size]
+}
