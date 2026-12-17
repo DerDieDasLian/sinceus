@@ -4,7 +4,7 @@
 
 Facts:
 
-- Platform: Android (F-Droid and GitHub APK). Google Play is planned for January 2027. An iPhone version is in development and testing.
+- Platform: Android (F-Droid and GitHub APK). Google Play: open test, anyone can join at https://play.google.com/apps/testing/app.sinceus and then install from https://play.google.com/store/apps/details?id=app.sinceus. The official launch is planned for January 1, 2027, around 1 to 2 pm CET. An iPhone version is in development and testing.
 - Price: free. No ads, no subscription, no premium version, no in-app purchases.
 - License: GPL-3.0-or-later. Source code: https://github.com/DerDieDasLian/sinceus
 - Package name: app.sinceus. Not related to other apps with similar names.

@@ -12,7 +12,7 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 
 ## Soon
 
-- Launch on Google Play, planned for January 2027 (the closed test is almost done, then Google reviews the app)
+- Official launch on Google Play, planned for January 1, 2027, around 1 to 2 pm CET. Until then, anyone can [join the open test](https://play.google.com/apps/testing/app.sinceus)
 - More languages once they are (almost) complete on [Weblate](https://hosted.weblate.org/engage/since-us/): French is in progress
 - More reliable home screen widgets
 - An iOS version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)): work has started, the first test version via TestFlight should be ready around December 16, 2026. Testers with an iPhone are needed, because I don't own one. The first step moves calculations and storage into code that runs on Android and iPhone alike. A first iPhone preview opens a backup from the Android app and shows the counter, upcoming special days and your moments, without editing yet. The Apple developer fee is covered by voluntary support on [Open Collective](https://opencollective.com/sinceus). It starts with the same folder sync. Because iPhones have only a few folder sync apps, the iPhone version may later need the internet to sync with your own server ([why](SCOPE.md#an-honest-note-about-the-iphone-version)). The Android app stays offline
