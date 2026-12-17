@@ -66,8 +66,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.MAX_PEOPLE
-import app.sinceus.data.Person
 import app.sinceus.data.PeopleCodec
+import app.sinceus.data.Person
 import app.sinceus.data.RelationKind
 import app.sinceus.data.Relationship
 import app.sinceus.data.Travel
@@ -91,12 +91,15 @@ import app.sinceus.ui.res.distance_zone
 import app.sinceus.ui.res.distance_zone_none
 import app.sinceus.ui.res.edit_relationship
 import app.sinceus.ui.res.not_set
+import app.sinceus.ui.res.ok
 import app.sinceus.ui.res.rel_section_before
 import app.sinceus.ui.res.rel_section_general
 import app.sinceus.ui.res.relationship_before
+import app.sinceus.ui.res.relationship_before_hint
 import app.sinceus.ui.res.relationship_before_invalid
 import app.sinceus.ui.res.relationship_before_since
 import app.sinceus.ui.res.relationship_before_summary
+import app.sinceus.ui.res.relationship_cant_save
 import app.sinceus.ui.res.relationship_color
 import app.sinceus.ui.res.relationship_color_auto
 import app.sinceus.ui.res.relationship_color_number
@@ -147,6 +150,7 @@ fun RelationshipPage(
     var newPerson by remember { mutableStateOf<Person?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var askSave by remember { mutableStateOf(false) }
+    var showWhy by remember { mutableStateOf(false) }
     val canDelete = !isNew && settings.relationships.size > 1
     val valid = draft.members.size >= 2 && (draft.before == null || draft.earlier != null)
     val changed = draft != relationship
@@ -167,7 +171,13 @@ fun RelationshipPage(
                     }
                 },
                 actions = {
-                    TextButton(onClick = { onSave(draft) }, enabled = valid) { Text(stringResource(Res.string.save)) }
+                    // Immer antippbar: sonst bleibt der Knopf grau und niemand weiß, was fehlt
+                    TextButton(onClick = { if (valid) onSave(draft) else showWhy = true }) {
+                        Text(
+                            stringResource(Res.string.save),
+                            color = if (valid) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                        )
+                    }
                 },
                 scrollBehavior = scroll,
             )
@@ -420,6 +430,20 @@ fun RelationshipPage(
         }
     }
 
+    if (showWhy) {
+        AlertDialog(
+            onDismissRequest = { showWhy = false },
+            title = { Text(stringResource(Res.string.relationship_cant_save)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (draft.members.size < 2) Text(stringResource(Res.string.relationship_members_hint))
+                    if (draft.before != null && draft.earlier == null) Text(stringResource(Res.string.relationship_before_hint))
+                }
+            },
+            confirmButton = { TextButton(onClick = { showWhy = false }) { Text(stringResource(Res.string.ok)) } },
+        )
+    }
+
     if (askSave) {
         AlertDialog(
             onDismissRequest = { askSave = false },
@@ -453,7 +477,13 @@ fun RelationshipPage(
 
     when (pick) {
         "date" -> DateDialog(draft.startDate, onDismiss = { pick = null }) {
-            draft = draft.copy(startDate = it)
+            // Liegt die frühere Phase danach nicht mehr davor, rückt sie mit, statt das Speichern still zu sperren
+            val before = draft.beforeStart
+            draft = if (before != null && !before.isBefore(it)) {
+                draft.copy(startDate = it, beforeStart = it.minusYears(1))
+            } else {
+                draft.copy(startDate = it)
+            }
             pick = null
         }
         "before" -> DateDialog(
