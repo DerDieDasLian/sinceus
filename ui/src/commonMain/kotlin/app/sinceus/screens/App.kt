@@ -17,92 +17,102 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.sinceus.data.BackupReader
-import app.sinceus.data.LoveSettings
+import app.sinceus.data.MomentTags
 import app.sinceus.data.now
 import app.sinceus.ui.HomeScreen
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import app.sinceus.ui.MomentEditorScreen
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
-/** Legt ein Foto aus der Sicherung als Datei ab (Ordner, Dateiname, Inhalt) und gibt den Pfad zurück */
-typealias PhotoStore = (String, String, ByteArray) -> String?
-
 /**
- * Die App ohne Einstellungen: die echte Startseite (Übersicht, Live, Momente) mit den Daten
- * einer Sicherung. Das Zahnrad öffnet vorerst die Auswahl einer anderen Sicherung.
+ * Die App auf iPhone und Desktop: Startseite und Momente bearbeiten, Daten aus [data].
+ * Ohne Daten erscheint der Willkommensbildschirm zum Öffnen einer Sicherung von Android.
+ * Das Zahnrad öffnet vorerst die Auswahl einer Sicherung, bis die Einstellungen umgezogen sind.
  */
 @Composable
-fun PreviewApp(holder: BackupHolder, onPickBackup: () -> Unit, store: PhotoStore) {
+fun SinceUsApp(data: AppData, onPickBackup: () -> Unit, importFailed: Boolean) {
     val texts = remember { Texts.current() }
-    when (val state = holder.state) {
-        PreviewState.Empty -> SinceUsTheme { Screen { Welcome(texts, broken = false, onPickBackup) } }
-        is PreviewState.Broken -> if (state.previous == null) {
-            SinceUsTheme { Screen { Welcome(texts, broken = true, onPickBackup) } }
-        } else {
-            Home(texts, state.previous, broken = true, onPickBackup, store)
-        }
-        is PreviewState.Loaded -> Home(texts, state, broken = false, onPickBackup, store)
-    }
-}
-
-@Composable
-private fun Screen(content: @Composable () -> Unit) {
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() }
-}
-
-/** Macht aus einer geöffneten Sicherung die Einstellungen der Startseite, Fotos landen über [store] als Dateien */
-fun PreviewState.Loaded.toSettings(store: PhotoStore): LoveSettings {
-    fun file(folder: String, name: String): String? = photo(folder, name)?.let { store(folder, name, it) }
-    return LoveSettings(
-        people = core.people,
-        relationships = core.relationships,
-        selected = core.selected,
-        discreet = core.discreet,
-        moments = core.moments.map { m -> m.mapPhotos { file(BackupReader.MOMENTS, it) } },
-        photoPath = core.photo?.let { file(BackupReader.PHOTOS, it) },
-    )
-}
-
-@Composable
-private fun Home(texts: Texts, state: PreviewState.Loaded, broken: Boolean, onPickBackup: () -> Unit, store: PhotoStore) {
+    val settings by data.settings.collectAsState(null)
+    val scope = rememberCoroutineScope()
     val today = remember { LocalDate.now() }
-    // Fotos auspacken dauert bei vielen Momenten etwas, das läuft nicht auf dem Hauptfaden
-    val base by produceState<LoveSettings?>(null, state) {
-        value = withContext(Dispatchers.Default) { state.toSettings(store) }
-    }
-    var selected by remember(state) { mutableStateOf<String?>(null) }
-    val loaded = base
-    if (loaded == null) {
-        SinceUsTheme {
-            Screen {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            }
-        }
+    // Moment im Editor: "" = neuer Moment, sonst seine ID
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    var newOn by remember { mutableStateOf<LocalDate?>(null) }
+    var suggestion by remember { mutableStateOf<String?>(null) }
+    val s = settings
+    if (s == null) {
+        SinceUsTheme { Screen { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() } } }
         return
     }
-    val settings = selected?.let { loaded.copy(selected = it) } ?: loaded
-    SinceUsTheme(settings.colors) {
+    if (!s.onboardingDone) {
+        SinceUsTheme { Screen { Welcome(texts, broken = importFailed, onPickBackup) } }
+        return
+    }
+    SinceUsTheme(s.colors) {
         Screen {
             Box(Modifier.fillMaxSize()) {
-                HomeScreen(
-                    settings,
-                    today,
-                    onOpenSettings = onPickBackup,
-                    onPageChange = {},
-                    onSelect = { selected = it },
-                )
-                if (broken) {
+                val id = editing
+                if (id != null) {
+                    MomentEditorScreen(
+                        existing = s.moments.firstOrNull { it.id == id },
+                        suggestedTitle = suggestion,
+                        defaultDate = newOn ?: today,
+                        onClose = { editing = null },
+                        onSave = { moment, photos ->
+                            scope.launch { data.saveMoment(moment, photos) }
+                            editing = null
+                        },
+                        onDelete = {
+                            scope.launch { data.deleteMoment(it.id) }
+                            editing = null
+                        },
+                        relationships = s.relationships.map { it.id to s.namesOf(it) },
+                        defaultRelationship = if (s.showAll) null else s.relationship.id,
+                        knownTags = MomentTags.all(s.moments),
+                        tagIcons = s.tagIcons,
+                        onEditTag = { from, to, icon -> scope.launch { data.editTag(from, to, icon) } },
+                        onDeleteTag = { tag -> scope.launch { data.deleteTag(tag) } },
+                    )
+                } else {
+                    HomeScreen(
+                        s,
+                        today,
+                        onOpenSettings = onPickBackup,
+                        onPageChange = { page -> scope.launch { data.setHomePage(page) } },
+                        onAddMoment = { title ->
+                            suggestion = title
+                            newOn = null
+                            editing = ""
+                        },
+                        onAddMomentOn = { day ->
+                            suggestion = null
+                            newOn = day
+                            editing = ""
+                        },
+                        onOpenMoment = {
+                            suggestion = null
+                            editing = it.id
+                        },
+                        onNewestFirst = { on -> scope.launch { data.setNewestFirst(on) } },
+                        onSelect = { sel -> scope.launch { data.setSelected(sel) } },
+                        onEditTag = { from, to, icon -> scope.launch { data.editTag(from, to, icon) } },
+                        onDeleteTag = { tag -> scope.launch { data.deleteTag(tag) } },
+                        onSaveRelationship = { r -> scope.launch { data.saveRelationship(r) } },
+                    )
+                }
+                if (importFailed) {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         shape = RoundedCornerShape(16.dp),
@@ -117,6 +127,11 @@ private fun Home(texts: Texts, state: PreviewState.Loaded, broken: Boolean, onPi
             }
         }
     }
+}
+
+@Composable
+private fun Screen(content: @Composable () -> Unit) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() }
 }
 
 @Composable
