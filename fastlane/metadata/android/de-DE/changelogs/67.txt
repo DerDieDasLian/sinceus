@@ -1,1 +1,2 @@
-• Unter der Haube: Startseite, Momente, Einrichtung und Einstellungen nutzen jetzt den gemeinsamen Teil, aus dem auch die kommende iPhone-Version gebaut wird. Für dich ändert sich nichts, alle Daten bleiben erhalten. Fällt dir trotzdem etwas Ungewohntes auf, melde es gern über Einstellungen > Hilfe und Feedback.
+• Behoben: Eine neue Beziehung ließ sich nicht speichern, wenn nur ein Mensch ausgewählt war, und die App sagte nicht, warum. Jetzt erscheint ein Hinweis, und neue Personen lassen sich direkt auf der Beziehungsseite hinzufügen.
+• Unter der Haube: Startseite, Momente und Einstellungen nutzen jetzt den gemeinsamen Teil der kommenden iPhone-Version. Alle Daten bleiben erhalten.
