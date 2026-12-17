@@ -296,6 +296,8 @@
     <string name="remove_relationship_confirm">Tap again to remove</string>
     <string name="relationship_members">Who is part of it?</string>
     <string name="relationship_members_hint">Choose at least two people, yourself included. Someone missing? Tap “Add person”.</string>
+    <string name="relationship_cant_save">Can’t save yet</string>
+    <string name="relationship_before_hint">The earlier phase has to start before the start date. You can change it under “Before that”.</string>
     <string name="relationship_label">Name (optional)</string>
     <string name="relationship_label_hint">e.g. nesting partner</string>
     <string name="relationship_start_title">Title of your first day (optional)</string>
