@@ -1,5 +1,6 @@
 package app.sinceus.data
 
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import platform.Foundation.NSCalendar
@@ -47,4 +48,23 @@ actual fun monthName(m: Month): String {
     val f = NSDateFormatter()
     f.locale = NSLocale.currentLocale
     return f.standaloneMonthSymbols.getOrNull(m.ordinal) as? String ?: m.name
+}
+
+actual fun monthAndYear(year: Int, month: Month): String {
+    val f = NSDateFormatter()
+    f.locale = NSLocale.currentLocale
+    f.setLocalizedDateFormatFromTemplate("LLLLy")
+    val text = nsDate(LocalDate(year, month, 1))?.let { f.stringFromDate(it) } ?: "${month.name} $year"
+    return text.replaceFirstChar { it.titlecase() }
+}
+
+// NSCalendar zählt Wochentage ab Sonntag = 1
+actual fun firstDayOfWeek(): DayOfWeek =
+    DayOfWeek.entries[((NSCalendar.currentCalendar.firstWeekday.toInt() + 5) % 7)]
+
+actual fun narrowDayName(d: DayOfWeek): String {
+    val f = NSDateFormatter()
+    f.locale = NSLocale.currentLocale
+    // Symbole beginnen mit Sonntag, DayOfWeek mit Montag
+    return f.veryShortStandaloneWeekdaySymbols.getOrNull((d.ordinal + 1) % 7) as? String ?: d.name.take(1)
 }

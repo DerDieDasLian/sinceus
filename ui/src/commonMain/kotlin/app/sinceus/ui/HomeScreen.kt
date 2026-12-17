@@ -77,9 +77,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -89,7 +86,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.sinceus.R
 import app.sinceus.data.BirthdayMath
 import app.sinceus.data.FunFacts
 import app.sinceus.data.LoveMath
@@ -98,20 +94,23 @@ import app.sinceus.data.Milestone
 import app.sinceus.data.MilestoneKind
 import app.sinceus.data.MomentMath
 import app.sinceus.data.RelationKind
-import app.sinceus.data.Texts
 import app.sinceus.data.YearRecapMath
 import app.sinceus.data.YearReview
 import app.sinceus.data.YearReviewMath
 import app.sinceus.data.daysBetween
 import app.sinceus.data.formatNumber
 import app.sinceus.data.isAfter
-import app.sinceus.share.ShareCard
 import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.settings
 import app.sinceus.ui.res.starts_in
-import java.io.File
+import app.sinceus.ui.res.tab_live
+import app.sinceus.ui.res.tab_moments
+import app.sinceus.ui.res.tab_overview
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -138,8 +137,9 @@ fun HomeScreen(
     /** Von einer App-Abkürzung: "live" springt zum Live-Zähler */
     jumpTo: String? = null,
     onJumped: () -> Unit = {},
+    /** Teilen als Bild, das macht jede Plattform selbst */
+    sharing: HomeSharing = HomeSharing(),
 ) {
-    val context = LocalContext.current
     // Live und Momente lassen sich in den Einstellungen ausblenden
     val pages = listOfNotNull(
         HomePage.Overview,
@@ -176,14 +176,14 @@ fun HomeScreen(
                         onSelect,
                         onSaveRelationship,
                         onOpenRecap = { recapYear = it },
-                        onShare = { ShareCard.share(context, settings, today, ShareCard.defaultText(context, settings, today)) },
-                        onShareYear = { ShareCard.shareYear(context, settings, it) },
+                        onShare = { sharing.card(settings, today) },
+                        onShareYear = { sharing.year(settings, it) },
                     )
                 }
                 HomePage.Live -> LiveScreen(
                     settings,
                     active = pager.currentPage == page,
-                    onShare = { s, day, text -> ShareCard.share(context, s, day, text) },
+                    onShare = sharing.live,
                 )
                 HomePage.Moments -> CompositionLocalProvider(LocalTagIcons provides settings.tagIcons) {
                     MomentsScreen(
@@ -230,7 +230,7 @@ fun HomeScreen(
             ) {
                 Icon(
                     Icons.Rounded.Settings,
-                    contentDescription = stringResource(R.string.settings),
+                    contentDescription = stringResource(Res.string.settings),
                     tint = Color.White,
                     modifier = Modifier.size(22.dp),
                 )
@@ -246,12 +246,19 @@ fun HomeScreen(
                 settings,
                 recap,
                 today,
-                onShare = { ShareCard.shareYear(context, settings, review) },
+                onShare = { sharing.year(settings, review) },
                 onClose = { recapYear = 0 },
             )
         }
     }
 }
+
+/** Was die Startseite zum Teilen braucht: Karte, Live-Werte und Jahresrückblick */
+class HomeSharing(
+    val card: (LoveSettings, LocalDate) -> Unit = { _, _ -> },
+    val live: (LoveSettings, LocalDate, String) -> Unit = { _, _, _ -> },
+    val year: (LoveSettings, YearReview) -> Unit = { _, _ -> },
+)
 
 /** Gefeiert wird am Jahrestag, an runden Tagen wie dem 100. und an Jahrestagen eurer Momente */
 private fun celebrateOn(settings: LoveSettings, today: LocalDate): Boolean {
@@ -260,10 +267,10 @@ private fun celebrateOn(settings: LoveSettings, today: LocalDate): Boolean {
     return own || moments
 }
 
-private enum class HomePage(@androidx.annotation.StringRes val label: Int) {
-    Overview(R.string.tab_overview),
-    Live(R.string.tab_live),
-    Moments(R.string.tab_moments),
+private enum class HomePage(val label: StringResource) {
+    Overview(Res.string.tab_overview),
+    Live(Res.string.tab_live),
+    Moments(Res.string.tab_moments),
 }
 
 /** Mindestens 48 dp, damit jeder Knopf gut zu treffen ist */
