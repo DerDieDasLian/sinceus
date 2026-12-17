@@ -1,1 +1,1 @@
-• Fixed: adding a new relationship could not be saved when only one person was selected, and the app did not say why. It now shows a hint, and you can add a new person right on the relationship page.
+• Fixed: a new relationship sometimes could not be saved, and the app did not say why. Tapping "Save" now explains what is missing, a hint shows when fewer than two people are selected, and you can add a new person right on the relationship page. If you move the start date before an earlier phase, the earlier phase now moves along.

@@ -1,1 +1,1 @@
-• Behoben: Eine neue Beziehung ließ sich nicht speichern, wenn nur ein Mensch ausgewählt war, und die App sagte nicht, warum. Jetzt erscheint ein Hinweis, und neue Personen lassen sich direkt auf der Beziehungsseite hinzufügen.
+• Behoben: Eine neue Beziehung ließ sich manchmal nicht speichern, und die App sagte nicht, warum. "Speichern" erklärt jetzt, was fehlt, ein Hinweis erscheint bei weniger als zwei Menschen, und neue Personen lassen sich direkt auf der Beziehungsseite hinzufügen. Wird das Startdatum vor eine frühere Phase gelegt, rückt diese mit.
