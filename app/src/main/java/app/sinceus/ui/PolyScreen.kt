@@ -159,12 +159,12 @@ internal fun PolyOverview(settings: LoveSettings, today: LocalDate, onSelect: (S
     val moments = if (settings.showMoments) settings.moments else emptyList()
     val todays = settings.relationships.flatMap { r ->
         (LoveMath.milestonesOn(r.startDate, today) + BirthdayMath.halfLifeOn(settings.members(r), r.startDate, today))
-            .map { "${settings.namesOf(r)}: ${Texts.milestoneMessage(context, it)}" }
+            .map { "${settings.namesOf(r)}: ${milestoneMessageText(it)}" }
     } + (
         MomentMath.milestonesOn(moments, today) + BirthdayMath.milestonesOn(settings.people, today) +
             MomentMath.plannedOn(moments, today).map { Milestone(MilestoneKind.PLANNED, 0, today, it.title) }
         )
-        .map { Texts.milestoneMessage(context, it) }
+        .map { milestoneMessageText(it) }
     val upcoming = (
         settings.relationships.flatMap { r -> LoveMath.upcoming(r.startDate, today, 3).map { it to settings.namesOf(r) } } +
             settings.relationships.flatMap { r ->

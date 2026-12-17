@@ -359,7 +359,7 @@ private fun MomentLine(label: String, m: Moment) {
                 modifier = Modifier.padding(top = 6.dp),
             )
             Text(
-                listOfNotNull(Texts.momentDate(LocalContext.current, m), m.place.trim().ifEmpty { null }).joinToString(" · "),
+                listOfNotNull(momentDateText(m), m.place.trim().ifEmpty { null }).joinToString(" · "),
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color.White.copy(alpha = 0.8f),
             )
@@ -373,7 +373,7 @@ private fun NextPage(w: YearRecap, today: LocalDate, onShare: () -> Unit, onClos
     Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.Center) {
         w.next?.let { next ->
             Label(stringResource(R.string.recap_next_label))
-            Big(Texts.milestoneTitle(context, next))
+            Big(milestoneTitleText(next))
             Line(Texts.longDate(next.date), strong = true)
             val days = daysBetween(today, next.date)
             if (days > 0) Line(pluralStringResource(R.plurals.recap_in_days, days.toInt(), formatNumber(days)))

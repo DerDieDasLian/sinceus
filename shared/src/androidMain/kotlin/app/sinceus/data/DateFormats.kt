@@ -1,0 +1,21 @@
+package app.sinceus.data
+
+import android.text.format.DateFormat
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toJavaLocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+
+actual fun longDate(d: LocalDate): String = d.toJavaLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))
+
+actual fun mediumDate(d: LocalDate): String = d.toJavaLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+
+actual fun dateWithWeekday(d: LocalDate): String = best(d, "EEEdMMMyyyy")
+
+actual fun dayAndMonth(d: LocalDate): String = best(d, "dMMMM")
+
+private fun best(d: LocalDate, skeleton: String): String {
+    val locale = Locale.getDefault()
+    return d.toJavaLocalDate().format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
+}
