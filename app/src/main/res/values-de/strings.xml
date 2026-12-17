@@ -294,6 +294,8 @@
     <string name="remove_relationship_confirm">Zum Entfernen nochmal tippen</string>
     <string name="relationship_members">Wer gehört dazu?</string>
     <string name="relationship_members_hint">Wähle mindestens zwei Menschen aus, dich selbst eingeschlossen. Fehlt jemand? Tippe auf „Person hinzufügen“.</string>
+    <string name="relationship_cant_save">Noch nicht speicherbar</string>
+    <string name="relationship_before_hint">Die frühere Phase muss vor dem Startdatum beginnen. Du kannst sie unter „Davor“ ändern.</string>
     <string name="relationship_label">Bezeichnung (optional)</string>
     <string name="relationship_label_hint">z. B. Nesting-Partner*in</string>
     <string name="relationship_start_title">Titel für euren ersten Tag (optional)</string>
