@@ -1,2 +1,3 @@
-• Under the hood: Home, moments, setup and settings now use the shared part that the upcoming iPhone version is built from too. Nothing changes for you and all your data stays. If anything looks unusual anyway, please report it under Settings > Help and feedback.
-• Easier to read and to use with TalkBack: more contrast in the year in review, on the live page and in the relationship switch. TalkBack now tells you what is selected.
+• Fixed: adding a new relationship could not be saved when only one person was selected, and the app did not say why. It now shows a hint, and you can add a new person right on the relationship page.
+• Under the hood: Home, moments and settings now use the shared part of the upcoming iPhone version. All your data stays.
+• Easier to read and to use with TalkBack: more contrast in the year in review, on the live page and in the relationship switch.

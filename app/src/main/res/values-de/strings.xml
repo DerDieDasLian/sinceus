@@ -293,6 +293,7 @@
     <string name="remove_relationship">Beziehung entfernen</string>
     <string name="remove_relationship_confirm">Zum Entfernen nochmal tippen</string>
     <string name="relationship_members">Wer gehört dazu?</string>
+    <string name="relationship_members_hint">Wähle mindestens zwei Menschen aus, dich selbst eingeschlossen. Fehlt jemand? Tippe auf „Person hinzufügen“.</string>
     <string name="relationship_label">Bezeichnung (optional)</string>
     <string name="relationship_label_hint">z. B. Nesting-Partner*in</string>
     <string name="relationship_start_title">Titel für euren ersten Tag (optional)</string>

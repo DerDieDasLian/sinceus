@@ -296,6 +296,7 @@
     <string name="remove_relationship">Remove relationship</string>
     <string name="remove_relationship_confirm">Tap again to remove</string>
     <string name="relationship_members">Who is part of it?</string>
+    <string name="relationship_members_hint">Choose at least two people, yourself included. Someone missing? Tap “Add person”.</string>
     <string name="relationship_label">Name (optional)</string>
     <string name="relationship_label_hint">e.g. nesting partner</string>
     <string name="relationship_start_title">Title of your first day (optional)</string>
