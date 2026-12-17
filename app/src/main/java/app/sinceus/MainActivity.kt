@@ -338,6 +338,7 @@ class MainActivity : ComponentActivity() {
                                     tagIcons = s.tagIcons,
                                     onEditTag = { from, to, icon -> vm.editTag(from, to, icon) },
                                     onDeleteTag = { vm.deleteTag(it) },
+                                    readPhotoDate = { app.sinceus.data.PhotoDate.read(this@MainActivity, Uri.parse(it)) },
                                 )
                                 "editor" -> PhotoEditorScreen(
                                     settings = s.photoFor(photoTarget),
