@@ -37,6 +37,11 @@ kotlin {
     }
 
     sourceSets {
+        androidMain.dependencies {
+            // Zurück-Geste und Lebenszyklus, gleiche Versionen wie die App (Apache 2.0)
+            implementation("androidx.activity:activity-compose:1.13.0")
+            implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
+        }
         commonMain.dependencies {
             implementation(project(":shared"))
             // Compose Multiplatform (Apache 2.0)
@@ -48,6 +53,8 @@ kotlin {
             implementation("org.jetbrains.compose.material3:material3:1.9.0")
             // Symbole wie in der Android-App (Apache 2.0)
             implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
+            // Fotos laden, gleiche Version wie in der Android-App (Apache 2.0)
+            implementation("io.coil-kt.coil3:coil-compose:3.4.0")
             // Texte, Schriften und das Umwandeln von Fotos in Bilder (Apache 2.0)
             api("org.jetbrains.compose.components:components-resources:1.11.1")
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
