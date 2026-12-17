@@ -27,10 +27,12 @@ import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -66,6 +68,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.sinceus.R
 import app.sinceus.data.LoveSettings
+import app.sinceus.data.MAX_PEOPLE
+import app.sinceus.data.Person
 import app.sinceus.data.PeopleCodec
 import app.sinceus.data.RelationKind
 import app.sinceus.data.Relationship
@@ -73,6 +77,7 @@ import app.sinceus.data.Texts
 import app.sinceus.data.Travel
 import app.sinceus.data.isBefore
 import app.sinceus.data.minusYears
+import app.sinceus.data.newId
 import app.sinceus.data.now
 import app.sinceus.data.plusDays
 import app.sinceus.ui.res.Res
@@ -94,10 +99,13 @@ internal fun RelationshipPage(
     onClose: () -> Unit,
     onDelete: () -> Unit,
     onWidget: (String) -> Unit,
+    /** Neuen Menschen speichern, direkt von hier aus */
+    onAddPerson: (Person) -> Unit = {},
     onSave: (Relationship) -> Unit,
 ) {
     var draft by remember { mutableStateOf(relationship) }
     var pick by remember { mutableStateOf<String?>(null) }
+    var newPerson by remember { mutableStateOf<Person?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var askSave by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -149,6 +157,22 @@ internal fun RelationshipPage(
                                 label = { Text(p.name) },
                             )
                         }
+                        // Wer noch fehlt, kann gleich hier angelegt werden (sonst nur über Menschen)
+                        if (settings.people.size < MAX_PEOPLE) {
+                            AssistChip(
+                                onClick = { newPerson = Person(newId(), "") },
+                                label = { Text(stringResource(R.string.add_person)) },
+                                leadingIcon = { Icon(Icons.Rounded.PersonAdd, null, Modifier.size(18.dp)) },
+                            )
+                        }
+                    }
+                    // Sonst bleibt Speichern ohne Erklärung grau
+                    if (draft.members.size < 2) {
+                        Text(
+                            stringResource(R.string.relationship_members_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
                     }
                     Text(stringResource(R.string.relationship_kind), style = MaterialTheme.typography.titleSmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -378,6 +402,20 @@ internal fun RelationshipPage(
                 }) { Text(stringResource(R.string.discard)) }
             },
         )
+    }
+
+    newPerson?.let { fresh ->
+        PersonDialog(
+            person = fresh,
+            isNew = true,
+            canDelete = false,
+            onDismiss = { newPerson = null },
+            onDelete = {},
+        ) {
+            onAddPerson(it)
+            draft = draft.copy(members = draft.members + it.id)
+            newPerson = null
+        }
     }
 
     when (pick) {
