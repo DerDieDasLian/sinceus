@@ -1,0 +1,1 @@
+• Behoben: Eine neue Beziehung ließ sich nicht speichern, wenn nur ein Mensch ausgewählt war, und die App sagte nicht, warum. Jetzt erscheint ein Hinweis, und neue Personen lassen sich direkt auf der Beziehungsseite hinzufügen.
