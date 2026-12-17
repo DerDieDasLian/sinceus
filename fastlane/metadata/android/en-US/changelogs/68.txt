@@ -1,1 +1,2 @@
 • Under the hood: Home, moments, setup and settings now use the shared part that the upcoming iPhone version is built from too. Nothing changes for you and all your data stays.
+• Easier to read and to use with TalkBack: more contrast in the year in review, on the live page and in the relationship switch. TalkBack now tells you what is selected.

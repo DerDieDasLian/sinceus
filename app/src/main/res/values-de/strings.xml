@@ -87,6 +87,7 @@
     <string name="share">Teilen</string>
     <string name="share_text">%1$s sind schon %2$s zusammen</string>
     <string name="live_hint">Tippe auf einen Wert für die Gesamtzahl.</string>
+    <string name="live_show_total">Gesamtzahl zeigen</string>
     <string name="your_photo">Euer Foto</string>
     <string name="editor_hint">Mit einem Finger verschieben, mit zwei Fingern zoomen.</string>
     <string name="other_photo">Anderes Foto</string>
@@ -524,6 +525,7 @@
     <string name="calendar_select_day">Tag auswählen</string>
     <string name="calendar_add_on">Moment am %1$s hinzufügen</string>
     <string name="calendar_whole_month">Ganzen Monat zeigen</string>
+    <string name="calendar_today">Heute</string>
     <string name="widget_countdown_description">Tage bis zu eurem nächsten geplanten Moment</string>
     <string name="widget_countdown_empty">Noch nichts geplant</string>
     <string name="widget_countdown_empty_hint">Tragt einen Moment in der Zukunft ein</string>
@@ -780,6 +782,8 @@
         <item quantity="other">in %1$s Tagen</item>
     </plurals>
     <string name="recap_end">Auf das nächste Jahr.</string>
+    <string name="recap_next_page">Nächste Seite</string>
+    <string name="recap_previous_page">Vorherige Seite</string>
     <!-- Einstellungen neu geordnet, Suche, Beziehungsseite, Einrichtung mit Fernbeziehung und besonderen Tagen -->
     <string name="settings_search">Einstellungen durchsuchen</string>
     <string name="settings_search_clear">Suche löschen</string>
