@@ -2,6 +2,7 @@ package app.sinceus.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,12 +34,15 @@ import app.sinceus.data.MomentTags
 import app.sinceus.data.now
 import app.sinceus.ui.HomeScreen
 import app.sinceus.ui.MomentEditorScreen
+import app.sinceus.ui.OnboardingScreen
+import app.sinceus.ui.PhotoEditorScreen
+import app.sinceus.ui.rememberPhotoPicker
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
 /**
  * Die App auf iPhone und Desktop: Startseite und Momente bearbeiten, Daten aus [data].
- * Ohne Daten erscheint der Willkommensbildschirm zum Öffnen einer Sicherung von Android.
+ * Ohne Daten startet die Einrichtung wie auf Android (dort lässt sich auch eine Sicherung laden).
  * Das Zahnrad öffnet vorerst die Auswahl einer Sicherung, bis die Einstellungen umgezogen sind.
  */
 @Composable
@@ -51,13 +55,55 @@ fun SinceUsApp(data: AppData, onPickBackup: () -> Unit, importFailed: Boolean) {
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var newOn by remember { mutableStateOf<LocalDate?>(null) }
     var suggestion by remember { mutableStateOf<String?>(null) }
+    // Einrichtung: aktueller Schritt und ob gerade der Ausschnitt des Fotos bearbeitet wird
+    var step by rememberSaveable { mutableStateOf(0) }
+    var adjusting by remember { mutableStateOf(false) }
+    val pickPhoto = rememberPhotoPicker { picked -> picked.firstOrNull()?.let { scope.launch { data.setPhoto(it) } } }
     val s = settings
     if (s == null) {
         SinceUsTheme { Screen { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() } } }
         return
     }
     if (!s.onboardingDone) {
-        SinceUsTheme { Screen { Welcome(texts, broken = importFailed, onPickBackup) } }
+        SinceUsTheme(s.colors) {
+            Screen {
+                Box(Modifier.fillMaxSize()) {
+                    if (adjusting && s.photoPath != null) {
+                        PhotoEditorScreen(
+                            settings = s,
+                            onPickOther = pickPhoto,
+                            onCancel = { adjusting = false },
+                            onSave = { x, y, z ->
+                                scope.launch { data.setPhotoFrame(x, y, z) }
+                                adjusting = false
+                            },
+                        )
+                    } else {
+                        OnboardingScreen(
+                            settings = s,
+                            // Mitteilungen kommen auf dem iPhone später, die Wahl wird schon gespeichert
+                            notificationsAllowed = true,
+                            onNames = { scope.launch { data.setNames(it) } },
+                            onStartDate = { scope.launch { data.setStartDate(it) } },
+                            onPickPhoto = pickPhoto,
+                            onAdjustPhoto = { adjusting = true },
+                            onPreset = { scope.launch { data.setPreset(it) } },
+                            onNotifications = { scope.launch { data.setNotifications(it) } },
+                            onNotifyTime = { h, m -> scope.launch { data.setNotifyTime(h, m) } },
+                            onFinish = { scope.launch { data.setOnboardingDone(true) } },
+                            onStartTime = { scope.launch { data.setStartTime(it) } },
+                            step = step,
+                            onStep = { step = it },
+                            onRestoreBackup = onPickBackup,
+                            onSaveRelationship = { scope.launch { data.saveRelationship(it) } },
+                            onSavePerson = { scope.launch { data.savePerson(it) } },
+                            onHiddenFacts = { scope.launch { data.setHiddenFacts(it) } },
+                        )
+                    }
+                    if (importFailed) ImportFailedNote(texts)
+                }
+            }
+        }
         return
     }
     SinceUsTheme(s.colors) {
@@ -112,48 +158,30 @@ fun SinceUsApp(data: AppData, onPickBackup: () -> Unit, importFailed: Boolean) {
                         onSaveRelationship = { r -> scope.launch { data.saveRelationship(r) } },
                     )
                 }
-                if (importFailed) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .windowInsetsPadding(WindowInsets.safeDrawing)
-                            .padding(16.dp),
-                    ) {
-                        Box(Modifier.padding(12.dp)) { BrokenNote(texts) }
-                    }
-                }
+                if (importFailed) ImportFailedNote(texts)
             }
         }
+    }
+}
+
+/** Hinweis oben, wenn die gewählte Sicherung nicht geladen werden konnte */
+@Composable
+private fun BoxScope.ImportFailedNote(texts: Texts) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .align(Alignment.TopCenter)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(16.dp),
+    ) {
+        Box(Modifier.padding(12.dp)) { BrokenNote(texts) }
     }
 }
 
 @Composable
 private fun Screen(content: @Composable () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() }
-}
-
-@Composable
-private fun Welcome(texts: Texts, broken: Boolean, onPickBackup: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(texts.appName, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        Text(texts.preview, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(texts.welcome, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 480.dp))
-        Text(
-            texts.howTo,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.widthIn(max = 480.dp),
-        )
-        if (broken) BrokenNote(texts)
-        Button(onClick = onPickBackup) { Text(texts.pick) }
-    }
 }
 
 @Composable

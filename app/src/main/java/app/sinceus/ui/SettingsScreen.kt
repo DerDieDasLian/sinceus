@@ -1248,7 +1248,7 @@ private fun Overview(
             add(pluralStringResource(R.plurals.slideshow_count, settings.slides.size, settings.slides.size.toString()))
         }
     }.joinToString(", ")
-    val shownHolidays = FunFacts.HOLIDAYS.filterNot { it in settings.hiddenFacts }.map { stringResource(it.holidayName()) }
+    val shownHolidays = FunFacts.HOLIDAYS.filterNot { it in settings.hiddenFacts }.map { org.jetbrains.compose.resources.stringResource(it.holidayName()) }
     val summaries = mapOf(
         SettingsPage.Couple to if (settings.relationships.size > 1) {
             pluralStringResource(R.plurals.relationships_count, settings.relationships.size, settings.relationships.size.toString()) +
@@ -1364,51 +1364,6 @@ private fun Overview(
     }
 }
 
-/** Feiertage zum An- und Abhaken, in den Einstellungen und in der Einrichtung */
-@Composable
-internal fun HolidayChecks(hidden: Set<FunFacts.Kind>, onHidden: (Set<FunFacts.Kind>) -> Unit) {
-    Column(Modifier.padding(vertical = 4.dp)) {
-        FunFacts.HOLIDAYS.forEach { k ->
-            val on = k !in hidden
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .toggleable(value = on, role = Role.Checkbox) { onHidden(if (on) hidden + k else hidden - k) }
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(checked = on, onCheckedChange = null)
-                Text(stringResource(k.holidayName()), Modifier.padding(start = 16.dp))
-            }
-        }
-    }
-}
-
-@Composable
-internal fun Section(title: String?, content: @Composable () -> Unit) {
-    if (title != null) {
-        Text(
-            title.uppercase(),
-            style = LabelCaps,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
-        )
-    } else {
-        Spacer(Modifier.height(8.dp))
-    }
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth(),
-    ) { Column { content() } }
-}
-
-@Composable
-internal fun Divider() = HorizontalDivider(
-    Modifier.padding(horizontal = 16.dp),
-    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-)
-
 @Composable
 private fun Row(icon: ImageVector, title: String, value: String?, onClick: () -> Unit) {
     ListItem(
@@ -1521,115 +1476,6 @@ internal fun PersonDialog(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun TimeDialog(
-    title: String,
-    time: LocalTime?,
-    onDismiss: () -> Unit,
-    onClear: (() -> Unit)? = null,
-    onSave: (LocalTime) -> Unit,
-) {
-    val state = rememberTimePickerState(
-        time?.hour ?: 12,
-        time?.minute ?: 0,
-        is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current),
-    )
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { TimePicker(state) } },
-        confirmButton = {
-            TextButton(onClick = { onSave(LocalTime(state.hour, state.minute)) }) { Text(stringResource(R.string.save)) }
-        },
-        dismissButton = {
-            Row {
-                if (onClear != null && time != null) TextButton(onClick = onClear) { Text(stringResource(R.string.remove)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-            }
-        },
-    )
-}
-
-/** Alles löschen: erst eine Sicherung anbieten, dann nur durch langes Drücken bestätigen */
-@Composable
-internal fun ResetDialog(onDismiss: () -> Unit, onBackup: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Rounded.DeleteForever, null, tint = MaterialTheme.colorScheme.error) },
-        title = { Text(stringResource(R.string.delete_all_question)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(stringResource(R.string.delete_all_text))
-                OutlinedButton(onClick = onBackup, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Rounded.Backup, null, Modifier.size(18.dp))
-                    Spacer(Modifier.size(8.dp))
-                    Text(stringResource(R.string.delete_all_backup_first))
-                }
-                HoldButton(stringResource(R.string.delete_all_hold), onConfirm)
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
-}
-
-/** Wie lange der Löschen-Knopf gedrückt gehalten werden muss */
-internal const val HOLD_MS = 3000
-
-/** Knopf, der sich beim Gedrückthalten füllt und erst nach [HOLD_MS] auslöst */
-@Composable
-internal fun HoldButton(text: String, onConfirm: () -> Unit) {
-    val progress = remember { Animatable(0f) }
-    val scope = rememberCoroutineScope()
-    val haptic = LocalHapticFeedback.current
-    val confirm by rememberUpdatedState(onConfirm)
-    val shape = RoundedCornerShape(50)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(52.dp)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.errorContainer)
-            .semantics {
-                role = Role.Button
-                // Mit TalkBack ist ein Doppeltipp schon Bestätigung genug
-                onClick(label = text) {
-                    confirm()
-                    true
-                }
-            }
-            .pointerInput(Unit) {
-                detectTapGestures(onPress = {
-                    val hold = scope.launch {
-                        progress.animateTo(1f, tween(HOLD_MS, easing = LinearEasing))
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        confirm()
-                    }
-                    tryAwaitRelease()
-                    if (progress.value < 1f) {
-                        hold.cancel()
-                        scope.launch { progress.animateTo(0f, tween(250)) }
-                    }
-                })
-            }
-            .testTag("hold_button"),
-    ) {
-        Box(
-            Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(progress.value)
-                .background(MaterialTheme.colorScheme.error),
-        )
-        Text(
-            text,
-            color = if (progress.value > 0.5f) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onErrorContainer,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.align(Alignment.Center),
-        )
-    }
-}
-
 /** Auswahl der App-Sprache */
 @Composable
 private fun LanguageDialog(current: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
@@ -1676,46 +1522,6 @@ private fun languageLabel(tag: String) =
     } else {
         Locale.forLanguageTag(tag).let { locale -> locale.getDisplayName(locale).replaceFirstChar { it.titlecase(locale) } }
     }
-
-@Composable
-internal fun PresetDialog(selected: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.backgrounds)) },
-        text = {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(vertical = 4.dp),
-            ) {
-                itemsIndexed(Presets) { i, p ->
-                    Card(
-                        shape = RoundedCornerShape(16.dp),
-                        border = if (i == selected) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
-                        modifier = Modifier
-                            .aspectRatio(0.8f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .selectable(selected = i == selected, role = Role.RadioButton) { onPick(i) },
-                    ) {
-                        Box {
-                            PresetBackground(p, Modifier.fillMaxSize())
-                            Text(
-                                stringResource(p.name),
-                                color = Color.White,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .padding(10.dp),
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
-    )
-}
 
 /** Weitere Fotos für die Diashow im Titelbild: ansehen, hinzufügen, entfernen */
 @Composable
@@ -1793,14 +1599,6 @@ private object Web {
             else -> if (de) "index-de.html" else ""
         }
     }
-}
-
-/** Name eines Feiertags aus [FunFacts.HOLIDAYS] */
-internal fun FunFacts.Kind.holidayName(): Int = when (this) {
-    FunFacts.Kind.VALENTINES -> R.string.holiday_valentines
-    FunFacts.Kind.HALLOWEENS -> R.string.holiday_halloween
-    FunFacts.Kind.CHRISTMAS -> R.string.holiday_christmas
-    else -> R.string.holiday_new_year
 }
 
 /** Auswahl oben auf der Foto-Seite: das Foto für alle oder das einer Beziehung (Issue #124) */
