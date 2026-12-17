@@ -105,6 +105,7 @@ internal fun RelationshipPage(
     var newPerson by remember { mutableStateOf<Person?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     var askSave by remember { mutableStateOf(false) }
+    var showWhy by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val canDelete = !isNew && settings.relationships.size > 1
     val valid = draft.members.size >= 2 && (draft.before == null || draft.earlier != null)
@@ -126,7 +127,13 @@ internal fun RelationshipPage(
                     }
                 },
                 actions = {
-                    TextButton(onClick = { onSave(draft) }, enabled = valid) { Text(stringResource(R.string.save)) }
+                    // Immer antippbar: sonst bleibt der Knopf grau und niemand weiß, was fehlt
+                    TextButton(onClick = { if (valid) onSave(draft) else showWhy = true }) {
+                        Text(
+                            stringResource(R.string.save),
+                            color = if (valid) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                        )
+                    }
                 },
                 scrollBehavior = scroll,
             )
@@ -379,6 +386,20 @@ internal fun RelationshipPage(
         }
     }
 
+    if (showWhy) {
+        AlertDialog(
+            onDismissRequest = { showWhy = false },
+            title = { Text(stringResource(R.string.relationship_cant_save)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (draft.members.size < 2) Text(stringResource(R.string.relationship_members_hint))
+                    if (draft.before != null && draft.earlier == null) Text(stringResource(R.string.relationship_before_hint))
+                }
+            },
+            confirmButton = { TextButton(onClick = { showWhy = false }) { Text(stringResource(R.string.ok)) } },
+        )
+    }
+
     if (askSave) {
         AlertDialog(
             onDismissRequest = { askSave = false },
@@ -417,7 +438,13 @@ internal fun RelationshipPage(
 
     when (pick) {
         "date" -> DateDialog(draft.startDate, onDismiss = { pick = null }) {
-            draft = draft.copy(startDate = it)
+            // Liegt die frühere Phase danach nicht mehr davor, rückt sie mit, statt das Speichern still zu sperren
+            val before = draft.beforeStart
+            draft = if (before != null && !before.isBefore(it)) {
+                draft.copy(startDate = it, beforeStart = it.minusYears(1))
+            } else {
+                draft.copy(startDate = it)
+            }
             pick = null
         }
         "before" -> DateDialog(
