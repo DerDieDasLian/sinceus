@@ -305,4 +305,41 @@ class MomentTest {
         assertNull(TagIcons.cleanCustom("   "))
         assertTrue(TagIcons.decode(null).isEmpty())
     }
+
+    @Test
+    fun fullCounterHasOwnSpecialDays() {
+        val wedding = Moment("w", "Hochzeit", LocalDate.of(2026, 1, 10), counter = true)
+        // 100 Tage nach der Hochzeit, mit dem Namen des Moments
+        val day100 = LocalDate.of(2026, 4, 20)
+        assertEquals(
+            listOf(Milestone(MilestoneKind.DAYS, 100, day100, "Hochzeit")),
+            CounterMath.milestonesOn(listOf(wedding), day100),
+        )
+        assertTrue(CounterMath.isCounter(CounterMath.milestonesOn(listOf(wedding), day100).first()))
+        // Ganze Jahre kommen schon über die jährliche Erinnerung, also nicht doppelt
+        val year = LocalDate.of(2027, 1, 10)
+        assertTrue(CounterMath.milestonesOn(listOf(wedding), year).none { it.kind == MilestoneKind.YEARS })
+        assertEquals(1, MomentMath.milestonesOn(listOf(wedding), year).size)
+        // Ohne jährliche Erinnerung zählt der Zähler die Jahre selbst
+        assertTrue(CounterMath.milestonesOn(listOf(wedding.copy(yearlyReminder = false)), year).any { it.kind == MilestoneKind.YEARS })
+        // Normale Momente und Anlässe der Beziehung sind keine Zähler
+        assertTrue(CounterMath.milestonesOn(listOf(wedding.copy(counter = false)), day100).isEmpty())
+        assertTrue(!CounterMath.isCounter(Milestone(MilestoneKind.DAYS, 100, day100)))
+        // Erst ab dem Tag selbst, ein geplanter Zähler erscheint vorher nicht in der Vorschau
+        assertTrue(CounterMath.counting(listOf(wedding), LocalDate.of(2026, 1, 9)).isEmpty())
+        assertTrue(CounterMath.upcoming(listOf(wedding), LocalDate.of(2026, 1, 9)).isEmpty())
+        val next = CounterMath.upcoming(listOf(wedding), LocalDate.of(2026, 1, 10), 2)
+        assertEquals(listOf(MilestoneKind.MONTHS, MilestoneKind.DAYS), next.map { it.kind })
+        assertTrue(next.all { it.title == "Hochzeit" })
+    }
+
+    @Test
+    fun fullCounterSurvivesJson() {
+        val wedding = Moment("w", "Hochzeit", LocalDate.of(2026, 1, 10), counter = true)
+        val plain = Moment("p", "Date", LocalDate.of(2026, 1, 11))
+        val json = MomentCodec.encode(listOf(wedding, plain))
+        assertEquals(listOf(true, false), MomentCodec.decode(json).map { it.counter })
+        // Normale Momente schreiben das Feld gar nicht, ältere Versionen bleiben unberührt
+        assertEquals(1, Regex("\"counter\"").findAll(json).count())
+    }
 }

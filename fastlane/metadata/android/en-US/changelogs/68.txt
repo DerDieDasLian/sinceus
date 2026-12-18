@@ -1,1 +1,2 @@
+• New: a full counter for moments like a wedding, with days, weeks, months and its own special days.
 • Under the hood: Home, moments, setup and settings now use the shared part that the upcoming iPhone version is built from too. Nothing changes for you and all your data stays.
