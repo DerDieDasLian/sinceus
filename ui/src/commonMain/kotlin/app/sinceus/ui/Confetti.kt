@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
+import app.sinceus.data.nowMillis
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -52,14 +54,14 @@ private class Piece(
  * Läuft nur einmal pro App-Start und gar nicht, wenn am Handy Animationen ausgeschaltet sind.
  */
 @Composable
-internal fun Confetti(modifier: Modifier = Modifier) {
+fun Confetti(modifier: Modifier = Modifier) {
     val animationsOff = !animationsEnabled()
     if (celebratedThisLaunch || animationsOff) return
     val pieces = remember {
-        val random = Random(System.nanoTime())
+        val random = Random(nowMillis())
         List(110) {
             Piece(
-                angle = (-Math.PI + random.nextDouble() * Math.PI).toFloat(),
+                angle = (-PI + random.nextDouble() * PI).toFloat(),
                 speed = 0.45f + random.nextFloat() * 0.75f,
                 spin = random.nextFloat() * 6f,
                 turn = -8f + random.nextFloat() * 16f,
