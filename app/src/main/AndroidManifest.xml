@@ -78,6 +78,18 @@
             </intent-filter>
         </activity>
 
+        <!-- Einstellungen des Erinnerungs-Widgets (wie oft es wechselt), öffnet das System -->
+        <activity
+            android:name=".widget.MemoryWidgetConfig"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/widget_memory_config_title"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- QR-Scanner für die Kopplung: auch im Hochformat -->
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
@@ -157,6 +169,11 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/countdown_widget" />
         </receiver>
+
+        <!-- Weckt die Erinnerungs-Widgets, wenn eines öfter als einmal am Tag wechseln soll -->
+        <receiver
+            android:name=".widget.MemoryRotateReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".widget.MemoryWidgetReceiver"

@@ -1,0 +1,1 @@
+• Neu: Das Erinnerungs-Widget kann öfter einen anderen Moment zeigen, auf Wunsch jede Stunde, alle 3 oder 6 Stunden. Einfach lange auf das Widget drücken und die Widget-Einstellungen öffnen. Standard bleibt einmal am Tag.

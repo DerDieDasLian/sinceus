@@ -17,6 +17,7 @@ import androidx.glance.LocalSize
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
@@ -38,20 +39,28 @@ import app.sinceus.data.MemoryPick
 import app.sinceus.data.Moment
 import app.sinceus.data.PhotoFrame
 import app.sinceus.data.formatNumber
-import app.sinceus.data.now
+import app.sinceus.data.toEpochDay
 import kotlinx.datetime.LocalDate
 import java.io.ByteArrayOutputStream
+import java.time.LocalDateTime
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** Erinnerung: jeden Tag ein anderer vergangener Moment, mit Foto und wie lange er her ist */
+/**
+ * Erinnerung: ein vergangener Moment mit Foto und wie lange er her ist. Standard ist jeden Tag ein
+ * anderer, in den Einstellungen des Widgets lässt sich auch öfter wählen (Issue #112).
+ */
 class MemoryWidget : GlanceAppWidget() {
 
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val settings = LoveRepository(context).current().forWidget()
-        provideContent { MemoryContent(settings) }
+        val appWidgetId = runCatching { GlanceAppWidgetManager(context).getAppWidgetId(id) }.getOrNull()
+        val now = LocalDateTime.now()
+        val today = LocalDate(now.year, now.monthValue, now.dayOfMonth)
+        val slot = appWidgetId?.let { MemoryRotation.slot(context, it, now) } ?: today.toEpochDay()
+        provideContent { MemoryContent(settings, today, slot) }
     }
 
     companion object {
@@ -110,10 +119,9 @@ class MemoryWidget : GlanceAppWidget() {
 }
 
 @androidx.compose.runtime.Composable
-private fun MemoryContent(settings: LoveSettings) {
+private fun MemoryContent(settings: LoveSettings, today: LocalDate, slot: Long) {
     val context = LocalContext.current
-    val today = LocalDate.now()
-    val moment = MemoryPick.pick(settings.visibleMoments, today)
+    val moment = MemoryPick.pick(settings.visibleMoments, today, slot)
     val size = LocalSize.current
     val flat = size.height < 110.dp
     val heading = WidgetText.typeface(context, settings.font, heading = true)
@@ -169,4 +177,9 @@ private fun MemoryContent(settings: LoveSettings) {
 
 class MemoryWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = MemoryWidget()
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        MemoryRotation.forget(context, appWidgetIds)
+    }
 }
