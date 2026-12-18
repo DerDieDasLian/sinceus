@@ -1,1 +1,1 @@
-• New: the Memory widget can show a different moment more often, every hour or every 3 or 6 hours if you like. Long-press the widget and open its settings. Once a day stays the default.
+• New: the Memory widget can show a different moment more often, up to every hour. Just long-press the widget.
