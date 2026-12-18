@@ -791,7 +791,7 @@
     <string name="settings_feedback_summary">Fehler melden, Idee vorschlagen, übersetzen</string>
     <string name="settings_tips">Tipps</string>
     <string name="settings_tips_summary">Die wichtigsten Aktionen auf einen Blick</string>
-    <string name="tip_edit_moment">Einen Moment bearbeiten</string>
+    <string name="tip_edit_moment">Moment bearbeiten</string>
     <string name="tip_edit_moment_summary">Tippe auf einen Moment in der Liste oder im Kalender</string>
     <string name="tip_calendar_day">Tag im Kalender auswählen</string>
     <string name="tip_calendar_day_summary">Tippe auf einen Tag, um nur seine Momente zu sehen, und lege direkt einen neuen an diesem Tag an</string>
