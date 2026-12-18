@@ -118,7 +118,6 @@
     <string name="licenses_libraries">使用的程序库</string>
     <string name="licenses_show_text">查看 Apache 许可证 2.0</string>
     <string name="licenses_hide_text">收起许可正文</string>
-    <string name="version_value">%1$s（%2$s）</string>
     <plurals name="years">
         <item quantity="other">%s 年</item>
     </plurals>

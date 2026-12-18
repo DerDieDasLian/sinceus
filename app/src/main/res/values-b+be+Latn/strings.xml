@@ -118,7 +118,6 @@
     <string name="licenses_libraries">Vykarystanyja biblijateki</string>
     <string name="licenses_show_text">Pakazać licenziju Apache 2.0</string>
     <string name="licenses_hide_text">Schavać śpis licenzij</string>
-    <string name="version_value">%1$s (%2$s)</string>
     <plurals name="years">
         <item quantity="one">%s hod</item>
         <item quantity="few">%s hady</item>

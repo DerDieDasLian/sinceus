@@ -117,7 +117,6 @@
     <string name="licenses_libraries">Выкарыстаныя бібліятэкі</string>
     <string name="licenses_show_text">Паказаць ліцэнзію Apache 2.0</string>
     <string name="licenses_hide_text">Схаваць спіс ліцэнзій</string>
-    <string name="version_value">%1$s (%2$s)</string>
     <plurals name="years">
         <item quantity="one">%s год</item>
         <item quantity="few">%s гады</item>
