@@ -8,6 +8,7 @@ import app.sinceus.data.FolderSync
 import app.sinceus.data.LoveRepository
 import app.sinceus.update.UpdateChecker
 import app.sinceus.widget.LoveWidget
+import app.sinceus.widget.MemoryRotation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -26,6 +27,8 @@ class DailyReceiver : BroadcastReceiver() {
                 // einer Zeitumstellung wird eine verpasste Mitteilung für heute nachgeholt.
                 Notifier.notifyIfDue(app, repo, settings)
                 LoveWidget.refresh(app)
+                // Nach einem Neustart ist der Wecker für öfter wechselnde Erinnerungs-Widgets weg
+                runCatching { MemoryRotation.schedule(app) }
                 // Wöchentliche automatische Sicherung, falls ein Ordner gewählt ist. Sie läuft als eigene
                 // Hintergrundaufgabe, weil der Wecker nur wenig Zeit hat und viele Fotos dauern können.
                 if (settings.onboardingDone) runCatching { AutoBackup.scheduleIfDue(app) }

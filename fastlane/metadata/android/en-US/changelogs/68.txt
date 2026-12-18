@@ -1,0 +1,1 @@
+• New: the Memory widget can show a different moment more often, up to every hour. Just long-press the widget.

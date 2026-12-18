@@ -77,6 +77,11 @@ class LoveWidget : GlanceAppWidget() {
             update(context, MemoryWidgetReceiver::class.java, MemoryWidget())
         }
 
+        /** Nur die Erinnerungs-Widgets, wenn sie den nächsten Moment zeigen sollen (Issue #112) */
+        suspend fun refreshMemory(context: Context) {
+            update(context, MemoryWidgetReceiver::class.java, MemoryWidget())
+        }
+
         private suspend fun update(context: Context, receiver: Class<*>, widget: GlanceAppWidget) {
             val ids = AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, receiver))
             val glance = GlanceAppWidgetManager(context)

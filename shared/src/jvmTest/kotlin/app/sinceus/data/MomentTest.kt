@@ -98,6 +98,26 @@ class MomentTest {
     }
 
     @Test
+    fun memoryChangesWithChosenInterval() {
+        val day = LocalDate.of(2026, 6, 1)
+        // Einmal am Tag: der Abschnitt ist der Tag, egal zu welcher Stunde
+        assertEquals(day.toEpochDay(), MemoryPick.slot(day, 0, 24))
+        assertEquals(day.toEpochDay(), MemoryPick.slot(day, 23, 24))
+        // Unpassende Werte gelten als einmal am Tag
+        assertEquals(day.toEpochDay(), MemoryPick.slot(day, 15, 5))
+        // Alle 6 Stunden: vier Abschnitte am Tag, lückenlos über Mitternacht
+        assertEquals(MemoryPick.slot(day, 5, 6), MemoryPick.slot(day, 0, 6))
+        assertEquals(MemoryPick.slot(day, 0, 6) + 1, MemoryPick.slot(day, 6, 6))
+        assertEquals(MemoryPick.slot(day, 23, 6) + 1, MemoryPick.slot(day.plusDays(1), 0, 6))
+        // Jede Stunde: nie zweimal hintereinander derselbe Moment
+        val moments = (1..5).map { Moment("m$it", "M$it", LocalDate.of(2020, 1, it), photos = listOf("/x/$it.jpg")) }
+        val picks = (0..23).map { MemoryPick.pick(moments, day, MemoryPick.slot(day, it, 1)) }
+        picks.zipWithNext().forEach { (a, b) -> assertTrue(a != b) }
+        // Standard bleibt wie bisher: ohne Abschnitt wechselt die Wahl täglich
+        assertEquals(MemoryPick.pick(moments, day), MemoryPick.pick(moments, day, MemoryPick.slot(day, 12, 24)))
+    }
+
+    @Test
     fun memoryAgo() {
         val today = LocalDate.of(2026, 5, 10)
         assertEquals(MemoryPick.Span.YEARS to 2, MemoryPick.ago(LocalDate.of(2024, 5, 10), today))

@@ -296,16 +296,31 @@ object TagIcons {
 
 /** Welcher Moment im Erinnerungs-Widget steht */
 object MemoryPick {
+    /** Wie oft das Widget wechseln kann, in Stunden; 24 = einmal am Tag (Standard, Issue #112) */
+    val EVERY_HOURS = listOf(24, 6, 3, 1)
+
+    /**
+     * Nummer des Zeitabschnitts, in dem das Widget denselben Moment zeigt. Bei [everyHours] = 24 ist
+     * das einfach der Tag, sonst zählt jeder Abschnitt von [everyHours] Stunden ab Mitternacht.
+     * Werte, die nicht glatt in einen Tag passen, gelten als einmal am Tag.
+     */
+    fun slot(today: LocalDate, hour: Int, everyHours: Int): Long {
+        if (everyHours !in 1..23 || 24 % everyHours != 0) return today.toEpochDay()
+        val perDay = 24 / everyHours
+        return today.toEpochDay() * perDay + hour.coerceIn(0, 23) / everyHours
+    }
+
     /**
      * Der Moment für [today]: Hat ein Moment heute Jahrestag, gewinnt er. Sonst wechselt die Wahl
-     * jeden Tag, Momente mit Foto zuerst. Nur vergangene Momente, null = keine.
+     * mit jedem Zeitabschnitt [slot] (Standard: jeden Tag), Momente mit Foto zuerst.
+     * Nur vergangene Momente, null = keine.
      */
-    fun pick(moments: List<Moment>, today: LocalDate): Moment? {
+    fun pick(moments: List<Moment>, today: LocalDate, slot: Long = today.toEpochDay()): Moment? {
         val past = moments.filter { it.date.isBefore(today) }.sortedWith(compareBy({ it.date }, { it.id }))
         if (past.isEmpty()) return null
-        past.filter { MomentMath.anniversaryOn(it, today) != null }.let { if (it.isNotEmpty()) return it[dayIndex(today, it.size)] }
+        past.filter { MomentMath.anniversaryOn(it, today) != null }.let { if (it.isNotEmpty()) return it[index(slot, it.size)] }
         val pool = past.filter { it.photos.isNotEmpty() }.ifEmpty { past }
-        return pool[dayIndex(today, pool.size)]
+        return pool[index(slot, pool.size)]
     }
 
     enum class Span { DAYS, MONTHS, YEARS }
@@ -320,8 +335,8 @@ object MemoryPick {
         }
     }
 
-    /** Springt von Tag zu Tag durch die Liste, damit nicht nur der nächste Moment drankommt */
-    private fun dayIndex(today: LocalDate, size: Int): Int = (today.toEpochDay() * 7919L).mod(size.toLong()).toInt()
+    /** Springt von Abschnitt zu Abschnitt durch die Liste, damit nicht nur der nächste Moment drankommt */
+    private fun index(slot: Long, size: Int): Int = (slot * 7919L).mod(size.toLong()).toInt()
 }
 
 /** Rückblick auf ein Beziehungsjahr: Nummer des Jahres, Zeitraum und die Momente darin */
