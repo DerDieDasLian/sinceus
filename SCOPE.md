@@ -6,7 +6,7 @@ Every idea is welcome. If one doesn't fit, that's never about you, it just means
 
 ## What makes Since Us different
 
-- **Made for poly relationships too, from day one.** Add as many people and relationships as you like, each with its own date, special days and reminders. Poly isn't an afterthought or a paid extra.
+- **Made for poly relationships too, from day one.** Add lots of people and relationships, each with its own date, special days and reminders. There is an upper limit, only so that the home screen and widgets stay readable, and it is meant to fit big polycules too. If it is ever too low for you, please tell me. Poly isn't an afterthought or a paid extra.
 - **Queer and non-binary friendly at its core.** Since Us is made by a queer, non-binary person. Texts are gender-neutral, pronouns are built in, nobody has to pick "boyfriend" or "girlfriend", and in June the app celebrates Pride Month. No matter who you are, whom you love or how many of you there are: you belong here.
 - **Open source.** All code is public under the GPL. Anyone can check what the app does, and nobody can quietly turn it into something else.
 - **Free, forever.** No ads, no subscription, no premium version and no in-app purchases. Everything is included for everyone. If you like, you can support the project on [Open Collective](https://opencollective.com/sinceus). That money only pays for project costs: the Apple developer account for an iPhone version, web hosting for sinceus.de and a postal address for the legal notice. It does not pay for working time, every expense is public, and supporters get nothing extra.
