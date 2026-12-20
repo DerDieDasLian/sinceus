@@ -29,7 +29,8 @@ while read -r file; do
   fi
 done <<< "$changed"
 
-app=$(grep -E '^(app|shared)/' <<< "$changed" | grep -vE '^app/src/test/|^shared/src/jvmTest/|^app/src/main/res/values-[^/]+/strings\.xml$' || true)
+# Übersetzungen (strings.xml in values-xx, auch in den Flavors) brauchen keine Notiz
+app=$(.github/scripts/app-changes.sh "$base...HEAD" | grep -vE '^app/src/[^/]+/res/values-[^/]+/strings\.xml$' || true)
 if [ -n "$app" ]; then
   # Fehlt die Notiz, sagt check-release.sh genau welche
   .github/scripts/check-release.sh "$next" || ok=false
