@@ -279,6 +279,15 @@
     <string name="name">Name</string>
     <string name="name_n">Name %1$d</string>
     <string name="add_person">Add person</string>
+    <string name="show_all_people">Show all %1$d people</string>
+    <string name="show_all_relationships">Show all %1$d relationships</string>
+    <string name="show_less">Show less</string>
+    <string name="count_of_max">%1$d of %2$d</string>
+    <string name="people_full">Since Us has room for up to %1$d people</string>
+    <string name="relationships_full">Since Us has room for up to %1$d relationships</string>
+    <string name="in_picture">Show in the picture</string>
+    <string name="in_picture_summary">The picture of your relationships under \"All\". Only changes this phone.</string>
+    <string name="names_more">and %1$d more</string>
     <string name="edit_person">Edit person</string>
     <string name="remove_person">Remove person</string>
     <string name="remove_person_confirm">Tap again to remove</string>
