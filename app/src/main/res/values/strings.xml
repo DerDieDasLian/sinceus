@@ -206,6 +206,10 @@
     <string name="moment_remove_photo">Remove photo</string>
     <string name="moment_remind">Yearly reminder</string>
     <string name="moment_remind_summary">Get a notification on the anniversary</string>
+    <string name="moment_counter">Full counter</string>
+    <string name="moment_counter_summary">Count days, weeks and months like your relationship, with its own special days, for example for a wedding</string>
+    <string name="counter_milestone_title">%1$s: %2$s</string>
+    <string name="msg_counter">%1$s: %2$s today.</string>
     <string name="moment_delete">Delete moment</string>
     <string name="moment_delete_question">Delete this moment?</string>
     <string name="moment_delete_text">The moment and its photos will be removed from this device.</string>
