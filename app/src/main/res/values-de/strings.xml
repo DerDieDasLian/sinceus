@@ -281,6 +281,15 @@
     <string name="name">Name</string>
     <string name="name_n">Name %1$d</string>
     <string name="add_person">Person hinzufügen</string>
+    <string name="show_all_people">Alle %1$d Menschen zeigen</string>
+    <string name="show_all_relationships">Alle %1$d Beziehungen zeigen</string>
+    <string name="show_less">Weniger zeigen</string>
+    <string name="count_of_max">%1$d von %2$d</string>
+    <string name="people_full">In Since Us ist Platz für bis zu %1$d Menschen</string>
+    <string name="relationships_full">In Since Us ist Platz für bis zu %1$d Beziehungen</string>
+    <string name="in_picture">Im Bild zeigen</string>
+    <string name="in_picture_summary">Das Bild eurer Beziehungen bei „Alle“. Ändert nur dieses Handy.</string>
+    <string name="names_more">und %1$d weitere</string>
     <string name="edit_person">Person bearbeiten</string>
     <string name="remove_person">Person entfernen</string>
     <string name="remove_person_confirm">Zum Entfernen nochmal tippen</string>

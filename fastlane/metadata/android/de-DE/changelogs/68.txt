@@ -1,3 +1,4 @@
-• Neu: Voller Zähler für Momente wie eine Hochzeit, mit Tagen, Wochen, Monaten und eigenen besonderen Tagen.
-• Unter der Haube: Startseite, Momente, Einrichtung und Einstellungen nutzen jetzt den gemeinsamen Teil, aus dem auch die kommende iPhone-Version gebaut wird. Für dich ändert sich nichts, alle Daten bleiben erhalten.
-• Besser lesbar und mit TalkBack bedienbar: mehr Kontrast im Jahresrückblick, auf der Live-Seite und beim Beziehungs-Umschalter. TalkBack sagt jetzt, was ausgewählt ist.
+• Neu: Voller Zähler für Momente wie eine Hochzeit, mit eigenen besonderen Tagen.
+• Neu: Platz für bis zu 40 Menschen und 50 Beziehungen. Lange Listen klappen ein, im Bild bei „Alle“ kannst du Menschen ausblenden.
+• Mehr Kontrast und klarere Ansagen für TalkBack.
+• Unter der Haube: Vorbereitung für die iPhone-Version, deine Daten bleiben erhalten.

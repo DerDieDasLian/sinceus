@@ -19,6 +19,8 @@ data class Person(
     val birthday: LocalDate? = null,
     /** Letzte Änderung an den gemeinsamen Angaben ([shared]) in Millisekunden, 0 = unbekannt (ältere Daten) */
     val updatedAt: Long = 0,
+    /** Im Poly-Bild zeigen (Issue #180). Gilt nur auf diesem Gerät, wie der Name. */
+    val inPicture: Boolean = true,
 ) {
     /**
      * Was beim Abgleich mit anderen Geräten gilt: Pronomen und Geburtstag. Den Namen kann jedes
@@ -98,6 +100,8 @@ data class Relationship(
     val color: Int? = null,
     /** Letzte Änderung an den gemeinsamen Angaben ([shared]) in Millisekunden, 0 = unbekannt (ältere Daten) */
     val updatedAt: Long = 0,
+    /** Im Poly-Bild zeigen (Issue #180). Gilt nur auf diesem Gerät, wie der Name. */
+    val inPicture: Boolean = true,
 ) {
     /**
      * Was beim Abgleich mit anderen Geräten gilt: Menschen, Daten, Fernbeziehung, Art und Titel.
@@ -125,9 +129,12 @@ data class Relationship(
 /** Anzahl der Farben, aus denen eine Beziehung wählen kann */
 const val RELATIONSHIP_COLORS = 8
 
-/** Höchstzahl Menschen und Beziehungen, damit Startseite und Widget lesbar bleiben */
-const val MAX_PEOPLE = 8
-const val MAX_RELATIONSHIPS = 12
+/** Höchstzahl Menschen und Beziehungen, damit Startseite und Widget lesbar bleiben (Issue #180) */
+const val MAX_PEOPLE = 40
+const val MAX_RELATIONSHIPS = 50
+
+/** Ab so vielen Einträgen klappen die Listen in den Einstellungen ein */
+const val LIST_FOLD = 8
 
 /** Auswahl „alle Beziehungen“ auf der Startseite */
 const val ALL_RELATIONSHIPS = "*"
@@ -142,6 +149,13 @@ object Names {
         1 -> names[0]
         else -> names.dropLast(1).joinToString(", ") + " & " + names.last()
     }
+
+    /**
+     * Lange Namenslisten kürzen (Issue #180): bis [max] Namen bleiben ganz, sonst die ersten
+     * [shown] und die Anzahl der übrigen, z. B. „Alex, Sam, Kim und 11 weitere“.
+     */
+    fun shorten(names: List<String>, max: Int = 4, shown: Int = 3): Pair<List<String>, Int> =
+        if (names.size <= max) names to 0 else names.take(shown) to names.size - shown
 
     /** Anfangsbuchstabe mit Punkt für den diskreten Modus: „Alex“ wird „A.“ */
     fun initial(name: String): String {
@@ -163,6 +177,8 @@ object PeopleCodec {
                 put("pronouns", it.pronouns)
                 put("birthday", it.birthday?.toEpochDay())
                 put("updated", it.updatedAt)
+                // Nur wenn ausgeblendet, damit ältere Daten genau gleich bleiben
+                if (!it.inPicture) put("picture", false)
             }
         },
     ).toString()
@@ -179,6 +195,7 @@ object PeopleCodec {
                     pronouns = o.optString("pronouns", "").trim().take(MAX_NAME),
                     birthday = if (o.isNull("birthday")) null else LocalDate.ofEpochDay(o.getLong("birthday")),
                     updatedAt = o.optLong("updated", 0).coerceAtLeast(0),
+                    inPicture = o.optBoolean("picture", true),
                 )
             }.getOrNull()
         }.distinctBy { it.id }
