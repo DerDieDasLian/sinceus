@@ -9,6 +9,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import platform.Foundation.NSBundle
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
@@ -31,6 +32,10 @@ private val data by lazy {
     AppData(documents, VERSION_CODE)
 }
 
+/** Version aus Xcode (MARKETING_VERSION in iosApp/project.yml) */
+private val versionName: String
+    get() = NSBundle.mainBundle.infoDictionary?.get("CFBundleShortVersionString") as? String ?: "?"
+
 /** Die zuletzt gewählte Datei war keine Sicherung von Since Us */
 private val importFailed = mutableStateOf(false)
 
@@ -40,7 +45,7 @@ private val importFailed = mutableStateOf(false)
  */
 fun MainViewController(onPickBackup: () -> Unit, onShareFile: (String) -> Unit): UIViewController =
     ComposeUIViewController {
-        SinceUsApp(data, onPickBackup, importFailed.value, onExportBackup = { exportBackup(onShareFile) })
+        SinceUsApp(data, onPickBackup, importFailed.value, versionName, onExportBackup = { exportBackup(onShareFile) })
     }
 
 /** Schreibt die Sicherung in den Zwischenspeicher und reicht sie an Swift weiter */

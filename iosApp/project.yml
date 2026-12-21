@@ -8,7 +8,9 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: "0.1.0"
+    # Beim Hochladen zu TestFlight setzt testflight.yml beides neu: die Version aus
+    # app/build.gradle.kts (gleich wie Android) und eine fortlaufende Build-Nummer
+    MARKETING_VERSION: "3.10.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   SinceUs:

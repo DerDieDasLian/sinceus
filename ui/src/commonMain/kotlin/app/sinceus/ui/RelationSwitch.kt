@@ -2,7 +2,6 @@ package app.sinceus.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Groups
@@ -26,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.sinceus.data.ALL_RELATIONSHIPS
 import app.sinceus.data.BirthdayMath
@@ -58,6 +60,7 @@ fun RelationshipSwitch(settings: LoveSettings, onSelect: (String) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
+            .selectableGroup()
             .windowInsetsPadding(WindowInsets.statusBars)
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -76,8 +79,9 @@ private fun SwitchChip(label: String, active: Boolean, showIcon: Boolean = false
         Modifier
             .height(36.dp)
             .clip(CircleShape)
-            .background(if (active) Color.White else Color.Black.copy(alpha = 0.35f))
-            .clickable(onClick = onClick)
+            // Dunkel genug für weiße Schrift auch auf hellen Fotos; TalkBack sagt "ausgewählt" wie bei Reitern
+            .background(if (active) Color.White else Color.Black.copy(alpha = 0.55f))
+            .selectable(selected = active, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

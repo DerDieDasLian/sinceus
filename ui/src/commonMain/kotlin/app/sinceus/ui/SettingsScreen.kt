@@ -49,10 +49,13 @@ import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EventRepeat
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
@@ -127,6 +130,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sinceus.data.FunFacts
 import app.sinceus.data.LoveSettings
+import app.sinceus.data.LIST_FOLD
 import app.sinceus.data.MAX_PEOPLE
 import app.sinceus.data.MAX_RELATIONSHIPS
 import app.sinceus.data.MAX_SLIDES
@@ -182,6 +186,7 @@ import app.sinceus.ui.res.changelog_setting_summary
 import app.sinceus.ui.res.close
 import app.sinceus.ui.res.colors_search
 import app.sinceus.ui.res.colors_title
+import app.sinceus.ui.res.count_of_max
 import app.sinceus.ui.res.credit_after
 import app.sinceus.ui.res.credit_before
 import app.sinceus.ui.res.credit_brand
@@ -191,6 +196,7 @@ import app.sinceus.ui.res.days_birthday_hint
 import app.sinceus.ui.res.delete_all
 import app.sinceus.ui.res.delete_all_summary
 import app.sinceus.ui.res.discreet
+import app.sinceus.ui.res.discreet_off
 import app.sinceus.ui.res.discreet_summary
 import app.sinceus.ui.res.distance_meeting
 import app.sinceus.ui.res.distance_mode
@@ -211,6 +217,8 @@ import app.sinceus.ui.res.how_made
 import app.sinceus.ui.res.how_made_summary
 import app.sinceus.ui.res.how_made_text
 import app.sinceus.ui.res.imprint
+import app.sinceus.ui.res.in_picture
+import app.sinceus.ui.res.in_picture_summary
 import app.sinceus.ui.res.language
 import app.sinceus.ui.res.licenses
 import app.sinceus.ui.res.live_show
@@ -234,6 +242,7 @@ import app.sinceus.ui.res.notify_summary
 import app.sinceus.ui.res.notify_time
 import app.sinceus.ui.res.notify_time_title
 import app.sinceus.ui.res.ok
+import app.sinceus.ui.res.people_full
 import app.sinceus.ui.res.photo_own
 import app.sinceus.ui.res.pick_own_photo
 import app.sinceus.ui.res.pick_preset
@@ -258,6 +267,7 @@ import app.sinceus.ui.res.relationship_color
 import app.sinceus.ui.res.relationship_kind
 import app.sinceus.ui.res.relationship_start_title
 import app.sinceus.ui.res.relationships_count
+import app.sinceus.ui.res.relationships_full
 import app.sinceus.ui.res.remind_before
 import app.sinceus.ui.res.remind_day
 import app.sinceus.ui.res.remind_off
@@ -309,6 +319,9 @@ import app.sinceus.ui.res.settings_search_clear
 import app.sinceus.ui.res.settings_search_none
 import app.sinceus.ui.res.settings_tips
 import app.sinceus.ui.res.settings_tips_summary
+import app.sinceus.ui.res.show_all_people
+import app.sinceus.ui.res.show_all_relationships
+import app.sinceus.ui.res.show_less
 import app.sinceus.ui.res.slideshow
 import app.sinceus.ui.res.slideshow_add
 import app.sinceus.ui.res.slideshow_count
@@ -549,8 +562,12 @@ fun SettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             )
                         }
+                        // Lange Listen klappen ein (Issue #180)
+                        var allPeople by rememberSaveable { mutableStateOf(false) }
+                        var allRelationships by rememberSaveable { mutableStateOf(false) }
                         Section(stringResource(Res.string.section_people)) {
-                            settings.people.forEachIndexed { i, p ->
+                            val people = if (allPeople) settings.people else settings.people.take(LIST_FOLD)
+                            people.forEachIndexed { i, p ->
                                 if (i > 0) Divider()
                                 ListItem(
                                     headlineContent = { Text(p.name.ifBlank { "?" }) },
@@ -558,16 +575,25 @@ fun SettingsScreen(
                                         .joinToString(" · ").ifBlank { null }?.let { { Text(it) } },
                                     leadingContent = { Avatar(p.name) },
                                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                    modifier = Modifier.clickable { dialog = "person:${p.id}" },
+                                    modifier = Modifier.clickable(role = Role.Button) { dialog = "person:${p.id}" },
                                 )
                             }
-                            if (settings.people.size < MAX_PEOPLE) {
+                            if (settings.people.size > LIST_FOLD) {
                                 Divider()
-                                Row(Icons.Rounded.PersonAdd, stringResource(Res.string.add_person), null) { dialog = "person:" }
+                                ShowAllRow(allPeople, stringResource(Res.string.show_all_people, settings.people.size)) { allPeople = !allPeople }
                             }
+                            Divider()
+                            AddRow(
+                                Icons.Rounded.PersonAdd,
+                                stringResource(Res.string.add_person),
+                                count = settings.people.size,
+                                max = MAX_PEOPLE,
+                                full = stringResource(Res.string.people_full, MAX_PEOPLE),
+                            ) { dialog = "person:" }
                         }
                         Section(stringResource(Res.string.section_relationships)) {
-                            settings.relationships.forEachIndexed { i, r ->
+                            val relationships = if (allRelationships) settings.relationships else settings.relationships.take(LIST_FOLD)
+                            relationships.forEachIndexed { i, r ->
                                 if (i > 0) Divider()
                                 ListItem(
                                     headlineContent = { Text(settings.namesOf(r)) },
@@ -585,13 +611,23 @@ fun SettingsScreen(
                                     leadingContent = { Icon(r.kind.icon, null) },
                                     trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) },
                                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                    modifier = Modifier.clickable { editing = r.id },
+                                    modifier = Modifier.clickable(role = Role.Button) { editing = r.id },
                                 )
                             }
-                            if (settings.relationships.size < MAX_RELATIONSHIPS) {
+                            if (settings.relationships.size > LIST_FOLD) {
                                 Divider()
-                                Row(Icons.Rounded.Add, stringResource(Res.string.add_relationship), null) { editing = "" }
+                                ShowAllRow(allRelationships, stringResource(Res.string.show_all_relationships, settings.relationships.size)) {
+                                    allRelationships = !allRelationships
+                                }
                             }
+                            Divider()
+                            AddRow(
+                                Icons.Rounded.Add,
+                                stringResource(Res.string.add_relationship),
+                                count = settings.relationships.size,
+                                max = MAX_RELATIONSHIPS,
+                                full = stringResource(Res.string.relationships_full, MAX_RELATIONSHIPS),
+                            ) { editing = "" }
                         }
                     }
                     SettingsPage.Photo -> {
@@ -825,7 +861,7 @@ fun SettingsScreen(
                             supportingContent = { Text(stringResource(Res.string.backup_export_summary)) },
                             leadingContent = { Icon(Icons.Rounded.Backup, null) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            modifier = Modifier.clickable(onClick = onExportBackup),
+                            modifier = Modifier.clickable(role = Role.Button, onClick = onExportBackup),
                         )
                         Divider()
                         ListItem(
@@ -833,7 +869,7 @@ fun SettingsScreen(
                             supportingContent = { Text(stringResource(Res.string.backup_import_summary)) },
                             leadingContent = { Icon(Icons.Rounded.Restore, null) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            modifier = Modifier.clickable { dialog = "import" },
+                            modifier = Modifier.clickable(role = Role.Button) { dialog = "import" },
                         )
                         if (platform.autoBackup) {
                             Divider()
@@ -867,7 +903,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.locked_open_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.LockOpen, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable(onClick = onOpenLocked),
+                                modifier = Modifier.clickable(role = Role.Button, onClick = onOpenLocked),
                             )
                         }
                     }
@@ -922,7 +958,7 @@ fun SettingsScreen(
                                     },
                                     leadingContent = { Icon(Icons.Rounded.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary) },
                                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                    modifier = Modifier.clickable(enabled = updateProgress == null, onClick = onOpenUpdate),
+                                    modifier = Modifier.clickable(enabled = updateProgress == null, role = Role.Button, onClick = onOpenUpdate),
                                 )
                                 Divider()
                             }
@@ -963,7 +999,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.how_made_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.Code, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { dialog = "howMade" },
+                                modifier = Modifier.clickable(role = Role.Button) { dialog = "howMade" },
                             )
                             Divider()
                             Row(
@@ -981,7 +1017,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.report_bug_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.BugReport, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { dialog = "bug" },
+                                modifier = Modifier.clickable(role = Role.Button) { dialog = "bug" },
                             )
                             Divider()
                             ListItem(
@@ -989,7 +1025,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.suggest_idea_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.Lightbulb, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { openWeb(Links.IDEA) },
+                                modifier = Modifier.clickable(role = Role.Button) { openWeb(Links.IDEA) },
                             )
                             Divider()
                             ListItem(
@@ -997,7 +1033,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.help_translate_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.Translate, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { openWeb(Links.WEBLATE) },
+                                modifier = Modifier.clickable(role = Role.Button) { openWeb(Links.WEBLATE) },
                             )
                             Divider()
                             ListItem(
@@ -1005,7 +1041,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.about_scope_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.Favorite, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { openWeb(Links.SCOPE) },
+                                modifier = Modifier.clickable(role = Role.Button) { openWeb(Links.SCOPE) },
                             )
                         }
                     }
@@ -1022,7 +1058,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.reset_backup_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.Backup, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable(onClick = onExportBackup),
+                                modifier = Modifier.clickable(role = Role.Button, onClick = onExportBackup),
                             )
                         }
                         Section(null) {
@@ -1031,7 +1067,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.restart_setup_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.AutoAwesome, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { dialog = "restart" },
+                                modifier = Modifier.clickable(role = Role.Button) { dialog = "restart" },
                             )
                             Divider()
                             ListItem(
@@ -1039,7 +1075,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.delete_all_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.DeleteForever, null, tint = MaterialTheme.colorScheme.error) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { dialog = "reset" },
+                                modifier = Modifier.clickable(role = Role.Button) { dialog = "reset" },
                             )
                         }
                     }
@@ -1064,6 +1100,8 @@ fun SettingsScreen(
                 person = settings.person(id) ?: fresh,
                 isNew = settings.person(id) == null,
                 canDelete = settings.people.size > 2 && settings.person(id) != null,
+                // Ausblenden lohnt sich erst, wenn das Poly-Bild voll wird (Issue #180)
+                pictureOption = settings.people.size > 2,
                 onDismiss = { dialog = null },
                 onDelete = {
                     onDeletePerson(id)
@@ -1434,7 +1472,7 @@ private fun Overview(
                         },
                         trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable {
+                        modifier = Modifier.clickable(role = Role.Button) {
                             if (e.page != null) onOpen(e.page) else e.dialog?.let(onDialog)
                         },
                     )
@@ -1476,10 +1514,15 @@ private fun Overview(
             stringResource(Res.string.settings_days_summary)
         },
         SettingsPage.Photo to photo,
-        SettingsPage.Privacy to listOfNotNull(
-            if (platform.appLock) stringResource(if (appLock) Res.string.app_lock_on else Res.string.app_lock_off) else null,
-            if (settings.discreet) stringResource(Res.string.discreet) else null,
-        ).joinToString(", "),
+        SettingsPage.Privacy to if (platform.appLock) {
+            listOfNotNull(
+                stringResource(if (appLock) Res.string.app_lock_on else Res.string.app_lock_off),
+                if (settings.discreet) stringResource(Res.string.discreet) else null,
+            ).joinToString(", ")
+        } else {
+            // Ohne App-Sperre (iPhone) sonst leere Zeile: Stand des diskreten Modus zeigen
+            stringResource(if (settings.discreet) Res.string.discreet else Res.string.discreet_off)
+        },
         SettingsPage.Notifications to when {
             !settings.notificationsEnabled -> stringResource(Res.string.notify_off)
             !notificationsAllowed -> stringResource(Res.string.notify_blocked)
@@ -1519,7 +1562,7 @@ private fun Overview(
                 leadingContent = { Icon(p.icon, null) },
                 trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                modifier = Modifier.clickable { onOpen(p) },
+                modifier = Modifier.clickable(role = Role.Button) { onOpen(p) },
             )
             // Unterstützen direkt unter "Über die App": gut zu finden, aber nicht aufdringlich
             if (p == SettingsPage.About && platform.supportLink) {
@@ -1537,7 +1580,7 @@ private fun Overview(
                     leadingContent = { Icon(Icons.Rounded.VolunteerActivism, null) },
                     trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { onDialog("support") },
+                    modifier = Modifier.clickable(role = Role.Button) { onDialog("support") },
                 )
             }
             // Schrift, Farben und Sprache direkt hier, ohne eigene Unterseite
@@ -1549,7 +1592,7 @@ private fun Overview(
                         supportingContent = { Text(font, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                         leadingContent = { Icon(Icons.Rounded.TextFields, null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable { onDialog("font") },
+                        modifier = Modifier.clickable(role = Role.Button) { onDialog("font") },
                     )
                 }
                 Divider()
@@ -1558,7 +1601,7 @@ private fun Overview(
                     supportingContent = { Text(colorsLabel(settings.colors), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     leadingContent = { Icon(Icons.Rounded.Palette, null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { onDialog("colors") },
+                    modifier = Modifier.clickable(role = Role.Button) { onDialog("colors") },
                 )
             }
         }
@@ -1570,10 +1613,38 @@ private fun Overview(
                 supportingContent = { Text(languageLabel, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 leadingContent = { Icon(Icons.Rounded.Language, null) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                modifier = Modifier.clickable { onDialog("language") },
+                modifier = Modifier.clickable(role = Role.Button) { onDialog("language") },
             )
         }
       }
+    }
+}
+
+/** „Alle 14 zeigen“ unter einer eingeklappten Liste, nochmal tippen klappt sie wieder ein */
+@Composable
+private fun ShowAllRow(open: Boolean, title: String, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(if (open) stringResource(Res.string.show_less) else title, color = MaterialTheme.colorScheme.primary) },
+        leadingContent = { Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickable(onClick = onClick),
+    )
+}
+
+/**
+ * „Hinzufügen“ mit Zähler („14 von 40“), sobald die Liste lang wird. Ist die Höchstzahl
+ * erreicht, steht dort stattdessen ein ruhiger Hinweis, damit der Knopf nicht einfach verschwindet.
+ */
+@Composable
+private fun AddRow(icon: ImageVector, title: String, count: Int, max: Int, full: String, onClick: () -> Unit) {
+    if (count >= max) {
+        ListItem(
+            headlineContent = { Text(full, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            leadingContent = { Icon(Icons.Rounded.Info, null) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+    } else {
+        Row(icon, title, if (count >= LIST_FOLD) stringResource(Res.string.count_of_max, count, max) else null, onClick)
     }
 }
 
@@ -1584,7 +1655,7 @@ private fun Row(icon: ImageVector, title: String, value: String?, onClick: () ->
         supportingContent = value?.let { { Text(it, color = MaterialTheme.colorScheme.primary) } },
         leadingContent = { Icon(icon, null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
     )
 }
 
@@ -1606,12 +1677,13 @@ private fun Avatar(name: String) {
     }
 }
 
-/** Name, Pronomen und Geburtstag eines Menschen bearbeiten */
+/** Name, Pronomen und Geburtstag eines Menschen bearbeiten, bei mehreren Menschen auch, ob er im Poly-Bild steht */
 @Composable
 internal fun PersonDialog(
     person: Person,
     isNew: Boolean,
     canDelete: Boolean,
+    pictureOption: Boolean = false,
     onDismiss: () -> Unit,
     onDelete: () -> Unit,
     onSave: (Person) -> Unit,
@@ -1619,6 +1691,7 @@ internal fun PersonDialog(
     var name by rememberSaveable { mutableStateOf(person.name) }
     var pronouns by rememberSaveable { mutableStateOf(person.pronouns) }
     var birthday by rememberSaveable { mutableStateOf(person.birthday?.toEpochDay()) }
+    var inPicture by rememberSaveable { mutableStateOf(person.inPicture) }
     var pickBirthday by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val caps = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
@@ -1657,8 +1730,18 @@ internal fun PersonDialog(
                         }
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { pickBirthday = true },
+                    modifier = Modifier.clickable(role = Role.Button) { pickBirthday = true },
                 )
+                if (pictureOption) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(Res.string.in_picture)) },
+                        supportingContent = { Text(stringResource(Res.string.in_picture_summary)) },
+                        leadingContent = { Icon(Icons.Rounded.Hub, null) },
+                        trailingContent = { Switch(checked = inPicture, onCheckedChange = null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.toggleable(inPicture, role = Role.Switch) { inPicture = it },
+                    )
+                }
                 if (canDelete) {
                     TextButton(
                         onClick = { if (confirmDelete) onDelete() else confirmDelete = true },
@@ -1671,7 +1754,7 @@ internal fun PersonDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(person.copy(name = name, pronouns = pronouns, birthday = birthday?.let { LocalDate.ofEpochDay(it) })) },
+                onClick = { onSave(person.copy(name = name, pronouns = pronouns, birthday = birthday?.let { LocalDate.ofEpochDay(it) }, inPicture = inPicture)) },
                 enabled = name.isNotBlank(),
             ) { Text(stringResource(Res.string.save)) }
         },
