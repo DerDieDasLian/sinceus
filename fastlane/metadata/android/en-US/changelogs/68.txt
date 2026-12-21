@@ -1,2 +1,4 @@
+• New: a full counter for moments like a wedding, with its own special days.
 • New: room for up to 40 people and 50 relationships. Long lists fold away, and you can hide people from the picture under "All".
-• Under the hood: Home, moments, setup and settings now use the shared part that the upcoming iPhone version is built from too. Nothing changes for you and all your data stays.
+• More contrast and clearer TalkBack announcements.
+• Under the hood: groundwork for the iPhone version, all your data stays.

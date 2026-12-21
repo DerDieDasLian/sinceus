@@ -575,7 +575,7 @@ fun SettingsScreen(
                                         .joinToString(" · ").ifBlank { null }?.let { { Text(it) } },
                                     leadingContent = { Avatar(p.name) },
                                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                    modifier = Modifier.clickable { dialog = "person:${p.id}" },
+                                    modifier = Modifier.clickable(role = Role.Button) { dialog = "person:${p.id}" },
                                 )
                             }
                             if (settings.people.size > LIST_FOLD) {
@@ -611,7 +611,7 @@ fun SettingsScreen(
                                     leadingContent = { Icon(r.kind.icon, null) },
                                     trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) },
                                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                    modifier = Modifier.clickable { editing = r.id },
+                                    modifier = Modifier.clickable(role = Role.Button) { editing = r.id },
                                 )
                             }
                             if (settings.relationships.size > LIST_FOLD) {
@@ -861,7 +861,7 @@ fun SettingsScreen(
                             supportingContent = { Text(stringResource(Res.string.backup_export_summary)) },
                             leadingContent = { Icon(Icons.Rounded.Backup, null) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            modifier = Modifier.clickable(onClick = onExportBackup),
+                            modifier = Modifier.clickable(role = Role.Button, onClick = onExportBackup),
                         )
                         Divider()
                         ListItem(
@@ -869,7 +869,7 @@ fun SettingsScreen(
                             supportingContent = { Text(stringResource(Res.string.backup_import_summary)) },
                             leadingContent = { Icon(Icons.Rounded.Restore, null) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            modifier = Modifier.clickable { dialog = "import" },
+                            modifier = Modifier.clickable(role = Role.Button) { dialog = "import" },
                         )
                         if (platform.autoBackup) {
                             Divider()
@@ -903,7 +903,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.locked_open_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.LockOpen, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable(onClick = onOpenLocked),
+                                modifier = Modifier.clickable(role = Role.Button, onClick = onOpenLocked),
                             )
                         }
                     }
@@ -958,7 +958,7 @@ fun SettingsScreen(
                                     },
                                     leadingContent = { Icon(Icons.Rounded.SystemUpdate, null, tint = MaterialTheme.colorScheme.primary) },
                                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                    modifier = Modifier.clickable(enabled = updateProgress == null, onClick = onOpenUpdate),
+                                    modifier = Modifier.clickable(enabled = updateProgress == null, role = Role.Button, onClick = onOpenUpdate),
                                 )
                                 Divider()
                             }
@@ -999,7 +999,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.how_made_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.Code, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { dialog = "howMade" },
+                                modifier = Modifier.clickable(role = Role.Button) { dialog = "howMade" },
                             )
                             Divider()
                             Row(
@@ -1017,7 +1017,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.report_bug_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.BugReport, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { dialog = "bug" },
+                                modifier = Modifier.clickable(role = Role.Button) { dialog = "bug" },
                             )
                             Divider()
                             ListItem(
@@ -1025,7 +1025,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.suggest_idea_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.Lightbulb, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { openWeb(Links.IDEA) },
+                                modifier = Modifier.clickable(role = Role.Button) { openWeb(Links.IDEA) },
                             )
                             Divider()
                             ListItem(
@@ -1033,7 +1033,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.help_translate_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.Translate, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { openWeb(Links.WEBLATE) },
+                                modifier = Modifier.clickable(role = Role.Button) { openWeb(Links.WEBLATE) },
                             )
                             Divider()
                             ListItem(
@@ -1041,7 +1041,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.about_scope_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.Favorite, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { openWeb(Links.SCOPE) },
+                                modifier = Modifier.clickable(role = Role.Button) { openWeb(Links.SCOPE) },
                             )
                         }
                     }
@@ -1058,7 +1058,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.reset_backup_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.Backup, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable(onClick = onExportBackup),
+                                modifier = Modifier.clickable(role = Role.Button, onClick = onExportBackup),
                             )
                         }
                         Section(null) {
@@ -1067,7 +1067,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.restart_setup_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.AutoAwesome, null) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { dialog = "restart" },
+                                modifier = Modifier.clickable(role = Role.Button) { dialog = "restart" },
                             )
                             Divider()
                             ListItem(
@@ -1075,7 +1075,7 @@ fun SettingsScreen(
                                 supportingContent = { Text(stringResource(Res.string.delete_all_summary)) },
                                 leadingContent = { Icon(Icons.Rounded.DeleteForever, null, tint = MaterialTheme.colorScheme.error) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.clickable { dialog = "reset" },
+                                modifier = Modifier.clickable(role = Role.Button) { dialog = "reset" },
                             )
                         }
                     }
@@ -1472,7 +1472,7 @@ private fun Overview(
                         },
                         trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable {
+                        modifier = Modifier.clickable(role = Role.Button) {
                             if (e.page != null) onOpen(e.page) else e.dialog?.let(onDialog)
                         },
                     )
@@ -1562,7 +1562,7 @@ private fun Overview(
                 leadingContent = { Icon(p.icon, null) },
                 trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                modifier = Modifier.clickable { onOpen(p) },
+                modifier = Modifier.clickable(role = Role.Button) { onOpen(p) },
             )
             // Unterstützen direkt unter "Über die App": gut zu finden, aber nicht aufdringlich
             if (p == SettingsPage.About && platform.supportLink) {
@@ -1580,7 +1580,7 @@ private fun Overview(
                     leadingContent = { Icon(Icons.Rounded.VolunteerActivism, null) },
                     trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { onDialog("support") },
+                    modifier = Modifier.clickable(role = Role.Button) { onDialog("support") },
                 )
             }
             // Schrift, Farben und Sprache direkt hier, ohne eigene Unterseite
@@ -1592,7 +1592,7 @@ private fun Overview(
                         supportingContent = { Text(font, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                         leadingContent = { Icon(Icons.Rounded.TextFields, null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable { onDialog("font") },
+                        modifier = Modifier.clickable(role = Role.Button) { onDialog("font") },
                     )
                 }
                 Divider()
@@ -1601,7 +1601,7 @@ private fun Overview(
                     supportingContent = { Text(colorsLabel(settings.colors), color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     leadingContent = { Icon(Icons.Rounded.Palette, null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { onDialog("colors") },
+                    modifier = Modifier.clickable(role = Role.Button) { onDialog("colors") },
                 )
             }
         }
@@ -1613,7 +1613,7 @@ private fun Overview(
                 supportingContent = { Text(languageLabel, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 leadingContent = { Icon(Icons.Rounded.Language, null) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                modifier = Modifier.clickable { onDialog("language") },
+                modifier = Modifier.clickable(role = Role.Button) { onDialog("language") },
             )
         }
       }
@@ -1655,7 +1655,7 @@ private fun Row(icon: ImageVector, title: String, value: String?, onClick: () ->
         supportingContent = value?.let { { Text(it, color = MaterialTheme.colorScheme.primary) } },
         leadingContent = { Icon(icon, null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
     )
 }
 
@@ -1730,7 +1730,7 @@ internal fun PersonDialog(
                         }
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { pickBirthday = true },
+                    modifier = Modifier.clickable(role = Role.Button) { pickBirthday = true },
                 )
                 if (pictureOption) {
                     ListItem(
