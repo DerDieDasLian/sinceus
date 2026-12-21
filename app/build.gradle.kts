@@ -49,8 +49,8 @@ android {
         applicationId = "app.sinceus"
         minSdk = 26
         targetSdk = 36
-        versionCode = 65
-        versionName = "3.10.0"
+        versionCode = 67
+        versionName = "3.10.2"
         // Repository, in dem die GitHub-Version nach neuen Releases sucht
         val githubRepo = providers.gradleProperty("githubRepo").getOrElse("DerDieDasLian/sinceus")
         buildConfigField("String", "GITHUB_REPO", "\"$githubRepo\"")
@@ -137,6 +137,13 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // Fehler in Tests mit vollständiger Meldung im Log, damit sie auf GitHub lesbar sind
+        unitTests.all {
+            it.testLogging {
+                events("failed")
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
+        }
         // Optional: Robolectric-Laufzeit aus lokalem Ordner statt Download
         System.getenv("ROBOLECTRIC_DEPS_DIR")?.let { dir ->
             unitTests.all {

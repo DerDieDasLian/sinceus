@@ -298,7 +298,8 @@ object SyncMerge {
         // Einstellungen dieses Geräts (Namen, Bezeichnung, Farbe, Mitteilungen) bleiben
         val mergedPeople = (
             people.map { p -> mergePerson(p, remote.people.firstOrNull { it.id == p.id }) } +
-                remote.people.filter { r -> people.none { it.id == r.id } }
+                // Ob jemand im Poly-Bild steht, entscheidet jedes Gerät selbst
+                remote.people.filter { r -> people.none { it.id == r.id } }.map { it.copy(inPicture = true) }
             ).take(MAX_PEOPLE)
         val mergedRelationships = (
             relationships.map { r -> mergeRelationship(r, remote.relationships.firstOrNull { it.id == r.id }) } +

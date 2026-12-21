@@ -1,6 +1,5 @@
 package app.sinceus.share
 
-import app.sinceus.ui.sinceLong
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -16,8 +15,8 @@ import android.graphics.Typeface
 import androidx.core.content.FileProvider
 import androidx.core.graphics.PathParser
 import app.sinceus.R
-import app.sinceus.data.LoveMath
 import app.sinceus.data.DEFAULT_FOCUS_Y
+import app.sinceus.data.LoveMath
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.Moment
 import app.sinceus.data.Names
@@ -28,10 +27,13 @@ import app.sinceus.data.daysBetween
 import app.sinceus.data.formatNumber
 import app.sinceus.data.isAfter
 import app.sinceus.ui.AppFonts
+import app.sinceus.ui.sinceLong
 import app.sinceus.widget.WidgetPhoto
 import app.sinceus.widget.WidgetText
-import kotlinx.datetime.LocalDate
 import java.io.File
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.getString
 
 /**
  * Teilen als Bild: euer Foto mit Namen, Tagen und gemeinsamer Zeit im Hochformat (4:5),
@@ -89,7 +91,7 @@ object ShareCard {
         var y = h - MARGIN
 
         // Von unten nach oben: Datum, Zeitspanne, Tage, Namen
-        val since = context.getString(s.relationship.kind.sinceLong, Texts.longDate(s.startDate))
+        val since = runBlocking { getString(s.relationship.kind.sinceLong, Texts.longDate(s.startDate)) }
         canvas.drawText(since, MARGIN, y, paint(38f, sans, soft))
         y -= 64f
 
