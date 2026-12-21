@@ -210,7 +210,15 @@ private fun CardContent(settings: LoveSettings) {
             // Gezeichnetes Herz statt Emoji
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Im diskreten Modus nur Anfangsbuchstaben; ab vier Menschen als eine Zeile ohne Herzen
-                val names = settings.shownNames().let { if (it.size > 3) listOf(Names.join(it)) else it }
+                // Viele Namen werden gekürzt: „Alex, Sam, Kim und 11 weitere“ (Issue #180)
+                val names = settings.shownNames().let { all ->
+                    val (few, more) = Names.shorten(all)
+                    when {
+                        more > 0 -> listOf(few.joinToString(", ") + " " + context.getString(R.string.names_more, more))
+                        all.size > 3 -> listOf(Names.join(all))
+                        else -> all
+                    }
+                }
                 val nameSize = 13f * k
                 val heart = 13f * k
                 var lines = names.map { WidgetText.render(context, it, heading, nameSize, SOFT) }
