@@ -66,6 +66,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -155,9 +160,12 @@ fun TagChip(
     Surface(
         shape = shape,
         color = if (selected) colors.secondaryContainer else Color.Transparent,
-        border = if (selected) null else BorderStroke(1.dp, colors.outlineVariant),
+        // outline statt outlineVariant: der Rand muss sich mit 3:1 vom Hintergrund abheben
+        border = if (selected) null else BorderStroke(1.dp, colors.outline),
         modifier = Modifier
             .clip(shape)
+            // TalkBack sagt sonst nur "Kontrollkästchen", ohne "aktiviert" oder "nicht aktiviert"
+            .semantics { toggleableState = ToggleableState(selected) }
             .combinedClickable(
                 role = Role.Checkbox,
                 onClick = onClick,
@@ -310,7 +318,11 @@ private fun IconChoice(selected: Boolean, label: String, onClick: () -> Unit, co
             .size(40.dp)
             .clip(CircleShape)
             .background(if (selected) colors.secondaryContainer else Color.Transparent)
-            .border(1.dp, if (selected) colors.secondary else colors.outlineVariant, CircleShape)
+            .border(1.dp, if (selected) colors.secondary else colors.outline, CircleShape)
+            .semantics {
+                this.selected = selected
+                contentDescription = label
+            }
             .clickable(onClickLabel = label, role = Role.RadioButton, onClick = onClick),
     ) {
         content()

@@ -19,17 +19,26 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.sinceus.R
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.close
+import app.sinceus.ui.res.support_banner_more
+import app.sinceus.ui.res.support_banner_text
+import app.sinceus.ui.res.support_cost_address
+import app.sinceus.ui.res.support_cost_apple
+import app.sinceus.ui.res.support_cost_web
+import app.sinceus.ui.res.support_dialog_intro
+import app.sinceus.ui.res.support_dialog_outro
+import app.sinceus.ui.res.support_open
+import app.sinceus.ui.res.support_project
+import org.jetbrains.compose.resources.stringResource
 
 /** Wofür das Geld auf Open Collective genau gebraucht wird, als Liste. */
 @Composable
 fun SupportCosts() {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf(R.string.support_cost_apple, R.string.support_cost_web, R.string.support_cost_address).forEach { cost ->
+        listOf(Res.string.support_cost_apple, Res.string.support_cost_web, Res.string.support_cost_address).forEach { cost ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("•", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(cost), style = MaterialTheme.typography.bodyMedium)
@@ -41,22 +50,22 @@ fun SupportCosts() {
 /** Erklärung in den Einstellungen, bevor Open Collective geöffnet wird. */
 @Composable
 fun SupportDialog(onDismiss: () -> Unit) {
-    val context = LocalContext.current
+    val openWeb = rememberOpenWeb()
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Rounded.VolunteerActivism, null) },
-        title = { Text(stringResource(R.string.support_project)) },
+        title = { Text(stringResource(Res.string.support_project)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.support_dialog_intro), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(Res.string.support_dialog_intro), style = MaterialTheme.typography.bodyMedium)
                 SupportCosts()
-                Text(stringResource(R.string.support_dialog_outro), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(Res.string.support_dialog_outro), style = MaterialTheme.typography.bodyMedium)
             }
         },
         confirmButton = {
-            TextButton(onClick = { onDismiss(); Feedback.openWeb(context, Feedback.SUPPORT) }) { Text(stringResource(R.string.support_open)) }
+            TextButton(onClick = { onDismiss(); openWeb(Links.SUPPORT) }) { Text(stringResource(Res.string.support_open)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.close)) } },
     )
 }
 
@@ -80,9 +89,9 @@ fun SupportNotice(onClick: () -> Unit) {
         ) {
             Icon(Icons.Rounded.VolunteerActivism, null)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.support_banner_text), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(Res.string.support_banner_text), style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    stringResource(R.string.support_banner_more),
+                    stringResource(Res.string.support_banner_more),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )

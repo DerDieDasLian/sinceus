@@ -87,6 +87,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.sinceus.data.BirthdayMath
+import app.sinceus.data.CounterMath
 import app.sinceus.data.FunFacts
 import app.sinceus.data.LoveMath
 import app.sinceus.data.LoveSettings
@@ -260,10 +261,13 @@ class HomeSharing(
     val year: (LoveSettings, YearReview) -> Unit = { _, _ -> },
 )
 
-/** Gefeiert wird am Jahrestag, an runden Tagen wie dem 100. und an Jahrestagen eurer Momente */
+/** Gefeiert wird am Jahrestag, an runden Tagen wie dem 100., an Jahrestagen eurer Momente und runden Tagen ihrer Zähler */
 private fun celebrateOn(settings: LoveSettings, today: LocalDate): Boolean {
     val own = LoveMath.milestonesOn(settings.startDate, today).any { it.kind == MilestoneKind.YEARS || it.kind == MilestoneKind.DAYS }
-    val moments = settings.showMoments && MomentMath.milestonesOn(settings.visibleMoments, today).isNotEmpty()
+    val moments = settings.showMoments && (
+        MomentMath.milestonesOn(settings.visibleMoments, today).isNotEmpty() ||
+            CounterMath.milestonesOn(settings.visibleMoments, today).any { it.kind == MilestoneKind.YEARS || it.kind == MilestoneKind.DAYS }
+        )
     return own || moments
 }
 

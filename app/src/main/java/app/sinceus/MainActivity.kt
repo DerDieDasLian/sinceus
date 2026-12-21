@@ -47,6 +47,7 @@ import app.sinceus.data.ofEpochDay
 import app.sinceus.data.toEpochDay
 import app.sinceus.notify.Notifier
 import app.sinceus.share.ShareCard
+import app.sinceus.ui.AutoBackupInfo
 import app.sinceus.ui.ChangelogDialog
 import app.sinceus.ui.HomeScreen
 import app.sinceus.ui.HomeSharing
@@ -62,6 +63,7 @@ import app.sinceus.ui.ProtectDialog
 import app.sinceus.ui.SettingsScreen
 import app.sinceus.ui.SyncActions
 import app.sinceus.ui.UnlockDialog
+import app.sinceus.ui.androidSettingsPlatform
 import app.sinceus.ui.isPrideMonth
 import app.sinceus.widget.PhotoWidgetReceiver
 import com.journeyapps.barcodescanner.ScanContract
@@ -381,6 +383,32 @@ class MainActivity : ComponentActivity() {
                                 "settings" -> SettingsScreen(
                                     settings = s,
                                     notificationsAllowed = allowed,
+                                    platform = androidSettingsPlatform(
+                                        settings = s,
+                                        language = remember { AppLanguage.current(this@MainActivity) },
+                                        onLanguage = { AppLanguage.set(this@MainActivity, it) },
+                                        onFont = vm::setFont,
+                                        pairing = pairing,
+                                        sync = SyncActions(
+                                            onCreate = vm::createPairing,
+                                            onScan = ::scanPairing,
+                                            onShareCode = vm::shareCode,
+                                            onPasteCode = { text, me ->
+                                                vm.acceptPairing(text, me).also { ok ->
+                                                    if (ok) {
+                                                        Toast.makeText(this@MainActivity, getString(R.string.sync_paired_now), Toast.LENGTH_LONG).show()
+                                                    }
+                                                }
+                                            },
+                                            onMe = vm::setMe,
+                                            onUnpair = vm::unpair,
+                                            onSend = { vm.shareSync() },
+                                            onOpen = { syncOpener.launch(arrayOf("*/*")) },
+                                            onFolder = { on -> if (on) syncFolderPicker.launch(null) else vm.disableFolderSync() },
+                                            onSyncNow = { vm.syncFolderNow() },
+                                        ),
+                                        folderSync = folderSync,
+                                    ),
                                     onBack = { showSettings = false },
                                     onPickPhoto = ::pickPhoto,
                                     onPreset = vm::setPreset,
@@ -388,7 +416,6 @@ class MainActivity : ComponentActivity() {
                                     onNotifications = ::setNotifications,
                                     onNotifyTime = vm::setNotifyTime,
                                     onRemindBefore = vm::setRemindBefore,
-                                onFont = vm::setFont,
                                 onColors = vm::setColors,
                                     onTestNotification = {
                                         if (allowed) vm.sendTestNotification() else askPermission()
@@ -428,7 +455,7 @@ class MainActivity : ComponentActivity() {
                                     onExportBackup = ::saveBackup,
                                     onImportBackup = ::loadBackup,
                                     onOpenLocked = { lockedOpener.launch(arrayOf("*/*")) },
-                                    autoBackup = autoBackup,
+                                    autoBackup = autoBackup?.let { AutoBackupInfo(it.folderName, it.last) },
                                     onShowChangelog = vm::setShowChangelog,
                                     onOpenChangelog = {
                                         val lines = Changelog.linesSince(this@MainActivity, BuildConfig.VERSION_CODE - 1, BuildConfig.VERSION_CODE)
@@ -438,8 +465,6 @@ class MainActivity : ComponentActivity() {
                                         }
                                     },
                                     onAutoBackup = { on -> if (on) folderPicker.launch(null) else vm.disableAutoBackup() },
-                                    language = remember { AppLanguage.current(this@MainActivity) },
-                                    onLanguage = { AppLanguage.set(this@MainActivity, it) },
                                     onSavePerson = vm::savePerson,
                                     onDeletePerson = vm::deletePerson,
                                     onSaveRelationship = vm::saveRelationship,
@@ -448,26 +473,6 @@ class MainActivity : ComponentActivity() {
                                     onDiscreet = vm::setDiscreet,
                                     appLock = lockOn,
                                     onAppLock = ::setAppLock,
-                                    pairing = pairing,
-                                    sync = SyncActions(
-                                        onCreate = vm::createPairing,
-                                        onScan = ::scanPairing,
-                                        onShareCode = vm::shareCode,
-                                        onPasteCode = { text, me ->
-                                            vm.acceptPairing(text, me).also { ok ->
-                                                if (ok) {
-                                                    Toast.makeText(this@MainActivity, getString(R.string.sync_paired_now), Toast.LENGTH_LONG).show()
-                                                }
-                                            }
-                                        },
-                                        onMe = vm::setMe,
-                                        onUnpair = vm::unpair,
-                                        onSend = { vm.shareSync() },
-                                        onOpen = { syncOpener.launch(arrayOf("*/*")) },
-                                        onFolder = { on -> if (on) syncFolderPicker.launch(null) else vm.disableFolderSync() },
-                                        onSyncNow = { vm.syncFolderNow() },
-                                    ),
-                                    folderSync = folderSync,
                                 )
                                 else -> HomeScreen(
                                     s,

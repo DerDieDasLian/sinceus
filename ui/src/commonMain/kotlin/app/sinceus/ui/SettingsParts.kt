@@ -58,6 +58,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -113,7 +115,13 @@ fun Section(title: String?, content: @Composable () -> Unit) {
             title.uppercase(),
             style = LabelCaps,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+            modifier = Modifier
+                .padding(start = 16.dp, top = 16.dp, bottom = 4.dp)
+                // Als Überschrift, damit TalkBack von Abschnitt zu Abschnitt springen kann; vorgelesen ohne Großbuchstaben
+                .semantics {
+                    heading()
+                    contentDescription = title
+                },
         )
     } else {
         Spacer(Modifier.height(8.dp))
