@@ -6,13 +6,6 @@ import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import androidx.core.content.IntentCompat
-import app.sinceus.ui.SyncActions
-import app.sinceus.ui.ProtectDialog
-import app.sinceus.ui.UnlockDialog
-import app.sinceus.data.LockedFile
-import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
 import android.os.Bundle
 import android.os.SystemClock
 import android.widget.Toast
@@ -33,38 +26,48 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.CompositionLocalProvider
-import app.sinceus.ui.LocalPrideMonth
-import app.sinceus.ui.isPrideMonth
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.sinceus.data.Backup
-import app.sinceus.ui.ChangelogDialog
 import app.sinceus.data.Changelog
+import app.sinceus.data.LockedFile
 import app.sinceus.data.MAX_SLIDES
 import app.sinceus.data.ofEpochDay
 import app.sinceus.data.toEpochDay
 import app.sinceus.notify.Notifier
 import app.sinceus.share.ShareCard
+import app.sinceus.ui.AutoBackupInfo
+import app.sinceus.ui.ChangelogDialog
 import app.sinceus.ui.HomeScreen
+import app.sinceus.ui.HomeSharing
 import app.sinceus.ui.LicensesScreen
+import app.sinceus.ui.LocalPrideMonth
 import app.sinceus.ui.LockScreen
+import app.sinceus.ui.LoveTheme
+import app.sinceus.ui.LoveViewModel
 import app.sinceus.ui.MomentEditorScreen
 import app.sinceus.ui.OnboardingScreen
 import app.sinceus.ui.PhotoEditorScreen
-import app.sinceus.ui.LoveTheme
-import app.sinceus.ui.LoveViewModel
+import app.sinceus.ui.ProtectDialog
 import app.sinceus.ui.SettingsScreen
+import app.sinceus.ui.SyncActions
+import app.sinceus.ui.UnlockDialog
+import app.sinceus.ui.androidSettingsPlatform
+import app.sinceus.ui.isPrideMonth
 import app.sinceus.widget.PhotoWidgetReceiver
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
@@ -337,6 +340,7 @@ class MainActivity : ComponentActivity() {
                                     tagIcons = s.tagIcons,
                                     onEditTag = { from, to, icon -> vm.editTag(from, to, icon) },
                                     onDeleteTag = { vm.deleteTag(it) },
+                                    readPhotoDate = { app.sinceus.data.PhotoDate.read(this@MainActivity, Uri.parse(it)) },
                                 )
                                 "editor" -> PhotoEditorScreen(
                                     settings = s.photoFor(photoTarget),
@@ -379,6 +383,32 @@ class MainActivity : ComponentActivity() {
                                 "settings" -> SettingsScreen(
                                     settings = s,
                                     notificationsAllowed = allowed,
+                                    platform = androidSettingsPlatform(
+                                        settings = s,
+                                        language = remember { AppLanguage.current(this@MainActivity) },
+                                        onLanguage = { AppLanguage.set(this@MainActivity, it) },
+                                        onFont = vm::setFont,
+                                        pairing = pairing,
+                                        sync = SyncActions(
+                                            onCreate = vm::createPairing,
+                                            onScan = ::scanPairing,
+                                            onShareCode = vm::shareCode,
+                                            onPasteCode = { text, me ->
+                                                vm.acceptPairing(text, me).also { ok ->
+                                                    if (ok) {
+                                                        Toast.makeText(this@MainActivity, getString(R.string.sync_paired_now), Toast.LENGTH_LONG).show()
+                                                    }
+                                                }
+                                            },
+                                            onMe = vm::setMe,
+                                            onUnpair = vm::unpair,
+                                            onSend = { vm.shareSync() },
+                                            onOpen = { syncOpener.launch(arrayOf("*/*")) },
+                                            onFolder = { on -> if (on) syncFolderPicker.launch(null) else vm.disableFolderSync() },
+                                            onSyncNow = { vm.syncFolderNow() },
+                                        ),
+                                        folderSync = folderSync,
+                                    ),
                                     onBack = { showSettings = false },
                                     onPickPhoto = ::pickPhoto,
                                     onPreset = vm::setPreset,
@@ -386,7 +416,6 @@ class MainActivity : ComponentActivity() {
                                     onNotifications = ::setNotifications,
                                     onNotifyTime = vm::setNotifyTime,
                                     onRemindBefore = vm::setRemindBefore,
-                                onFont = vm::setFont,
                                 onColors = vm::setColors,
                                     onTestNotification = {
                                         if (allowed) vm.sendTestNotification() else askPermission()
@@ -426,7 +455,7 @@ class MainActivity : ComponentActivity() {
                                     onExportBackup = ::saveBackup,
                                     onImportBackup = ::loadBackup,
                                     onOpenLocked = { lockedOpener.launch(arrayOf("*/*")) },
-                                    autoBackup = autoBackup,
+                                    autoBackup = autoBackup?.let { AutoBackupInfo(it.folderName, it.last) },
                                     onShowChangelog = vm::setShowChangelog,
                                     onOpenChangelog = {
                                         val lines = Changelog.linesSince(this@MainActivity, BuildConfig.VERSION_CODE - 1, BuildConfig.VERSION_CODE)
@@ -436,8 +465,6 @@ class MainActivity : ComponentActivity() {
                                         }
                                     },
                                     onAutoBackup = { on -> if (on) folderPicker.launch(null) else vm.disableAutoBackup() },
-                                    language = remember { AppLanguage.current(this@MainActivity) },
-                                    onLanguage = { AppLanguage.set(this@MainActivity, it) },
                                     onSavePerson = vm::savePerson,
                                     onDeletePerson = vm::deletePerson,
                                     onSaveRelationship = vm::saveRelationship,
@@ -446,26 +473,6 @@ class MainActivity : ComponentActivity() {
                                     onDiscreet = vm::setDiscreet,
                                     appLock = lockOn,
                                     onAppLock = ::setAppLock,
-                                    pairing = pairing,
-                                    sync = SyncActions(
-                                        onCreate = vm::createPairing,
-                                        onScan = ::scanPairing,
-                                        onShareCode = vm::shareCode,
-                                        onPasteCode = { text, me ->
-                                            vm.acceptPairing(text, me).also { ok ->
-                                                if (ok) {
-                                                    Toast.makeText(this@MainActivity, getString(R.string.sync_paired_now), Toast.LENGTH_LONG).show()
-                                                }
-                                            }
-                                        },
-                                        onMe = vm::setMe,
-                                        onUnpair = vm::unpair,
-                                        onSend = { vm.shareSync() },
-                                        onOpen = { syncOpener.launch(arrayOf("*/*")) },
-                                        onFolder = { on -> if (on) syncFolderPicker.launch(null) else vm.disableFolderSync() },
-                                        onSyncNow = { vm.syncFolderNow() },
-                                    ),
-                                    folderSync = folderSync,
                                 )
                                 else -> HomeScreen(
                                     s,
@@ -497,6 +504,11 @@ class MainActivity : ComponentActivity() {
                                     onSaveRelationship = vm::saveRelationship,
                                     jumpTo = homeJump,
                                     onJumped = { homeJump = null },
+                                    sharing = HomeSharing(
+                                        card = { st, day -> ShareCard.share(this@MainActivity, st, day, ShareCard.defaultText(this@MainActivity, st, day)) },
+                                        live = { st, day, text -> ShareCard.share(this@MainActivity, st, day, text) },
+                                        year = { st, review -> ShareCard.shareYear(this@MainActivity, st, review) },
+                                    ),
                                 )
                             }
                         }

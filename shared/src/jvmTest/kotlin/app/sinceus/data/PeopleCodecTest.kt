@@ -89,4 +89,34 @@ class PeopleCodecTest {
         assertEquals(12, id.length)
         assertTrue(id.all { it in "0123456789abcdef" })
     }
+
+    /** Issue #180: „Im Bild zeigen“ wird nur gespeichert, wenn es aus ist, und gehört nicht zum Abgleich */
+    @Test
+    fun inPictureStaysLocal() {
+        assertTrue(!PeopleCodec.encodePeople(people).contains("picture"))
+        val hidden = listOf(people[0].copy(inPicture = false), people[1])
+        assertTrue(PeopleCodec.encodePeople(hidden).contains("\"picture\":false"))
+        assertEquals(hidden, PeopleCodec.decodePeople(PeopleCodec.encodePeople(hidden)))
+        assertEquals(people[0].shared, hidden[0].shared)
+    }
+
+    /** Issue #180: Platz für 40 Menschen und 50 Beziehungen, auch nach dem Aufräumen */
+    @Test
+    fun roomForBigPolycules() {
+        val many = (1..45).map { Person("p$it", "P$it") }
+        val rels = (1..55).map { Relationship("r$it", listOf("p1", "p${it % 40 + 2}"), LocalDate(2025, 3, 15)) }
+        val (p, r) = PeopleCodec.sanitize(many, rels, LocalDate(2025, 3, 15))
+        assertEquals(MAX_PEOPLE, p.size)
+        assertEquals(40, MAX_PEOPLE)
+        assertEquals(MAX_RELATIONSHIPS, r.size)
+        assertEquals(50, MAX_RELATIONSHIPS)
+    }
+
+    @Test
+    fun shortenNames() {
+        val four = listOf("Alex", "Sam", "Kim", "Robin")
+        assertEquals(four to 0, Names.shorten(four))
+        val many = four + listOf("Jules", "Noa", "Mika")
+        assertEquals(listOf("Alex", "Sam", "Kim") to 4, Names.shorten(many))
+    }
 }
