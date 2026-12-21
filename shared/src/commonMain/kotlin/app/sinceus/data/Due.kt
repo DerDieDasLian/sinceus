@@ -51,6 +51,10 @@ object Due {
             MomentMath.remindersOn(settings.moments, day).filter { allowed(it.first) }.forEach { (m, years) ->
                 add(relationOf(m) to Milestone(MilestoneKind.MOMENT, years.toLong(), day, m.title))
             }
+            // Besondere Tage der Momente mit vollem Zähler, z. B. 100 Tage verheiratet (Issue #113)
+            settings.moments.filter { it.counter && allowed(it) }.forEach { m ->
+                CounterMath.milestonesOf(m, day).forEach { add(relationOf(m) to it) }
+            }
             MomentMath.plannedOn(settings.moments, day).filter(::allowed).forEach { m ->
                 add(relationOf(m) to Milestone(MilestoneKind.PLANNED, 0, day, m.title))
             }

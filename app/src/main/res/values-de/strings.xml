@@ -87,6 +87,7 @@
     <string name="share">Teilen</string>
     <string name="share_text">%1$s sind schon %2$s zusammen</string>
     <string name="live_hint">Tippe auf einen Wert für die Gesamtzahl.</string>
+    <string name="live_show_total">Gesamtzahl zeigen</string>
     <string name="your_photo">Euer Foto</string>
     <string name="editor_hint">Mit einem Finger verschieben, mit zwei Fingern zoomen.</string>
     <string name="other_photo">Anderes Foto</string>
@@ -205,6 +206,10 @@
     <string name="moment_remove_photo">Foto entfernen</string>
     <string name="moment_remind">Jährlich erinnern</string>
     <string name="moment_remind_summary">Mitteilung am Jahrestag</string>
+    <string name="moment_counter">Voller Zähler</string>
+    <string name="moment_counter_summary">Zählt Tage, Wochen und Monate wie eure Beziehung, mit eigenen besonderen Tagen, zum Beispiel für eine Hochzeit</string>
+    <string name="counter_milestone_title">%1$s: %2$s</string>
+    <string name="msg_counter">%1$s: heute %2$s.</string>
     <string name="moment_delete">Moment löschen</string>
     <string name="moment_delete_question">Diesen Moment löschen?</string>
     <string name="moment_delete_text">Der Moment und seine Fotos werden von diesem Gerät entfernt.</string>
@@ -276,6 +281,15 @@
     <string name="name">Name</string>
     <string name="name_n">Name %1$d</string>
     <string name="add_person">Person hinzufügen</string>
+    <string name="show_all_people">Alle %1$d Menschen zeigen</string>
+    <string name="show_all_relationships">Alle %1$d Beziehungen zeigen</string>
+    <string name="show_less">Weniger zeigen</string>
+    <string name="count_of_max">%1$d von %2$d</string>
+    <string name="people_full">In Since Us ist Platz für bis zu %1$d Menschen</string>
+    <string name="relationships_full">In Since Us ist Platz für bis zu %1$d Beziehungen</string>
+    <string name="in_picture">Im Bild zeigen</string>
+    <string name="in_picture_summary">Das Bild eurer Beziehungen bei „Alle“. Ändert nur dieses Handy.</string>
+    <string name="names_more">und %1$d weitere</string>
     <string name="edit_person">Person bearbeiten</string>
     <string name="remove_person">Person entfernen</string>
     <string name="remove_person_confirm">Zum Entfernen nochmal tippen</string>
@@ -524,6 +538,7 @@
     <string name="calendar_select_day">Tag auswählen</string>
     <string name="calendar_add_on">Moment am %1$s hinzufügen</string>
     <string name="calendar_whole_month">Ganzen Monat zeigen</string>
+    <string name="calendar_today">Heute</string>
     <string name="widget_countdown_description">Tage bis zu eurem nächsten geplanten Moment</string>
     <string name="widget_countdown_empty">Noch nichts geplant</string>
     <string name="widget_countdown_empty_hint">Tragt einen Moment in der Zukunft ein</string>
@@ -780,6 +795,8 @@
         <item quantity="other">in %1$s Tagen</item>
     </plurals>
     <string name="recap_end">Auf das nächste Jahr.</string>
+    <string name="recap_next_page">Nächste Seite</string>
+    <string name="recap_previous_page">Vorherige Seite</string>
     <!-- Einstellungen neu geordnet, Suche, Beziehungsseite, Einrichtung mit Fernbeziehung und besonderen Tagen -->
     <string name="settings_search">Einstellungen durchsuchen</string>
     <string name="settings_search_clear">Suche löschen</string>
