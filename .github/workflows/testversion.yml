@@ -11,6 +11,7 @@ on:
     paths:
       - "app/**"
       - "shared/**"
+      - "ui/**"
       - "fastlane/metadata/android/*/changelogs/**"
       - "build.gradle.kts"
       - "settings.gradle.kts"

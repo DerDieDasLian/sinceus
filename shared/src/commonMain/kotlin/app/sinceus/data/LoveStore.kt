@@ -346,6 +346,52 @@ open class LoveStore(
         if (done && it[StoreKeys.changelogSeen] == null) it[StoreKeys.changelogSeen] = versionCode
     }
 
+    /**
+     * Ersetzt alle Daten durch [restored], z. B. aus einer Sicherung. Fotopfade müssen schon auf
+     * Dateien im App-Speicher zeigen; die kopiert jede Plattform vorher selbst.
+     */
+    suspend fun replaceAll(restored: LoveSettings) = dataStore.edit { p ->
+        // Merker für schon verschickte Mitteilungen behalten, damit nichts doppelt kommt
+        val lastNotified = p[StoreKeys.lastNotified]
+        p.clear()
+        lastNotified?.let { p[StoreKeys.lastNotified] = it }
+        p.writeModel(restored.people, restored.relationships, stamp = false)
+        p[StoreKeys.selected] = restored.selected
+        if (restored.widgetRelationship.isNotEmpty()) p[StoreKeys.widgetRelationship] = restored.widgetRelationship
+        p[StoreKeys.discreet] = restored.discreet
+        restored.photoPath?.let { p[StoreKeys.photo] = it }
+        p[StoreKeys.preset] = restored.presetIndex
+        p[StoreKeys.notify] = restored.notificationsEnabled
+        p[StoreKeys.notifyHour] = restored.notifyHour
+        p[StoreKeys.notifyMinute] = restored.notifyMinute
+        p[StoreKeys.remindBefore] = restored.remindBefore
+        p[StoreKeys.font] = restored.font
+        p[StoreKeys.colors] = restored.colors
+        p[StoreKeys.focusX] = restored.focusX
+        p[StoreKeys.focusY] = restored.focusY
+        p[StoreKeys.zoom] = restored.zoom
+        p[StoreKeys.onboardingDone] = true
+        if (p[StoreKeys.changelogSeen] == null) p[StoreKeys.changelogSeen] = versionCode
+        p[StoreKeys.homePage] = restored.homePage
+        p[StoreKeys.updateCheck] = restored.updateCheck
+        p[StoreKeys.moments] = MomentCodec.encode(restored.moments)
+        p[StoreKeys.showMoments] = restored.showMoments
+        p[StoreKeys.showLive] = restored.showLive
+        p[StoreKeys.showFacts] = restored.showFacts
+        p[StoreKeys.hiddenFacts] = restored.hiddenFacts.map { it.name }.toSet()
+        p[StoreKeys.celebrate] = restored.celebrate
+        p[StoreKeys.showRecap] = restored.showRecap
+        p[StoreKeys.slides] = PathListCodec.encode(restored.slides)
+        p[StoreKeys.newestFirst] = restored.newestFirst
+        p[StoreKeys.tagIcons] = TagIcons.encode(restored.tagIcons)
+        p[StoreKeys.relationPhotos] = RelationPhotoCodec.encode(restored.relationPhotos)
+        p[StoreKeys.momentsPhoto] = restored.momentsPhoto
+        p[StoreKeys.momentsPhotoStrength] = restored.momentsPhotoStrength
+        p[StoreKeys.momentsHearts] = restored.momentsHearts
+        p[StoreKeys.relationCards] = restored.relationCards
+        p[StoreKeys.showChangelog] = restored.showChangelog
+    }
+
     suspend fun setChangelogSeen(code: Int) = dataStore.edit { it[StoreKeys.changelogSeen] = code }
 
     suspend fun setShowChangelog(on: Boolean) = dataStore.edit { it[StoreKeys.showChangelog] = on }
