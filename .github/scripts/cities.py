@@ -2,7 +2,7 @@
 """
 Baut die Städtelisten für die Fernbeziehung aus den freien GeoNames-Daten (geonames.org, CC BY 4.0).
 
-- App: app/src/main/assets/cities.txt, alle Orte ab 15.000 Einwohnern (cities15000)
+- App: ui/data/cities.txt, alle Orte ab 15.000 Einwohnern (cities15000)
 - Website: docs/tz/cities-<buchstabe>.json, alle Orte ab 500 Einwohnern (cities500),
   und docs/tz/labels.json, größere Städte als Beschriftung der Karte
 
@@ -20,7 +20,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-APP_OUT = ROOT / "app/src/main/assets/cities.txt"
+APP_OUT = ROOT / "ui/data/cities.txt"
 WEB_OUT = ROOT / "docs/tz"
 # Andere Namen nur für größere Städte, sonst wird die App zu groß
 ALT_MIN = 100_000

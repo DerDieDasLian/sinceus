@@ -3,6 +3,7 @@ package app.sinceus.ui
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -15,6 +16,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import app.sinceus.data.LoveSettings
+import app.sinceus.data.Relationship
 import app.sinceus.data.monthValue
 import app.sinceus.ui.res.Res
 import app.sinceus.ui.res.colors_custom
@@ -28,8 +31,6 @@ import app.sinceus.ui.res.preset_ocean
 import app.sinceus.ui.res.preset_rose
 import app.sinceus.ui.res.preset_sunset
 import app.sinceus.ui.res.preset_wine
-import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.StringResource
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cbrt
@@ -37,6 +38,8 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 
 /*
  * Farben der App für alle Plattformen: Farbthemen, Standardmotive und die Pride-Farben.
@@ -262,3 +265,29 @@ fun Modifier.rainbow(): Modifier = graphicsLayer { compositingStrategy = Composi
 
 /** Gibt es Farben aus dem Hintergrundbild (Material You)? */
 internal expect fun systemColorsAvailable(): Boolean
+
+/** Farben aus dem Hintergrundbild (Material You), null = gibt es hier nicht */
+@Composable
+internal expect fun systemColorScheme(dark: Boolean): ColorScheme?
+
+/**
+ * Farben der Beziehungen in der Übersicht, damit Linien und Karten zusammenpassen.
+ * Die ersten sechs sind die bisherigen automatischen Farben, die Reihenfolge darf sich nicht ändern.
+ */
+val RelationshipColors = listOf(
+    Color(0xFFFF8FA3),
+    Color(0xFFB39DDB),
+    Color(0xFF80CBC4),
+    Color(0xFFFFCC80),
+    Color(0xFF90CAF9),
+    Color(0xFFF48FB1),
+    Color(0xFFA5D6A7),
+    Color(0xFFE6EE9C),
+)
+
+/** Farbe einer Beziehung: die selbst gewählte oder eine nach der Reihenfolge */
+fun LoveSettings.colorOf(r: Relationship): Color {
+    // Eine neue Beziehung, die noch nicht gespeichert ist, kommt ans Ende
+    val index = r.color ?: relationships.indexOfFirst { it.id == r.id }.takeIf { it >= 0 } ?: relationships.size
+    return RelationshipColors[index % RelationshipColors.size]
+}
