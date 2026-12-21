@@ -1,6 +1,5 @@
 package app.sinceus.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -69,30 +68,70 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.sinceus.R
 import app.sinceus.data.FunFacts
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.MAX_PEOPLE
 import app.sinceus.data.Person
 import app.sinceus.data.Relationship
-import app.sinceus.data.Texts
+import app.sinceus.data.mediumDate
 import app.sinceus.data.minusYears
 import app.sinceus.data.now
 import app.sinceus.data.ofUtcMillis
 import app.sinceus.data.plusDays
 import app.sinceus.data.toUtcMillis
 import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.add_person
+import app.sinceus.ui.res.add_time_optional
+import app.sinceus.ui.res.adjust
+import app.sinceus.ui.res.allow_notifications
+import app.sinceus.ui.res.backup_restore_onboarding
 import app.sinceus.ui.res.birthday
 import app.sinceus.ui.res.distance_meeting
+import app.sinceus.ui.res.distance_zone
+import app.sinceus.ui.res.done
+import app.sinceus.ui.res.holidays_text
+import app.sinceus.ui.res.holidays_title
+import app.sinceus.ui.res.lets_go
+import app.sinceus.ui.res.name_n
+import app.sinceus.ui.res.next
+import app.sinceus.ui.res.notifications_on
+import app.sinceus.ui.res.notify_time_title
+import app.sinceus.ui.res.ob_birthday_add
+import app.sinceus.ui.res.ob_birthdays
+import app.sinceus.ui.res.ob_date_sub
+import app.sinceus.ui.res.ob_date_title
+import app.sinceus.ui.res.ob_days_sub
+import app.sinceus.ui.res.ob_days_title
+import app.sinceus.ui.res.ob_distance_no
+import app.sinceus.ui.res.ob_distance_sub
+import app.sinceus.ui.res.ob_distance_title
+import app.sinceus.ui.res.ob_distance_yes
+import app.sinceus.ui.res.ob_meeting_on
+import app.sinceus.ui.res.ob_meeting_optional
+import app.sinceus.ui.res.ob_names_poly_hint
+import app.sinceus.ui.res.ob_names_sub
+import app.sinceus.ui.res.ob_names_title
+import app.sinceus.ui.res.ob_notify_sub
+import app.sinceus.ui.res.ob_notify_title
+import app.sinceus.ui.res.ob_photo_sub
+import app.sinceus.ui.res.ob_photo_title
+import app.sinceus.ui.res.pick_photo
+import app.sinceus.ui.res.presets_short
+import app.sinceus.ui.res.remove
+import app.sinceus.ui.res.skip
+import app.sinceus.ui.res.start_time_optional
+import app.sinceus.ui.res.time_label
+import app.sinceus.ui.res.travel_title
+import app.sinceus.ui.res.welcome
+import app.sinceus.ui.res.welcome_sub
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.stringResource
 
 private const val STEPS = 7
 
@@ -132,12 +171,11 @@ fun OnboardingScreen(
     var startTime by remember { mutableStateOf(false) }
     // Offenes Fenster im Schritt Fernbeziehung oder Geburtstage: "zone", "meet" oder "birthday:<id>"
     var pick by remember { mutableStateOf<String?>(null) }
-    val context = LocalContext.current
     val date = rememberDatePickerState(
         initialSelectedDateMillis = settings.startDate.toUtcMillis(),
     )
 
-    BackHandler(enabled = step > 0) { onStep(step - 1) }
+    rememberBackPreview(enabled = step > 0, stays = true) { onStep(step - 1) }
 
     fun next() {
         when (step) {
@@ -185,20 +223,20 @@ fun OnboardingScreen(
             ) {
                 when (s) {
                     0 -> Welcome()
-                    1 -> Step(stringResource(R.string.ob_names_title), stringResource(R.string.ob_names_sub)) {
+                    1 -> Step(stringResource(Res.string.ob_names_title), stringResource(Res.string.ob_names_sub)) {
                         val caps = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
                         names.forEachIndexed { i, name ->
                             if (i > 0) Spacer(Modifier.height(12.dp))
                             OutlinedTextField(
                                 name,
                                 { value -> names = ArrayList(names).apply { set(i, value) } },
-                                label = { Text(stringResource(R.string.name_n, i + 1)) },
+                                label = { Text(stringResource(Res.string.name_n, i + 1)) },
                                 singleLine = true,
                                 keyboardOptions = caps,
                                 trailingIcon = if (i >= 2) {
                                     {
                                         IconButton(onClick = { names = ArrayList(names).apply { removeAt(i) } }) {
-                                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.remove))
+                                            Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.remove))
                                         }
                                     }
                                 } else {
@@ -213,18 +251,18 @@ fun OnboardingScreen(
                                 modifier = Modifier.padding(top = 8.dp),
                             ) {
                                 Icon(Icons.Rounded.PersonAdd, null)
-                                Text(stringResource(R.string.add_person), Modifier.padding(start = 8.dp))
+                                Text(stringResource(Res.string.add_person), Modifier.padding(start = 8.dp))
                             }
                         }
                         Text(
-                            stringResource(R.string.ob_names_poly_hint),
+                            stringResource(Res.string.ob_names_poly_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(top = 8.dp),
                         )
                     }
-                    2 -> Step(stringResource(R.string.ob_date_title), stringResource(R.string.ob_date_sub)) {
+                    2 -> Step(stringResource(Res.string.ob_date_title), stringResource(Res.string.ob_date_sub)) {
                         Card(
                             shape = RoundedCornerShape(28.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -237,28 +275,28 @@ fun OnboardingScreen(
                         ) {
                             Icon(Icons.Rounded.Schedule, null)
                             Text(
-                                settings.startTime?.let { stringResource(R.string.time_label, Texts.time(context, it)) }
-                                    ?: stringResource(R.string.add_time_optional),
+                                settings.startTime?.let { stringResource(Res.string.time_label, timeText(it)) }
+                                    ?: stringResource(Res.string.add_time_optional),
                                 Modifier.padding(start = 8.dp),
                             )
                         }
                     }
-                    3 -> Step(stringResource(R.string.ob_distance_title), stringResource(R.string.ob_distance_sub)) {
+                    3 -> Step(stringResource(Res.string.ob_distance_title), stringResource(Res.string.ob_distance_sub)) {
                         val rel = settings.relationships.first()
                         Choice(
                             selected = !rel.distance,
                             icon = Icons.Rounded.Home,
-                            text = stringResource(R.string.ob_distance_no),
+                            text = stringResource(Res.string.ob_distance_no),
                         ) { onSaveRelationship(rel.copy(distance = false)) }
                         Spacer(Modifier.height(12.dp))
                         Choice(
                             selected = rel.distance,
                             icon = rel.travel.icon,
-                            text = stringResource(R.string.ob_distance_yes),
+                            text = stringResource(Res.string.ob_distance_yes),
                         ) { onSaveRelationship(rel.copy(distance = true)) }
                         if (rel.distance) {
                             Text(
-                                stringResource(R.string.travel_title),
+                                stringResource(Res.string.travel_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -273,7 +311,7 @@ fun OnboardingScreen(
                             ) {
                                 Icon(Icons.Rounded.Public, null)
                                 Text(
-                                    rel.farPlaceName ?: stringResource(R.string.distance_zone),
+                                    rel.farPlaceName ?: stringResource(Res.string.distance_zone),
                                     Modifier.padding(start = 8.dp),
                                 )
                             }
@@ -285,16 +323,16 @@ fun OnboardingScreen(
                             ) {
                                 Icon(Icons.Rounded.Event, null)
                                 Text(
-                                    rel.nextMeeting?.let { stringResource(R.string.ob_meeting_on, Texts.mediumDate(it)) }
-                                        ?: stringResource(R.string.ob_meeting_optional),
+                                    rel.nextMeeting?.let { stringResource(Res.string.ob_meeting_on, mediumDate(it)) }
+                                        ?: stringResource(Res.string.ob_meeting_optional),
                                     Modifier.padding(start = 8.dp),
                                 )
                             }
                         }
                     }
-                    4 -> Step(stringResource(R.string.ob_days_title), stringResource(R.string.ob_days_sub)) {
+                    4 -> Step(stringResource(Res.string.ob_days_title), stringResource(Res.string.ob_days_sub)) {
                         Text(
-                            stringResource(R.string.ob_birthdays),
+                            stringResource(Res.string.ob_birthdays),
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -309,21 +347,21 @@ fun OnboardingScreen(
                             ) {
                                 Icon(Icons.Rounded.CardGiftcard, null)
                                 Text(
-                                    p.birthday?.let { "${p.name}: ${Texts.mediumDate(it)}" }
-                                        ?: stringResource(R.string.ob_birthday_add, p.name),
+                                    p.birthday?.let { "${p.name}: ${mediumDate(it)}" }
+                                        ?: stringResource(Res.string.ob_birthday_add, p.name),
                                     Modifier.padding(start = 8.dp),
                                 )
                             }
                         }
                         Text(
-                            stringResource(R.string.holidays_title),
+                            stringResource(Res.string.holidays_title),
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 16.dp),
                         )
                         Text(
-                            stringResource(R.string.holidays_text),
+                            stringResource(Res.string.holidays_text),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.fillMaxWidth(),
@@ -336,7 +374,7 @@ fun OnboardingScreen(
                                 .padding(top = 8.dp),
                         ) { HolidayChecks(settings.hiddenFacts, onHiddenFacts) }
                     }
-                    5 -> Step(stringResource(R.string.ob_photo_title), stringResource(R.string.ob_photo_sub)) {
+                    5 -> Step(stringResource(Res.string.ob_photo_title), stringResource(Res.string.ob_photo_sub)) {
                         Box(
                             Modifier
                                 .fillMaxWidth(0.75f)
@@ -353,7 +391,7 @@ fun OnboardingScreen(
                         Spacer(Modifier.height(20.dp))
                         Button(onClick = onPickPhoto, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Rounded.AddPhotoAlternate, null)
-                            Text(stringResource(R.string.pick_photo), Modifier.padding(start = 8.dp))
+                            Text(stringResource(Res.string.pick_photo), Modifier.padding(start = 8.dp))
                         }
                         Row(
                             Modifier
@@ -363,19 +401,19 @@ fun OnboardingScreen(
                         ) {
                             FilledTonalButton(onClick = { presets = true }, modifier = Modifier.weight(1f)) {
                                 Icon(Icons.Rounded.Collections, null)
-                                Text(stringResource(R.string.presets_short), Modifier.padding(start = 8.dp))
+                                Text(stringResource(Res.string.presets_short), Modifier.padding(start = 8.dp))
                             }
                             if (settings.photoPath != null) {
                                 FilledTonalButton(onClick = onAdjustPhoto, modifier = Modifier.weight(1f)) {
                                     Icon(Icons.Rounded.OpenWith, null)
-                                    Text(stringResource(R.string.adjust), Modifier.padding(start = 8.dp))
+                                    Text(stringResource(Res.string.adjust), Modifier.padding(start = 8.dp))
                                 }
                             }
                         }
                     }
                     else -> Step(
-                        stringResource(R.string.ob_notify_title),
-                        stringResource(R.string.ob_notify_sub),
+                        stringResource(Res.string.ob_notify_title),
+                        stringResource(Res.string.ob_notify_sub),
                     ) {
                         Icon(
                             Icons.Rounded.NotificationsActive,
@@ -387,11 +425,11 @@ fun OnboardingScreen(
                         if (settings.notificationsEnabled && notificationsAllowed) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
-                                Text(stringResource(R.string.notifications_on), Modifier.padding(start = 8.dp))
+                                Text(stringResource(Res.string.notifications_on), Modifier.padding(start = 8.dp))
                             }
                         } else {
                             Button(onClick = { onNotifications(true) }, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(R.string.allow_notifications))
+                                Text(stringResource(Res.string.allow_notifications))
                             }
                         }
                         FilledTonalButton(
@@ -403,8 +441,8 @@ fun OnboardingScreen(
                             Icon(Icons.Rounded.Schedule, null)
                             Text(
                                 stringResource(
-                                    R.string.time_label,
-                                    Texts.time(context, LocalTime(settings.notifyHour, settings.notifyMinute)),
+                                    Res.string.time_label,
+                                    timeText(LocalTime(settings.notifyHour, settings.notifyMinute)),
                                 ),
                                 Modifier.padding(start = 8.dp),
                             )
@@ -424,12 +462,12 @@ fun OnboardingScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Button(onClick = ::next, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                    Text(stringResource(R.string.lets_go))
+                    Text(stringResource(Res.string.lets_go))
                 }
                 if (onRestoreBackup != null) {
                     OutlinedButton(onClick = onRestoreBackup, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                         Icon(Icons.Rounded.Restore, null, Modifier.size(20.dp))
-                        Text(stringResource(R.string.backup_restore_onboarding), Modifier.padding(start = 8.dp))
+                        Text(stringResource(Res.string.backup_restore_onboarding), Modifier.padding(start = 8.dp))
                     }
                 }
             }
@@ -442,14 +480,14 @@ fun OnboardingScreen(
             ) {
                 // Namen und Datum sind Pflicht, Fernbeziehung, besondere Tage und Foto können warten
                 if (step in OPTIONAL) {
-                    TextButton(onClick = { onStep(step + 1) }) { Text(stringResource(R.string.skip)) }
+                    TextButton(onClick = { onStep(step + 1) }) { Text(stringResource(Res.string.skip)) }
                 }
                 Spacer(Modifier.weight(1f))
                 Button(
                     onClick = ::next,
                     enabled = step != 1 || names.count { it.isNotBlank() } >= 2,
                 ) {
-                    Text(if (step == STEPS - 1) stringResource(R.string.done) else stringResource(R.string.next))
+                    Text(if (step == STEPS - 1) stringResource(Res.string.done) else stringResource(Res.string.next))
                 }
             }
         }
@@ -463,7 +501,7 @@ fun OnboardingScreen(
     }
     if (time) {
         TimeDialog(
-            stringResource(R.string.notify_time_title),
+            stringResource(Res.string.notify_time_title),
             LocalTime(settings.notifyHour, settings.notifyMinute),
             onDismiss = { time = false },
         ) {
@@ -505,7 +543,7 @@ fun OnboardingScreen(
     }
     if (startTime) {
         TimeDialog(
-            stringResource(R.string.start_time_optional),
+            stringResource(Res.string.start_time_optional),
             settings.startTime,
             onDismiss = { startTime = false },
             onClear = {
@@ -532,12 +570,12 @@ private fun Welcome() {
         BeatingHeart(size = 80.dp)
     }
     Text(
-        stringResource(R.string.welcome),
+        stringResource(Res.string.welcome),
         style = MaterialTheme.typography.displayMedium,
         modifier = Modifier.padding(top = 40.dp),
     )
     Text(
-        stringResource(R.string.welcome_sub),
+        stringResource(Res.string.welcome_sub),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
