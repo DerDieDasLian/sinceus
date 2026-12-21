@@ -1,6 +1,7 @@
 package app.sinceus.ui
 
 import androidx.compose.runtime.Composable
+import app.sinceus.data.CounterMath
 import app.sinceus.data.Milestone
 import app.sinceus.data.MilestoneKind
 import app.sinceus.data.Moment
@@ -12,6 +13,7 @@ import app.sinceus.ui.res.Res
 import app.sinceus.ui.res.and_word
 import app.sinceus.ui.res.anniversary_title
 import app.sinceus.ui.res.birthday_title
+import app.sinceus.ui.res.counter_milestone_title
 import app.sinceus.ui.res.days
 import app.sinceus.ui.res.days_dative
 import app.sinceus.ui.res.half_life_title
@@ -20,6 +22,7 @@ import app.sinceus.ui.res.months
 import app.sinceus.ui.res.months_dative
 import app.sinceus.ui.res.msg_anniversary
 import app.sinceus.ui.res.msg_birthday
+import app.sinceus.ui.res.msg_counter
 import app.sinceus.ui.res.msg_exact
 import app.sinceus.ui.res.msg_half_life
 import app.sinceus.ui.res.msg_planned
@@ -62,7 +65,15 @@ fun periodText(p: DatePeriod, dative: Boolean = false): String {
 
 /** Überschrift eines besonderen Tags, z. B. „2. Jahrestag“ oder „1.000 Tage“ */
 @Composable
-fun milestoneTitleText(m: Milestone): String = when (m.kind) {
+fun milestoneTitleText(m: Milestone): String = if (CounterMath.isCounter(m)) {
+    // Zähler eines Moments, z. B. „Hochzeit: 100 Tage“ (Issue #113)
+    stringResource(Res.string.counter_milestone_title, m.title.orEmpty(), plainTitleText(m))
+} else {
+    plainTitleText(m)
+}
+
+@Composable
+private fun plainTitleText(m: Milestone): String = when (m.kind) {
     MilestoneKind.YEARS -> stringResource(Res.string.anniversary_title, formatNumber(m.value))
     MilestoneKind.MONTHS -> countText(Res.plurals.months, m.value)
     MilestoneKind.DAYS -> countText(Res.plurals.days, m.value)
@@ -75,14 +86,18 @@ fun milestoneTitleText(m: Milestone): String = when (m.kind) {
 
 /** Satz zu einem besonderen Tag für das Banner auf der Startseite */
 @Composable
-fun milestoneMessageText(m: Milestone): String = when (m.kind) {
-    MilestoneKind.YEARS -> stringResource(Res.string.msg_anniversary, milestoneTitleText(m), countText(Res.plurals.years_dative, m.value))
-    MilestoneKind.MONTHS -> stringResource(Res.string.msg_exact, milestoneTitleText(m))
-    MilestoneKind.MOMENT -> stringResource(Res.string.notify_moment, countText(Res.plurals.years_dative, m.value), m.title.orEmpty())
-    MilestoneKind.BIRTHDAY -> stringResource(Res.string.msg_birthday, m.title.orEmpty())
-    MilestoneKind.PLANNED -> stringResource(Res.string.msg_planned, m.title.orEmpty())
-    MilestoneKind.HALF_LIFE -> stringResource(Res.string.msg_half_life, m.title.orEmpty())
-    else -> stringResource(Res.string.msg_together, milestoneTitleText(m))
+fun milestoneMessageText(m: Milestone): String = if (CounterMath.isCounter(m)) {
+    stringResource(Res.string.msg_counter, m.title.orEmpty(), plainTitleText(m))
+} else {
+    when (m.kind) {
+        MilestoneKind.YEARS -> stringResource(Res.string.msg_anniversary, milestoneTitleText(m), countText(Res.plurals.years_dative, m.value))
+        MilestoneKind.MONTHS -> stringResource(Res.string.msg_exact, milestoneTitleText(m))
+        MilestoneKind.MOMENT -> stringResource(Res.string.notify_moment, countText(Res.plurals.years_dative, m.value), m.title.orEmpty())
+        MilestoneKind.BIRTHDAY -> stringResource(Res.string.msg_birthday, m.title.orEmpty())
+        MilestoneKind.PLANNED -> stringResource(Res.string.msg_planned, m.title.orEmpty())
+        MilestoneKind.HALF_LIFE -> stringResource(Res.string.msg_half_life, m.title.orEmpty())
+        else -> stringResource(Res.string.msg_together, milestoneTitleText(m))
+    }
 }
 
 /** Zeitraum „12. Juli bis 19. Juli 2026“; im selben Jahr steht das Jahr nur einmal (Issue #77) */

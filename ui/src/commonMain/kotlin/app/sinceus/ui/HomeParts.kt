@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -59,11 +60,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -82,6 +85,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -93,6 +97,7 @@ import app.sinceus.data.LoveSettings
 import app.sinceus.data.Milestone
 import app.sinceus.data.MilestoneKind
 import app.sinceus.data.MomentMath
+import app.sinceus.data.Names
 import app.sinceus.data.RelationKind
 import app.sinceus.data.YearRecapMath
 import app.sinceus.data.YearReview
@@ -105,6 +110,8 @@ import app.sinceus.data.longDate
 import app.sinceus.ui.res.Res
 import app.sinceus.ui.res.day_after_tomorrow
 import app.sinceus.ui.res.in_days
+import app.sinceus.ui.res.names_more
+import app.sinceus.ui.res.ok
 import app.sinceus.ui.res.share
 import app.sinceus.ui.res.special_today
 import app.sinceus.ui.res.tomorrow
@@ -121,15 +128,41 @@ fun LoveSettings.heartTint(): Color? =
 
 @Composable
 fun NamesOverlay(settings: LoveSettings, modifier: Modifier = Modifier) {
-    val names = if (settings.showAll) settings.people.map { it.name } else settings.memberNames()
-    NamesRow(
-        names,
-        if (names.size > 2) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayMedium,
-        heart = if (names.size > 2) 24.dp else 30.dp,
-        kind = if (settings.showAll) RelationKind.LOVE else settings.relationship.kind,
-        tint = settings.heartTint(),
-        modifier = modifier.padding(start = 24.dp, end = 24.dp, bottom = 48.dp),
-    )
+    val all = if (settings.showAll) settings.people.map { it.name } else settings.memberNames()
+    // Viele Namen: die ersten drei und „und 11 weitere“, antippen zeigt alle (Issue #180)
+    val (names, more) = Names.shorten(all)
+    var showAll by rememberSaveable { mutableStateOf(false) }
+    Column(modifier.padding(start = 24.dp, end = 24.dp, bottom = 48.dp)) {
+        NamesRow(
+            names,
+            if (all.size > 2) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayMedium,
+            heart = if (all.size > 2) 24.dp else 30.dp,
+            kind = if (settings.showAll) RelationKind.LOVE else settings.relationship.kind,
+            tint = settings.heartTint(),
+        )
+        if (more > 0) {
+            Text(
+                stringResource(Res.string.names_more, more),
+                style = MaterialTheme.typography.headlineSmall,
+                color = Color.White.copy(alpha = 0.85f),
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .clickable(role = Role.Button) { showAll = true },
+            )
+        }
+    }
+    if (showAll) {
+        AlertDialog(
+            onDismissRequest = { showAll = false },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    all.forEach { Text(it, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 6.dp)) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showAll = false }) { Text(stringResource(Res.string.ok)) } },
+        )
+    }
 }
 
 /** Namen mit schlagendem Herz dazwischen (bei Freundschaft und Familie ein anderes Symbol); bei mehr als zwei Menschen mit Zeilenumbruch */

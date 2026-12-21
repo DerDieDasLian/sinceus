@@ -1,6 +1,5 @@
 package app.sinceus.ui
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -8,10 +7,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Palette
@@ -19,40 +21,40 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
-import app.sinceus.R
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.colors_custom
+import app.sinceus.ui.res.colors_custom_hue
+import app.sinceus.ui.res.colors_custom_summary
+import app.sinceus.ui.res.colors_system
+import app.sinceus.ui.res.colors_system_summary
+import app.sinceus.ui.res.colors_title
+import app.sinceus.ui.res.done
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.stringResource
 
 /** Name des gewählten Farbthemas für die Zeile in den Einstellungen */
 @Composable
 fun colorsLabel(id: String): String =
     if (id == AppColorThemes.SYSTEM && AppColorThemes.systemAvailable) {
-        stringResource(R.string.colors_system)
+        stringResource(Res.string.colors_system)
     } else {
         stringResource(AppColorThemes.find(id).name)
     }
@@ -65,7 +67,6 @@ fun colorsLabel(id: String): String =
 @Composable
 fun ColorsDialog(selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
     val dark = isSystemInDarkTheme()
-    val context = LocalContext.current
     val customHue = AppColorThemes.customHue(selected)
     val current = when {
         selected == AppColorThemes.SYSTEM && AppColorThemes.systemAvailable -> AppColorThemes.SYSTEM
@@ -77,8 +78,9 @@ fun ColorsDialog(selected: String, onSelect: (String) -> Unit, onDismiss: () -> 
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Rounded.Palette, null) },
-        title = { Text(stringResource(R.string.colors_title)) },
+        title = { Text(stringResource(Res.string.colors_title)) },
         text = {
+            val hueLabel = stringResource(Res.string.colors_custom_hue)
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
                 AppColorThemes.all.forEach { theme ->
                     val scheme = if (dark) theme.dark else theme.light
@@ -93,8 +95,8 @@ fun ColorsDialog(selected: String, onSelect: (String) -> Unit, onDismiss: () -> 
                 }
                 val custom = AppColorThemes.custom(hue.roundToInt())
                 ColorsOption(
-                    name = stringResource(R.string.colors_custom),
-                    summary = stringResource(R.string.colors_custom_summary),
+                    name = stringResource(Res.string.colors_custom),
+                    summary = stringResource(Res.string.colors_custom_summary),
                     background = (if (dark) custom.dark else custom.light).primaryContainer,
                     heart = custom.accent.heart,
                     selected = current == CUSTOM,
@@ -114,14 +116,13 @@ fun ColorsDialog(selected: String, onSelect: (String) -> Unit, onDismiss: () -> 
                         modifier = Modifier
                             .padding(start = 8.dp, end = 8.dp)
                             .background(Brush.horizontalGradient(rainbow(dark)), CircleShape)
-                            .semantics { contentDescription = context.getString(R.string.colors_custom_hue) },
+                            .semantics { contentDescription = hueLabel },
                     )
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val scheme = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                systemColorScheme(dark)?.let { scheme ->
                     ColorsOption(
-                        name = stringResource(R.string.colors_system),
-                        summary = stringResource(R.string.colors_system_summary),
+                        name = stringResource(Res.string.colors_system),
+                        summary = stringResource(Res.string.colors_system_summary),
                         background = scheme.primaryContainer,
                         heart = scheme.primary,
                         selected = current == AppColorThemes.SYSTEM,
@@ -130,7 +131,7 @@ fun ColorsDialog(selected: String, onSelect: (String) -> Unit, onDismiss: () -> 
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.done)) } },
     )
 }
 

@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import UserNotifications
 import SinceUsKit
 
 /*
@@ -8,6 +9,8 @@ import SinceUsKit
  */
 @main
 struct SinceUsApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -15,12 +18,35 @@ struct SinceUsApp: App {
     }
 }
 
+/** Zeigt Mitteilungen auch, während die App offen ist (z. B. die Testmitteilung) */
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .sound])
+    }
+}
+
 struct ContentView: View {
     @State private var picking = false
 
     var body: some View {
-        ComposeView(onPickBackup: { picking = true })
+        ComposeView(onPickBackup: { picking = true }, onShareFile: { path in BackupFiles.share(path: path) })
             .ignoresSafeArea()
+            // Auf dem Mac ("Designed for iPad") blendet macOS sonst beim Hinfahren mit der Maus
+            // einen Streifen für die iPad-Statusleiste ein; auf dem iPhone bleibt sie wie gewohnt
+            .statusBarHidden(ProcessInfo.processInfo.isiOSAppOnMac)
+            .persistentSystemOverlays(ProcessInfo.processInfo.isiOSAppOnMac ? .hidden : .automatic)
             .fileImporter(isPresented: $picking, allowedContentTypes: [.zip, .data]) { result in
                 if case .success(let url) = result {
                     BackupFiles.importBackup(from: url)
@@ -33,60 +59,62 @@ struct ContentView: View {
 /** Zeigt den Kotlin-Bildschirm in SwiftUI */
 struct ComposeView: UIViewControllerRepresentable {
     let onPickBackup: () -> Void
+    let onShareFile: (String) -> Void
 
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController(onPickBackup: onPickBackup)
+        MainViewControllerKt.MainViewController(onPickBackup: onPickBackup, onShareFile: onShareFile)
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }
 
 /**
- * Die gewählte Sicherung liegt als Kopie im Dokumente-Ordner der App, damit sie nach einem
- * Neustart wieder da ist. Es bleibt immer nur die zuletzt gültige Sicherung liegen.
+ * Die gewählte Sicherung wird in den Zwischenspeicher kopiert und von Kotlin übernommen;
+ * Kotlin löscht die Kopie danach. Eine Sicherung aus der alten Vorschau (backup-*.zip im
+ * Dokumente-Ordner) wird beim Start einmal übernommen.
  */
 enum BackupFiles {
-    private static let prefix = "backup-"
-
-    private static var folder: URL {
+    private static var documents: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
 
-    private static func saved() -> [URL] {
-        let files = (try? FileManager.default.contentsOfDirectory(
-            at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
-        return files.filter { $0.lastPathComponent.hasPrefix(prefix) && $0.pathExtension == "zip" }
-    }
-
-    /** Öffnet beim Start die zuletzt gewählte Sicherung */
+    /** Übernimmt eine Sicherung aus der alten Vorschau, falls noch eine da ist */
     static func openSaved() {
-        let newest = saved().max { a, b in
-            let da = (try? a.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-            let db = (try? b.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-            return da < db
-        }
-        if let newest {
-            _ = MainViewControllerKt.openBackup(path: newest.path)
+        let files = (try? FileManager.default.contentsOfDirectory(at: documents, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.lastPathComponent.hasPrefix("backup-") && file.pathExtension == "zip" {
+            MainViewControllerKt.importBackup(path: file.path)
         }
     }
 
-    /** Kopiert die gewählte Datei in die App und zeigt sie an; ältere Kopien werden danach gelöscht */
+    /**
+     * Bietet eine fertige Sicherung zum Speichern (z. B. in der Dateien-App) oder Teilen an.
+     * Auf dem iPad und dem Mac erscheint das Fenster mittig über der App.
+     */
+    static func share(path: String) {
+        let url = URL(fileURLWithPath: path)
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        guard var top = scene?.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return }
+        while let presented = top.presentedViewController { top = presented }
+        let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = top.view
+            popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
+        top.present(sheet, animated: true)
+    }
+
+    /** Kopiert die gewählte Datei und übernimmt sie in die App */
     static func importBackup(from url: URL) {
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
-        let copy = folder.appendingPathComponent(prefix + UUID().uuidString + ".zip")
+        let copy = FileManager.default.temporaryDirectory.appendingPathComponent("import-" + UUID().uuidString + ".zip")
         do {
             try FileManager.default.copyItem(at: url, to: copy)
         } catch {
             MainViewControllerKt.showBackupError()
             return
         }
-        if MainViewControllerKt.openBackup(path: copy.path) {
-            for old in saved() where old != copy {
-                try? FileManager.default.removeItem(at: old)
-            }
-        } else {
-            try? FileManager.default.removeItem(at: copy)
-        }
+        MainViewControllerKt.importBackup(path: copy.path)
     }
 }

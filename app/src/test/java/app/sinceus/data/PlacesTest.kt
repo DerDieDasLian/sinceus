@@ -4,11 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import java.util.Locale
 
-/** Prüft die eingebaute Städteliste (assets/cities.txt) und die Suche darin */
+/** Prüft die eingebaute Städteliste (ui/data/cities.txt) und die Suche darin */
 class PlacesTest {
-    private val places by lazy { File("src/main/assets/cities.txt").useLines { Places.parse(it) } }
+    private val places by lazy { File("../ui/data/cities.txt").useLines { Places.parse(it) } }
 
     @Test
     fun listIsComplete() {
@@ -51,9 +50,9 @@ class PlacesTest {
 
     @Test
     fun countryNamesAreTranslated() {
-        assertEquals("Russland", Places.countryName("RU", Locale.GERMAN))
-        assertEquals("Russia", Places.countryName("RU", Locale.ENGLISH))
-        assertTrue(Places.countries(places, Locale.GERMAN).contains("DE"))
+        assertEquals("Russland", Places.countryName("RU", "de"))
+        assertEquals("Russia", Places.countryName("RU", "en"))
+        assertTrue(Places.countries(places, "de").contains("DE"))
     }
 
     @Test
