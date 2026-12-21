@@ -33,7 +33,14 @@ object Texts {
         }
     }
 
-    fun milestoneTitle(context: Context, m: Milestone): String = when (m.kind) {
+    fun milestoneTitle(context: Context, m: Milestone): String = if (CounterMath.isCounter(m)) {
+        // Zähler eines Moments, z. B. „Hochzeit: 100 Tage“ (Issue #113)
+        context.getString(R.string.counter_milestone_title, m.title.orEmpty(), plainTitle(context, m))
+    } else {
+        plainTitle(context, m)
+    }
+
+    private fun plainTitle(context: Context, m: Milestone): String = when (m.kind) {
         MilestoneKind.YEARS -> context.getString(R.string.anniversary_title, formatNumber(m.value))
         MilestoneKind.MONTHS -> count(context, R.plurals.months, m.value)
         MilestoneKind.DAYS -> count(context, R.plurals.days, m.value)
@@ -48,7 +55,13 @@ object Texts {
         MilestoneKind.HALF_LIFE -> context.getString(R.string.half_life_title, m.title.orEmpty())
     }
 
-    fun milestoneMessage(context: Context, m: Milestone): String = when (m.kind) {
+    fun milestoneMessage(context: Context, m: Milestone): String = if (CounterMath.isCounter(m)) {
+        context.getString(R.string.msg_counter, m.title.orEmpty(), plainTitle(context, m))
+    } else {
+        plainMessage(context, m)
+    }
+
+    private fun plainMessage(context: Context, m: Milestone): String = when (m.kind) {
         MilestoneKind.YEARS -> context.getString(
             R.string.msg_anniversary,
             milestoneTitle(context, m),

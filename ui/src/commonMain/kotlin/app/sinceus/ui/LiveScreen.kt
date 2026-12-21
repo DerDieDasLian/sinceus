@@ -72,6 +72,7 @@ import app.sinceus.ui.res.Res
 import app.sinceus.ui.res.days
 import app.sinceus.ui.res.hours
 import app.sinceus.ui.res.live_hint
+import app.sinceus.ui.res.live_show_total
 import app.sinceus.ui.res.live_together
 import app.sinceus.ui.res.live_until
 import app.sinceus.ui.res.minutes
@@ -156,7 +157,8 @@ fun LiveScreen(
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.45f)),
+                // Dunkel genug, damit weiße Schrift auch auf sehr hellen Fotos lesbar bleibt
+                .background(Color.Black.copy(alpha = 0.6f)),
         )
         FloatingHearts()
 
@@ -184,6 +186,8 @@ fun LiveScreen(
                 color = LocalAccent.current.soft,
                 modifier = Modifier.padding(top = 32.dp, bottom = 16.dp),
             )
+            val showTotal = stringResource(Res.string.live_show_total)
+            val shareLabel = stringResource(Res.string.share)
             span.rows().forEach { row ->
                 val total = focused == row.key
                 val dimmed = focused != null && !total
@@ -201,7 +205,9 @@ fun LiveScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .combinedClickable(
+                            onClickLabel = showTotal,
                             onClick = { focused = if (total) null else row.key },
+                            onLongClickLabel = shareLabel,
                             onLongClick = shareLive,
                         ),
                 ) { t ->
@@ -227,7 +233,7 @@ fun LiveScreen(
             }
             OutlinedButton(
                 onClick = shareLive,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.4f)),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.7f)),
                 modifier = Modifier.padding(top = 32.dp),
             ) {
                 Icon(Icons.Rounded.IosShare, null, tint = Color.White, modifier = Modifier.size(18.dp))
@@ -236,7 +242,7 @@ fun LiveScreen(
             Text(
                 stringResource(Res.string.live_hint),
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.6f),
+                color = Color.White.copy(alpha = 0.9f),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 16.dp),
             )
