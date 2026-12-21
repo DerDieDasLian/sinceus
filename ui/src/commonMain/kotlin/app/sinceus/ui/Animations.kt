@@ -8,3 +8,10 @@ import androidx.compose.runtime.Composable
  */
 @Composable
 expect fun animationsEnabled(): Boolean
+
+/**
+ * true, solange die App sichtbar ist. Zähler, Diashow und Uhren laufen nur dann weiter,
+ * im Hintergrund würden sie nur Akku kosten.
+ */
+@Composable
+expect fun appVisible(): Boolean

@@ -54,13 +54,13 @@ class ScreenshotTest {
 
     @Test
     fun settingsGerman() = shot("settings", lang = "de") {
-        SettingsScreen(settings, true)
+        SettingsScreen(settings, true, androidSettingsPlatform(settings))
     }
 
     @Test
     fun settingsPhotoGerman() = shot("settings_photo", lang = "de") {
         SettingsScreen(
-            settings, true,
+            settings, true, androidSettingsPlatform(settings),
             initialPage = SettingsPage.Photo,
         )
     }
@@ -68,7 +68,7 @@ class ScreenshotTest {
     @Test
     fun settingsAbout() = shot("settings_about") {
         SettingsScreen(
-            settings, true,
+            settings, true, androidSettingsPlatform(settings),
             initialPage = SettingsPage.About,
         )
     }
@@ -76,7 +76,7 @@ class ScreenshotTest {
     @Test
     fun settingsResetGerman() = shot("settings_reset", lang = "de") {
         SettingsScreen(
-            settings, true,
+            settings, true, androidSettingsPlatform(settings),
             initialPage = SettingsPage.Reset,
         )
     }
@@ -102,12 +102,12 @@ class ScreenshotTest {
 
     @Test
     fun settingsPeopleGerman() = shot("settings_people", lang = "de") {
-        SettingsScreen(poly, true, initialPage = SettingsPage.Couple)
+        SettingsScreen(poly, true, androidSettingsPlatform(poly), initialPage = SettingsPage.Couple)
     }
 
     @Test
     fun settingsPeopleCoupleGerman() = shot("settings_people_couple", lang = "de") {
-        SettingsScreen(settings, true, initialPage = SettingsPage.Couple)
+        SettingsScreen(settings, true, androidSettingsPlatform(settings), initialPage = SettingsPage.Couple)
     }
 
     private val polyEnglish = poly.copy(
@@ -119,19 +119,19 @@ class ScreenshotTest {
     fun homePoly() = shot("home_poly") { HomeScreen(polyEnglish, today, {}, {}) }
 
     @Test
-    fun sync() = shot("sync") { SettingsScreen(settings, true, initialPage = SettingsPage.Sync) }
+    fun sync() = shot("sync") { SettingsScreen(settings, true, androidSettingsPlatform(settings), initialPage = SettingsPage.Sync) }
 
     @Test
-    fun syncGerman() = shot("sync", lang = "de") { SettingsScreen(settings, true, initialPage = SettingsPage.Sync) }
+    fun syncGerman() = shot("sync", lang = "de") { SettingsScreen(settings, true, androidSettingsPlatform(settings), initialPage = SettingsPage.Sync) }
 
     @Test
     fun privacy() = shot("privacy") {
-        SettingsScreen(settings.copy(discreet = true), true, appLock = true, initialPage = SettingsPage.Privacy)
+        SettingsScreen(settings.copy(discreet = true), true, androidSettingsPlatform(settings.copy(discreet = true)), appLock = true, initialPage = SettingsPage.Privacy)
     }
 
     @Test
     fun privacyGerman() = shot("privacy", lang = "de") {
-        SettingsScreen(settings.copy(discreet = true), true, appLock = true, initialPage = SettingsPage.Privacy)
+        SettingsScreen(settings.copy(discreet = true), true, androidSettingsPlatform(settings.copy(discreet = true)), appLock = true, initialPage = SettingsPage.Privacy)
     }
 
     @Test
@@ -176,7 +176,7 @@ class ScreenshotTest {
 
     @Test
     fun settings() = shot("settings") {
-        SettingsScreen(settings, true)
+        SettingsScreen(settings, true, androidSettingsPlatform(settings))
     }
 
     @Test
@@ -224,12 +224,12 @@ class ScreenshotTest {
 
     @Test
     fun settingsDaysGerman() = shot("settings_days", lang = "de") {
-        SettingsScreen(settings, true, initialPage = SettingsPage.Days)
+        SettingsScreen(settings, true, androidSettingsPlatform(settings), initialPage = SettingsPage.Days)
     }
 
     @Test
     fun settingsSearchGerman() = shot("settings_search", lang = "de") {
-        SettingsScreen(settings, true, initialQuery = "fern")
+        SettingsScreen(settings, true, androidSettingsPlatform(settings), initialQuery = "fern")
     }
 
     @Test
@@ -237,6 +237,7 @@ class ScreenshotTest {
         SettingsScreen(
             settings.copy(relationships = settings.relationships.map { it.copy(distance = true) }),
             true,
+            androidSettingsPlatform(settings),
             initialPage = SettingsPage.Couple,
             initialRelationship = settings.relationships.first().id,
         )
@@ -332,10 +333,10 @@ class ScreenshotTest {
     }
 
     @Test
-    fun websiteSettingsDark() = shot("settings_dark", dark = true) { SettingsScreen(settings, true) }
+    fun websiteSettingsDark() = shot("settings_dark", dark = true) { SettingsScreen(settings, true, androidSettingsPlatform(settings)) }
 
     @Test
-    fun websiteSettingsDarkGerman() = shot("settings_dark", dark = true, lang = "de") { SettingsScreen(settings, true) }
+    fun websiteSettingsDarkGerman() = shot("settings_dark", dark = true, lang = "de") { SettingsScreen(settings, true, androidSettingsPlatform(settings)) }
 
     @Test
     fun websiteMomentsDark() = shot("moments_dark", dark = true) {

@@ -71,14 +71,5 @@ object UpdateChecker {
     }
 
     /** Vergleicht Versionen wie "2.10.1" und "2.9" Zahl für Zahl. */
-    fun isNewer(remote: String, current: String): Boolean {
-        val a = remote.split('.', '-').map { it.toIntOrNull() ?: 0 }
-        val b = current.split('.', '-').map { it.toIntOrNull() ?: 0 }
-        for (i in 0 until maxOf(a.size, b.size)) {
-            val x = a.getOrElse(i) { 0 }
-            val y = b.getOrElse(i) { 0 }
-            if (x != y) return x > y
-        }
-        return false
-    }
+    fun isNewer(remote: String, current: String): Boolean = app.sinceus.data.isNewerVersion(remote, current)
 }

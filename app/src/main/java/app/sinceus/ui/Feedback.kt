@@ -15,13 +15,13 @@ import app.sinceus.R
  * Version, Bezugsquelle und Handymodell, nie Namen, Daten oder Fotos.
  */
 object Feedback {
-    private const val REPO = "https://github.com/DerDieDasLian/sinceus"
-    private const val MAIL = "contact@sinceus.de"
-    const val WEBLATE = "https://hosted.weblate.org/engage/since-us/"
-    const val SCOPE = "$REPO/blob/main/SCOPE.md"
+    private const val REPO = Links.REPO
+    private const val MAIL = Links.MAIL
+    const val WEBLATE = Links.WEBLATE
+    const val SCOPE = Links.SCOPE
 
     /** Freiwillige Unterstützung, nur in der GitHub- und F-Droid-Version sichtbar */
-    const val SUPPORT = "https://opencollective.com/sinceus"
+    const val SUPPORT = Links.SUPPORT
 
     /** Bezugsquelle genau wie in der Auswahl der GitHub-Vorlage */
     private val source: String
@@ -41,22 +41,10 @@ object Feedback {
         "&source=" + Uri.encode(source) +
         "&device=" + Uri.encode(device)
 
-    fun ideaUrl(): String = "$REPO/issues/new?template=feature_request.yml"
+    fun ideaUrl(): String = Links.IDEA
 
-    /**
-     * Öffnet einen Link im Browser. Ist die GitHub-App installiert, fängt sie github.com-Links ab
-     * und zeigt statt der ausgefüllten Vorlage nur die Startseite. Deshalb zuerst gezielt einen
-     * Browser fragen, erst danach jede App, die den Link kann.
-     */
-    fun openWeb(context: Context, url: String) {
-        val view = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
-        val inBrowser = Intent(view).apply {
-            // Nur Apps, die jeden https-Link öffnen, also Browser
-            selector = Intent(Intent.ACTION_VIEW, Uri.parse("https://")).addCategory(Intent.CATEGORY_BROWSABLE)
-        }
-        if (start(context, inBrowser) || start(context, view)) return
-        Toast.makeText(context, context.getString(R.string.no_browser, url), Toast.LENGTH_LONG).show()
-    }
+    /** Öffnet einen Link im Browser (gemeinsamer Teil, siehe ui/OpenWeb.android.kt) */
+    fun openWeb(context: Context, url: String) = app.sinceus.ui.openWeb(context, url)
 
     /**
      * Öffnet die Mail-App mit einer vorbereiteten Fehlermeldung. Empfänger, Betreff und Text stehen
