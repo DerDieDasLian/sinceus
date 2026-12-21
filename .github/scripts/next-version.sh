@@ -2,7 +2,7 @@
 # Ermittelt die nächste Version für ein Release und trägt sie in app/build.gradle.kts ein.
 #
 # Regeln:
-# - Keine Änderung unter app/ (ohne Tests) seit dem letzten Release-Tag: kein Release (release=false).
+# - Keine App-Änderung (app/, shared/, ui/, ohne Tests und iPhone-Teile, siehe app-changes.sh) seit dem letzten Release-Tag: kein Release (release=false).
 # - versionName in der Datei wurde von Hand über den letzten Tag erhöht: diese Version nehmen.
 # - Sonst nach BUMP erhöhen (patch, minor, major). Bei BUMP=auto (Standard) erhöht [major] oder
 #   [minor] in einer Commit-Nachricht seit dem letzten Tag die entsprechende Stelle, sonst Patch.
@@ -28,7 +28,7 @@ fi
 last_name=${last_tag#v}
 last_code=$(git show "$last_tag:$FILE" | grep -oP 'versionCode = \K[0-9]+')
 
-if [ "$FORCE" != "true" ] && git diff --quiet "$last_tag" HEAD -- app/ shared/ ':!app/src/test' ':!shared/src/jvmTest'; then
+if [ "$FORCE" != "true" ] && [ -z "$("$(dirname "$0")/app-changes.sh" "$last_tag")" ]; then
   echo "release=false"; echo "version=$last_name"; echo "code=$last_code"; echo "changed=false"
   exit 0
 fi
