@@ -36,16 +36,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sinceus.data.BirthdayMath
+import app.sinceus.data.CounterMath
 import app.sinceus.data.FunFacts
 import app.sinceus.data.LoveMath
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.Milestone
 import app.sinceus.data.MilestoneKind
+import app.sinceus.data.Moment
 import app.sinceus.data.MomentMath
 import app.sinceus.data.RelationKind
 import app.sinceus.data.YearRecapMath
@@ -58,6 +61,9 @@ import app.sinceus.data.longDate
 import app.sinceus.ui.res.Res
 import app.sinceus.ui.res.all_couples_text
 import app.sinceus.ui.res.beginning
+import app.sinceus.ui.res.days
+import app.sinceus.ui.res.hours
+import app.sinceus.ui.res.months
 import app.sinceus.ui.res.pride_title
 import app.sinceus.ui.res.recap_open
 import app.sinceus.ui.res.starts_in
@@ -66,6 +72,7 @@ import app.sinceus.ui.res.stat_months
 import app.sinceus.ui.res.stat_weeks
 import app.sinceus.ui.res.today_word
 import app.sinceus.ui.res.unit_days_dative
+import app.sinceus.ui.res.weeks
 import app.sinceus.ui.res.year_review_moments
 import app.sinceus.ui.res.year_review_range
 import app.sinceus.ui.res.year_review_share
@@ -97,10 +104,12 @@ fun Overview(
     val members = settings.members()
     val todays = LoveMath.milestonesOn(start, today) + MomentMath.milestonesOn(moments, today) +
         BirthdayMath.milestonesOn(members, today) + BirthdayMath.halfLifeOn(members, start, today) +
-        MomentMath.plannedOn(moments, today).map { Milestone(MilestoneKind.PLANNED, 0, today, it.title) }
+        MomentMath.plannedOn(moments, today).map { Milestone(MilestoneKind.PLANNED, 0, today, it.title) } +
+        CounterMath.milestonesOn(moments, today)
     val upcoming = (
         LoveMath.upcoming(start, today, 4) + MomentMath.upcoming(moments, today, 4) + BirthdayMath.upcoming(members, today, 4) +
-            BirthdayMath.halfLifeUpcoming(members, start, today).take(4) + MomentMath.planned(moments, today, 4)
+            BirthdayMath.halfLifeUpcoming(members, start, today).take(4) + MomentMath.planned(moments, today, 4) +
+            CounterMath.upcoming(moments, today, 4)
         )
         .sortedBy { it.date }
         .take(4)
@@ -166,6 +175,9 @@ fun Overview(
                     )
                 }
             }
+
+            // Momente mit vollem Zähler, z. B. eine Hochzeit (Issue #113)
+            CounterMath.counting(moments, today).forEach { MomentCounterCard(it, today) }
 
             if (upcoming.isNotEmpty()) UpcomingCard(upcoming, today)
 
@@ -272,6 +284,55 @@ fun YearReviewCard(review: YearReview, withMoments: Boolean, onOpen: () -> Unit,
                     Icon(Icons.Rounded.Share, null)
                     Text(stringResource(Res.string.year_review_share), Modifier.padding(start = 8.dp))
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Zähler eines Moments wie bei der Beziehung (Issue #113): Tage seit dem Moment, als Jahre, Monate
+ * und Tage, dazu Monate, Wochen und Stunden in einer Zeile.
+ */
+@Composable
+fun MomentCounterCard(m: Moment, today: LocalDate) {
+    val counted = LoveMath.together(m.date, today)
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {},
+    ) {
+        Column(Modifier.padding(20.dp)) {
+            Text(
+                m.title.uppercase(),
+                style = LabelCaps,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                if (counted.totalDays == 0L) stringResource(Res.string.today_word) else countText(Res.plurals.days, counted.totalDays),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            if (counted.totalDays > 0L) {
+                Text(
+                    periodText(counted.period),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    listOf(
+                        countText(Res.plurals.months, counted.totalMonths),
+                        countText(Res.plurals.weeks, counted.totalWeeks),
+                        countText(Res.plurals.hours, counted.totalDays * 24),
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
             }
         }
     }

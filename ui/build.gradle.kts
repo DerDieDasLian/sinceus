@@ -58,6 +58,8 @@ kotlin {
             // Texte, Schriften und das Umwandeln von Fotos in Bilder (Apache 2.0)
             api("org.jetbrains.compose.components:components-resources:1.11.1")
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+            // Dateien auf allen Plattformen, wie im Speicher von DataStore (Apache 2.0)
+            implementation("com.squareup.okio:okio:3.10.2")
         }
     }
 }
@@ -73,16 +75,53 @@ val copyAppResources by tasks.registering(Sync::class) {
     from(appRes) {
         include("values/strings.xml", "values-*/strings.xml")
         exclude("values-b+*/**", "values-night*/**", "values-v*/**")
+        // Compose Multiplatform ersetzt nur nummerierte Platzhalter (%1$s), Android auch %s und %d
+        filter { line -> Regex("(?<!%)%([sd])").replace(line) { "%1\$" + it.groupValues[1] } }
     }
-    // Compose Multiplatform ersetzt nur nummerierte Platzhalter (%1$s), Android auch %s und %d
-    filter { line -> Regex("(?<!%)%([sd])").replace(line) { "%1\$" + it.groupValues[1] } }
+    filteringCharset = "UTF-8"
     // Ändert sich die Umwandlung, muss Gradle neu kopieren (sonst bleibt eine alte Kopie liegen)
-    inputs.property("placeholders", 1)
+    inputs.property("placeholders", 3)
+    // Zeichen von whirlybyte für den Hinweis ganz unten in den Einstellungen
+    from(appRes) {
+        include("drawable-nodpi/whirlybyte_mascot.png")
+        eachFile { path = "drawable/$name" }
+    }
+    // Die Wortmarke nutzt auf Android eine Farbe aus values/values-night, hier steht sie direkt drin
+    from(appRes) {
+        include("drawable/whirlybyte_wordmark.xml")
+        filter { line -> line.replace("@color/whirlybyte_ink", "#0D1117") }
+    }
+    from(appRes) {
+        include("drawable/whirlybyte_wordmark.xml")
+        eachFile { path = "drawable-dark/$name" }
+        filter { line -> line.replace("@color/whirlybyte_ink", "#FFFFFF") }
+    }
+    includeEmptyDirs = false
+    // Städteliste für die Fernbeziehung (gebaut von .github/scripts/cities.py), auf allen Plattformen
+    from(rootProject.file("ui/data")) {
+        include("cities.txt")
+        into("files")
+    }
     into(sharedRes)
+}
+
+/*
+ * Schriften nur für das iPhone: Android hat sie schon in app/src/main/res/font,
+ * so landen sie dort nicht doppelt in der App.
+ */
+val copyIosFonts by tasks.registering(Sync::class) {
+    from(rootProject.file("app/src/main/res/font")) {
+        include("*.ttf")
+        into("font")
+    }
+    into(layout.buildDirectory.dir("generated/iosRes"))
 }
 
 compose.resources {
     publicResClass = true
     packageOfResClass = "app.sinceus.ui.res"
     customDirectory("commonMain", copyAppResources.map { objects.directoryProperty().fileValue(it.destinationDir).get() })
+    if (System.getProperty("os.name").startsWith("Mac")) {
+        customDirectory("iosMain", copyIosFonts.map { objects.directoryProperty().fileValue(it.destinationDir).get() })
+    }
 }

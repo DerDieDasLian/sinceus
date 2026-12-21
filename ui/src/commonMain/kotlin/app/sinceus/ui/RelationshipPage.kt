@@ -60,29 +60,69 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import app.sinceus.R
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.MAX_PEOPLE
-import app.sinceus.data.Person
 import app.sinceus.data.PeopleCodec
+import app.sinceus.data.Person
 import app.sinceus.data.RelationKind
 import app.sinceus.data.Relationship
-import app.sinceus.data.Texts
 import app.sinceus.data.Travel
 import app.sinceus.data.isBefore
+import app.sinceus.data.mediumDate
 import app.sinceus.data.minusYears
 import app.sinceus.data.newId
 import app.sinceus.data.now
 import app.sinceus.data.plusDays
 import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.add_person
+import app.sinceus.ui.res.add_relationship
+import app.sinceus.ui.res.back
+import app.sinceus.ui.res.discard
+import app.sinceus.ui.res.distance_hint
+import app.sinceus.ui.res.distance_hint_summary
 import app.sinceus.ui.res.distance_meeting
+import app.sinceus.ui.res.distance_mode
+import app.sinceus.ui.res.distance_mode_summary
+import app.sinceus.ui.res.distance_zone
+import app.sinceus.ui.res.distance_zone_none
+import app.sinceus.ui.res.edit_relationship
+import app.sinceus.ui.res.not_set
+import app.sinceus.ui.res.ok
+import app.sinceus.ui.res.rel_section_before
+import app.sinceus.ui.res.rel_section_general
+import app.sinceus.ui.res.relationship_before
+import app.sinceus.ui.res.relationship_before_hint
+import app.sinceus.ui.res.relationship_before_invalid
 import app.sinceus.ui.res.relationship_before_since
+import app.sinceus.ui.res.relationship_before_summary
+import app.sinceus.ui.res.relationship_cant_save
+import app.sinceus.ui.res.relationship_color
+import app.sinceus.ui.res.relationship_color_auto
+import app.sinceus.ui.res.relationship_color_number
+import app.sinceus.ui.res.relationship_kind
+import app.sinceus.ui.res.relationship_label
+import app.sinceus.ui.res.relationship_label_hint
+import app.sinceus.ui.res.relationship_members
+import app.sinceus.ui.res.relationship_members_hint
+import app.sinceus.ui.res.relationship_notify
+import app.sinceus.ui.res.relationship_start_title
+import app.sinceus.ui.res.relationship_start_title_help
+import app.sinceus.ui.res.relationship_start_title_hint
+import app.sinceus.ui.res.relationship_widget
+import app.sinceus.ui.res.remove_relationship
+import app.sinceus.ui.res.remove_relationship_confirm
+import app.sinceus.ui.res.save
+import app.sinceus.ui.res.section_notifications
+import app.sinceus.ui.res.start_time_optional
+import app.sinceus.ui.res.together_since_date
+import app.sinceus.ui.res.travel_title
+import app.sinceus.ui.res.unsaved_invalid
+import app.sinceus.ui.res.unsaved_text
+import app.sinceus.ui.res.unsaved_title
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -92,7 +132,7 @@ import org.jetbrains.compose.resources.stringResource
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun RelationshipPage(
+fun RelationshipPage(
     settings: LoveSettings,
     relationship: Relationship,
     isNew: Boolean,
@@ -101,6 +141,8 @@ internal fun RelationshipPage(
     onWidget: (String) -> Unit,
     /** Neuen Menschen speichern, direkt von hier aus */
     onAddPerson: (Person) -> Unit = {},
+    /** Fenster zum Anlegen eines Menschen (liegt bei den Einstellungen); null = kein Knopf */
+    personDialog: (@Composable (person: Person, onDismiss: () -> Unit, onSave: (Person) -> Unit) -> Unit)? = null,
     onSave: (Relationship) -> Unit,
 ) {
     var draft by remember { mutableStateOf(relationship) }
@@ -109,7 +151,6 @@ internal fun RelationshipPage(
     var confirmDelete by remember { mutableStateOf(false) }
     var askSave by remember { mutableStateOf(false) }
     var showWhy by remember { mutableStateOf(false) }
-    val context = LocalContext.current
     val canDelete = !isNew && settings.relationships.size > 1
     val valid = draft.members.size >= 2 && (draft.before == null || draft.earlier != null)
     val changed = draft != relationship
@@ -123,17 +164,17 @@ internal fun RelationshipPage(
         modifier = Modifier.backPreview(backPreview).nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             LargeTopAppBar(
-                title = { Text(stringResource(if (isNew) R.string.add_relationship else R.string.edit_relationship)) },
+                title = { Text(stringResource(if (isNew) Res.string.add_relationship else Res.string.edit_relationship)) },
                 navigationIcon = {
                     IconButton(onClick = back) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.back))
                     }
                 },
                 actions = {
                     // Immer antippbar: sonst bleibt der Knopf grau und niemand weiß, was fehlt
                     TextButton(onClick = { if (valid) onSave(draft) else showWhy = true }) {
                         Text(
-                            stringResource(R.string.save),
+                            stringResource(Res.string.save),
                             color = if (valid) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                         )
                     }
@@ -150,9 +191,9 @@ internal fun RelationshipPage(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Section(stringResource(R.string.rel_section_general)) {
+            Section(stringResource(Res.string.rel_section_general)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.relationship_members), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(Res.string.relationship_members), style = MaterialTheme.typography.titleSmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         settings.people.forEach { p ->
                             val selected = p.id in draft.members
@@ -165,10 +206,10 @@ internal fun RelationshipPage(
                             )
                         }
                         // Wer noch fehlt, kann gleich hier angelegt werden (sonst nur über Menschen)
-                        if (settings.people.size < MAX_PEOPLE) {
+                        if (personDialog != null && settings.people.size < MAX_PEOPLE) {
                             AssistChip(
                                 onClick = { newPerson = Person(newId(), "") },
-                                label = { Text(stringResource(R.string.add_person)) },
+                                label = { Text(stringResource(Res.string.add_person)) },
                                 leadingIcon = { Icon(Icons.Rounded.PersonAdd, null, Modifier.size(18.dp)) },
                             )
                         }
@@ -176,12 +217,12 @@ internal fun RelationshipPage(
                     // Sonst bleibt Speichern ohne Erklärung grau
                     if (draft.members.size < 2) {
                         Text(
-                            stringResource(R.string.relationship_members_hint),
+                            stringResource(Res.string.relationship_members_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
-                    Text(stringResource(R.string.relationship_kind), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(Res.string.relationship_kind), style = MaterialTheme.typography.titleSmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         RelationKind.entries.forEach { k ->
                             FilterChip(
@@ -195,7 +236,7 @@ internal fun RelationshipPage(
                     }
                     // Farbe nur, wenn es mehrere Beziehungen gibt: dann erkennt man sie auf einen Blick
                     if (settings.relationships.any { it.id != draft.id }) {
-                        Text(stringResource(R.string.relationship_color), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(Res.string.relationship_color), style = MaterialTheme.typography.titleSmall)
                         RelationshipColorPicker(
                             selected = draft.color,
                             automatic = settings.colorOf(draft.copy(color = null)),
@@ -204,35 +245,35 @@ internal fun RelationshipPage(
                     OutlinedTextField(
                         draft.label,
                         { draft = draft.copy(label = it) },
-                        label = { Text(stringResource(R.string.relationship_label)) },
-                        placeholder = { Text(stringResource(R.string.relationship_label_hint)) },
+                        label = { Text(stringResource(Res.string.relationship_label)) },
+                        placeholder = { Text(stringResource(Res.string.relationship_label_hint)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
                         draft.startTitle,
                         { draft = draft.copy(startTitle = it.take(PeopleCodec.MAX_TITLE)) },
-                        label = { Text(stringResource(R.string.relationship_start_title)) },
-                        placeholder = { Text(stringResource(R.string.relationship_start_title_hint)) },
-                        supportingText = { Text(stringResource(R.string.relationship_start_title_help)) },
+                        label = { Text(stringResource(Res.string.relationship_start_title)) },
+                        placeholder = { Text(stringResource(Res.string.relationship_start_title_hint)) },
+                        supportingText = { Text(stringResource(Res.string.relationship_start_title_help)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 Divider()
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.together_since_date)) },
-                    supportingContent = { Text(Texts.mediumDate(draft.startDate), color = MaterialTheme.colorScheme.primary) },
+                    headlineContent = { Text(stringResource(Res.string.together_since_date)) },
+                    supportingContent = { Text(mediumDate(draft.startDate), color = MaterialTheme.colorScheme.primary) },
                     leadingContent = { Icon(Icons.Rounded.CalendarMonth, null) },
                     colors = clear,
                     modifier = Modifier.clickable { pick = "date" },
                 )
                 Divider()
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.start_time_optional)) },
+                    headlineContent = { Text(stringResource(Res.string.start_time_optional)) },
                     supportingContent = {
                         Text(
-                            draft.startTime?.let { Texts.time(context, it) } ?: stringResource(R.string.not_set),
+                            draft.startTime?.let { timeText(it) } ?: stringResource(Res.string.not_set),
                             color = MaterialTheme.colorScheme.primary,
                         )
                     },
@@ -243,7 +284,7 @@ internal fun RelationshipPage(
             }
 
             // Frühere Phase, z. B. erst befreundet und dann ein Paar
-            Section(stringResource(R.string.rel_section_before)) {
+            Section(stringResource(Res.string.rel_section_before)) {
                 val hasBefore = draft.before != null
                 val toggleBefore = {
                     draft = if (hasBefore) {
@@ -256,8 +297,8 @@ internal fun RelationshipPage(
                     }
                 }
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.relationship_before)) },
-                    supportingContent = { Text(stringResource(R.string.relationship_before_summary)) },
+                    headlineContent = { Text(stringResource(Res.string.relationship_before)) },
+                    supportingContent = { Text(stringResource(Res.string.relationship_before_summary)) },
                     leadingContent = { Icon(Icons.Rounded.History, null) },
                     trailingContent = { Switch(checked = hasBefore, onCheckedChange = null) },
                     colors = clear,
@@ -280,10 +321,10 @@ internal fun RelationshipPage(
                     val beforeStart = draft.beforeStart ?: draft.startDate
                     val ok = beforeStart.isBefore(draft.startDate)
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.relationship_before_since)) },
+                        headlineContent = { Text(stringResource(Res.string.relationship_before_since)) },
                         supportingContent = {
                             Text(
-                                if (ok) Texts.mediumDate(beforeStart) else stringResource(R.string.relationship_before_invalid),
+                                if (ok) mediumDate(beforeStart) else stringResource(Res.string.relationship_before_invalid),
                                 color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                             )
                         },
@@ -294,10 +335,10 @@ internal fun RelationshipPage(
                 }
             }
 
-            Section(stringResource(R.string.distance_mode)) {
+            Section(stringResource(Res.string.distance_mode)) {
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.distance_mode)) },
-                    supportingContent = { Text(stringResource(R.string.distance_mode_summary)) },
+                    headlineContent = { Text(stringResource(Res.string.distance_mode)) },
+                    supportingContent = { Text(stringResource(Res.string.distance_mode_summary)) },
                     leadingContent = { Icon(draft.travel.icon, null) },
                     trailingContent = { Switch(checked = draft.distance, onCheckedChange = null) },
                     colors = clear,
@@ -306,15 +347,15 @@ internal fun RelationshipPage(
                 if (draft.distance) {
                     Divider()
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.travel_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(Res.string.travel_title), style = MaterialTheme.typography.titleSmall)
                         TravelChips(draft.travel) { draft = draft.copy(travel = it) }
                     }
                     Divider()
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.distance_zone)) },
+                        headlineContent = { Text(stringResource(Res.string.distance_zone)) },
                         supportingContent = {
                             Text(
-                                draft.farPlaceName ?: stringResource(R.string.distance_zone_none),
+                                draft.farPlaceName ?: stringResource(Res.string.distance_zone_none),
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         },
@@ -324,10 +365,10 @@ internal fun RelationshipPage(
                     )
                     Divider()
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.distance_meeting)) },
+                        headlineContent = { Text(stringResource(Res.string.distance_meeting)) },
                         supportingContent = {
                             Text(
-                                draft.nextMeeting?.let(Texts::mediumDate) ?: stringResource(R.string.not_set),
+                                draft.nextMeeting?.let(::mediumDate) ?: stringResource(Res.string.not_set),
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         },
@@ -337,8 +378,8 @@ internal fun RelationshipPage(
                     )
                     Divider()
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.distance_hint)) },
-                        supportingContent = { Text(stringResource(R.string.distance_hint_summary)) },
+                        headlineContent = { Text(stringResource(Res.string.distance_hint)) },
+                        supportingContent = { Text(stringResource(Res.string.distance_hint_summary)) },
                         leadingContent = { Icon(Icons.Rounded.Lightbulb, null) },
                         trailingContent = { Switch(checked = draft.meetingHint, onCheckedChange = null) },
                         colors = clear,
@@ -349,9 +390,9 @@ internal fun RelationshipPage(
                 }
             }
 
-            Section(stringResource(R.string.section_notifications)) {
+            Section(stringResource(Res.string.section_notifications)) {
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.relationship_notify)) },
+                    headlineContent = { Text(stringResource(Res.string.relationship_notify)) },
                     leadingContent = { Icon(Icons.Rounded.NotificationsActive, null) },
                     trailingContent = { Switch(checked = draft.notify, onCheckedChange = null) },
                     colors = clear,
@@ -361,7 +402,7 @@ internal fun RelationshipPage(
                     val inWidget = settings.widget.id == relationship.id
                     Divider()
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.relationship_widget)) },
+                        headlineContent = { Text(stringResource(Res.string.relationship_widget)) },
                         leadingContent = { Icon(Icons.Rounded.Widgets, null) },
                         trailingContent = {
                             RadioButton(selected = inWidget, onClick = { onWidget(relationship.id) })
@@ -380,7 +421,7 @@ internal fun RelationshipPage(
                 ) {
                     Text(
                         stringResource(
-                            if (confirmDelete) R.string.remove_relationship_confirm else R.string.remove_relationship,
+                            if (confirmDelete) Res.string.remove_relationship_confirm else Res.string.remove_relationship,
                         ),
                     )
                 }
@@ -392,47 +433,42 @@ internal fun RelationshipPage(
     if (showWhy) {
         AlertDialog(
             onDismissRequest = { showWhy = false },
-            title = { Text(stringResource(R.string.relationship_cant_save)) },
+            title = { Text(stringResource(Res.string.relationship_cant_save)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (draft.members.size < 2) Text(stringResource(R.string.relationship_members_hint))
-                    if (draft.before != null && draft.earlier == null) Text(stringResource(R.string.relationship_before_hint))
+                    if (draft.members.size < 2) Text(stringResource(Res.string.relationship_members_hint))
+                    if (draft.before != null && draft.earlier == null) Text(stringResource(Res.string.relationship_before_hint))
                 }
             },
-            confirmButton = { TextButton(onClick = { showWhy = false }) { Text(stringResource(R.string.ok)) } },
+            confirmButton = { TextButton(onClick = { showWhy = false }) { Text(stringResource(Res.string.ok)) } },
         )
     }
 
     if (askSave) {
         AlertDialog(
             onDismissRequest = { askSave = false },
-            title = { Text(stringResource(R.string.unsaved_title)) },
-            text = { Text(stringResource(if (valid) R.string.unsaved_text else R.string.unsaved_invalid)) },
+            title = { Text(stringResource(Res.string.unsaved_title)) },
+            text = { Text(stringResource(if (valid) Res.string.unsaved_text else Res.string.unsaved_invalid)) },
             confirmButton = {
                 if (valid) {
                     TextButton(onClick = {
                         askSave = false
                         onSave(draft)
-                    }) { Text(stringResource(R.string.save)) }
+                    }) { Text(stringResource(Res.string.save)) }
                 }
             },
             dismissButton = {
                 TextButton(onClick = {
                     askSave = false
                     onClose()
-                }) { Text(stringResource(R.string.discard)) }
+                }) { Text(stringResource(Res.string.discard)) }
             },
         )
     }
 
+    val dialog = personDialog
     newPerson?.let { fresh ->
-        PersonDialog(
-            person = fresh,
-            isNew = true,
-            canDelete = false,
-            onDismiss = { newPerson = null },
-            onDelete = {},
-        ) {
+        if (dialog != null) dialog(fresh, { newPerson = null }) {
             onAddPerson(it)
             draft = draft.copy(members = draft.members + it.id)
             newPerson = null
@@ -459,7 +495,7 @@ internal fun RelationshipPage(
             pick = null
         }
         "time" -> TimeDialog(
-            stringResource(R.string.start_time_optional),
+            stringResource(Res.string.start_time_optional),
             draft.startTime,
             onDismiss = { pick = null },
             onClear = {
@@ -485,31 +521,15 @@ internal fun RelationshipPage(
     }
 }
 
-/** Auswahl des Verkehrsmittels, in der Beziehungsseite und in der Einrichtung */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun TravelChips(selected: Travel, onPick: (Travel) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Travel.entries.forEach { t ->
-            FilterChip(
-                selected = selected == t,
-                onClick = { onPick(t) },
-                label = { Text(stringResource(t.title)) },
-                leadingIcon = { Icon(t.icon, null, Modifier.size(18.dp)) },
-            )
-        }
-    }
-}
-
 /** Farbwahl einer Beziehung: automatisch oder eine der festen Farben */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RelationshipColorPicker(selected: Int?, automatic: Color, onPick: (Int?) -> Unit) {
-    val auto = stringResource(R.string.relationship_color_auto)
+    val auto = stringResource(Res.string.relationship_color_auto)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ColorDot(automatic, selected == null, auto, showAuto = true) { onPick(null) }
         RelationshipColors.forEachIndexed { i, color ->
-            ColorDot(color, selected == i, stringResource(R.string.relationship_color_number, i + 1)) { onPick(i) }
+            ColorDot(color, selected == i, stringResource(Res.string.relationship_color_number, i + 1)) { onPick(i) }
         }
     }
 }
