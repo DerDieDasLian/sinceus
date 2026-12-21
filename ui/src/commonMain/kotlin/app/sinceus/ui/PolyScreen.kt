@@ -41,15 +41,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import app.sinceus.R
 import app.sinceus.data.ALL_RELATIONSHIPS
 import app.sinceus.data.BirthdayMath
 import app.sinceus.data.LoveMath
@@ -59,20 +56,27 @@ import app.sinceus.data.MilestoneKind
 import app.sinceus.data.MomentMath
 import app.sinceus.data.Names
 import app.sinceus.data.Relationship
-import app.sinceus.data.Texts
+import app.sinceus.data.formatNumber
 import app.sinceus.data.isAfter
+import app.sinceus.data.mediumDate
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.all_couples_text
+import app.sinceus.ui.res.days
+import app.sinceus.ui.res.in_days
+import app.sinceus.ui.res.poly_title
+import app.sinceus.ui.res.pride_title
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Übersicht über alle Beziehungen: wer mit wem, seit wann und was als Nächstes ansteht */
 @Composable
-internal fun PolyOverview(settings: LoveSettings, today: LocalDate, onSelect: (String) -> Unit) {
-    val context = LocalContext.current
+fun PolyOverview(settings: LoveSettings, today: LocalDate, onSelect: (String) -> Unit) {
     val moments = if (settings.showMoments) settings.moments else emptyList()
     val todays = settings.relationships.flatMap { r ->
         (LoveMath.milestonesOn(r.startDate, today) + BirthdayMath.halfLifeOn(settings.members(r), r.startDate, today))
@@ -106,10 +110,11 @@ internal fun PolyOverview(settings: LoveSettings, today: LocalDate, onSelect: (S
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PolyculeCard(settings)
+            // Wer ausgeblendet ist, fehlt im Bild; mit weniger als zwei Menschen gibt es nichts zu zeigen
+            if (settings.people.count { it.inPicture } >= 2) PolyculeCard(settings)
             if (todays.isNotEmpty()) TodayBanner(todays)
             if (LocalPrideMonth.current) {
-                RainbowCard(stringResource(R.string.pride_title), stringResource(R.string.all_couples_text))
+                RainbowCard(stringResource(Res.string.pride_title), stringResource(Res.string.all_couples_text))
             }
             settings.relationships.forEach { r ->
                 RelationshipCard(settings, r, settings.colorOf(r), today) { onSelect(r.id) }
@@ -124,7 +129,17 @@ internal fun PolyOverview(settings: LoveSettings, today: LocalDate, onSelect: (S
 /** Alle Menschen im Kreis, Linien in der Farbe ihrer Beziehung verbinden sie */
 @Composable
 private fun PolyculeCard(settings: LoveSettings) {
-    val people = settings.people
+    val people = settings.people.filter { it.inPicture }
+    // Bei vielen Menschen wird das Bild höher, Kreise und Namen kleiner (Issue #180)
+    val crowded = people.size > CROWDED
+    val nodeSize = if (crowded) NODE_SMALL else NODE
+    val labelWidth = if (crowded) LABEL_WIDTH_SMALL else LABEL_WIDTH
+    val height = when {
+        people.size <= 4 -> 230.dp
+        people.size <= CROWDED -> 280.dp
+        people.size <= 16 -> 340.dp
+        else -> 400.dp
+    }
     Card(
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
@@ -132,7 +147,7 @@ private fun PolyculeCard(settings: LoveSettings) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            stringResource(R.string.poly_title).uppercase(),
+            stringResource(Res.string.poly_title).uppercase(),
             style = LabelCaps,
             color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center,
@@ -143,15 +158,15 @@ private fun PolyculeCard(settings: LoveSettings) {
         BoxWithConstraints(
             Modifier
                 .fillMaxWidth()
-                .height(if (people.size > 4) 280.dp else 230.dp)
+                .height(height)
                 .padding(8.dp),
         ) {
             val density = LocalDensity.current
             val w = constraints.maxWidth.toFloat()
             val h = constraints.maxHeight.toFloat()
-            val node = with(density) { NODE.toPx() }
+            val node = with(density) { nodeSize.toPx() }
             val labelSpace = with(density) { 40.dp.toPx() }
-            val columnWidth = with(density) { LABEL_WIDTH.toPx() }
+            val columnWidth = with(density) { labelWidth.toPx() }
             val cx = w / 2
             val cy = (h - labelSpace) / 2 + node / 4
             val radius = min(w / 2 - columnWidth / 2, (h - labelSpace) / 2 - node / 4).coerceAtLeast(node)
@@ -159,7 +174,7 @@ private fun PolyculeCard(settings: LoveSettings) {
                 val angle = if (people.size == 2) PI * i else -PI / 2 + 2 * PI * i / people.size
                 people[i].id to Offset(cx + radius * cos(angle).toFloat(), cy + radius * sin(angle).toFloat())
             }
-            val stroke = with(density) { 5.dp.toPx() }
+            val stroke = with(density) { (if (crowded) 3.5.dp else 5.dp).toPx() }
             Canvas(Modifier.fillMaxSize()) {
                 settings.relationships.forEach { r ->
                     val points = r.members.mapNotNull { positions[it] }
@@ -175,31 +190,32 @@ private fun PolyculeCard(settings: LoveSettings) {
                 Column(
                     Modifier
                         .offset { IntOffset((pos.x - columnWidth / 2).roundToInt(), (pos.y - node / 2).roundToInt()) }
-                        .width(LABEL_WIDTH),
+                        .width(labelWidth),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
                         Modifier
-                            .size(NODE)
+                            .size(nodeSize)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             Names.initial(p.name).dropLast(1),
-                            style = MaterialTheme.typography.titleLarge,
+                            style = if (crowded) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
                     Text(
                         p.name,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = if (crowded) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 4.dp),
                     )
-                    if (p.pronouns.isNotBlank()) {
+                    // Pronomen nur, solange Platz ist; sie stehen weiter in den Einstellungen
+                    if (p.pronouns.isNotBlank() && !crowded) {
                         Text(
                             p.pronouns,
                             style = MaterialTheme.typography.labelSmall,
@@ -216,10 +232,14 @@ private fun PolyculeCard(settings: LoveSettings) {
 
 private val NODE = 48.dp
 private val LABEL_WIDTH = 88.dp
+private val NODE_SMALL = 34.dp
+private val LABEL_WIDTH_SMALL = 64.dp
+
+/** Ab so vielen Menschen im Bild wird es enger gezeichnet */
+private const val CROWDED = 8
 
 @Composable
 private fun RelationshipCard(settings: LoveSettings, r: Relationship, color: Color, today: LocalDate, onClick: () -> Unit) {
-    val context = LocalContext.current
     val days = LoveMath.together(r.startDate, today).totalDays
     Card(
         shape = RoundedCornerShape(24.dp),
@@ -245,8 +265,8 @@ private fun RelationshipCard(settings: LoveSettings, r: Relationship, color: Col
                 Text(
                     listOfNotNull(
                         r.label.ifBlank { null },
-                        stringResource(r.kind.sinceLong, Texts.mediumDate(r.startDate)),
-                        r.earlier?.let { (k, d) -> stringResource(k.beforeLong, Texts.mediumDate(d)) },
+                        stringResource(r.kind.sinceLong, mediumDate(r.startDate)),
+                        r.earlier?.let { (k, d) -> stringResource(k.beforeLong, mediumDate(d)) },
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -254,9 +274,9 @@ private fun RelationshipCard(settings: LoveSettings, r: Relationship, color: Col
             }
             Text(
                 if (r.startDate.isAfter(today)) {
-                    context.resources.getQuantityString(R.plurals.in_days, days.toInt(), app.sinceus.data.formatNumber(days))
+                    pluralStringResource(Res.plurals.in_days, days.toInt(), formatNumber(days))
                 } else {
-                    Texts.count(context, R.plurals.days, days)
+                    countText(Res.plurals.days, days)
                 },
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,

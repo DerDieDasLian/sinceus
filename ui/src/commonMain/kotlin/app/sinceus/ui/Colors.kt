@@ -3,6 +3,7 @@ package app.sinceus.ui
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -30,8 +31,6 @@ import app.sinceus.ui.res.preset_ocean
 import app.sinceus.ui.res.preset_rose
 import app.sinceus.ui.res.preset_sunset
 import app.sinceus.ui.res.preset_wine
-import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.StringResource
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cbrt
@@ -39,6 +38,8 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 
 /*
  * Farben der App für alle Plattformen: Farbthemen, Standardmotive und die Pride-Farben.
@@ -264,6 +265,10 @@ fun Modifier.rainbow(): Modifier = graphicsLayer { compositingStrategy = Composi
 
 /** Gibt es Farben aus dem Hintergrundbild (Material You)? */
 internal expect fun systemColorsAvailable(): Boolean
+
+/** Farben aus dem Hintergrundbild (Material You), null = gibt es hier nicht */
+@Composable
+internal expect fun systemColorScheme(dark: Boolean): ColorScheme?
 
 /**
  * Farben der Beziehungen in der Übersicht, damit Linien und Karten zusammenpassen.

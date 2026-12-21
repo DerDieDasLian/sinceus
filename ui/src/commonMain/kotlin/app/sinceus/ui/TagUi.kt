@@ -65,15 +65,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.sinceus.R
 import app.sinceus.data.MomentTags
 import app.sinceus.data.TagIcons
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.cancel
+import app.sinceus.ui.res.delete
+import app.sinceus.ui.res.save
+import app.sinceus.ui.res.tag_delete
+import app.sinceus.ui.res.tag_delete_question
+import app.sinceus.ui.res.tag_delete_text
+import app.sinceus.ui.res.tag_edit
+import app.sinceus.ui.res.tag_icon
+import app.sinceus.ui.res.tag_icon_custom
+import app.sinceus.ui.res.tag_icon_custom_hint
+import app.sinceus.ui.res.tag_icon_none
+import app.sinceus.ui.res.tag_name
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Gezeichnete Symbole für Schlagwörter (Issue #121). Die IDs landen in den Einstellungen und
@@ -143,14 +160,17 @@ fun TagChip(
     Surface(
         shape = shape,
         color = if (selected) colors.secondaryContainer else Color.Transparent,
-        border = if (selected) null else BorderStroke(1.dp, colors.outlineVariant),
+        // outline statt outlineVariant: der Rand muss sich mit 3:1 vom Hintergrund abheben
+        border = if (selected) null else BorderStroke(1.dp, colors.outline),
         modifier = Modifier
             .clip(shape)
+            // TalkBack sagt sonst nur "Kontrollkästchen", ohne "aktiviert" oder "nicht aktiviert"
+            .semantics { toggleableState = ToggleableState(selected) }
             .combinedClickable(
                 role = Role.Checkbox,
                 onClick = onClick,
                 onLongClick = onLongClick,
-                onLongClickLabel = stringResource(R.string.tag_edit),
+                onLongClickLabel = stringResource(Res.string.tag_edit),
             ),
     ) {
         Row(
@@ -205,13 +225,13 @@ fun TagEditDialog(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.tag_delete_question, tag)) },
-            text = { Text(stringResource(R.string.tag_delete_text)) },
+            title = { Text(stringResource(Res.string.tag_delete_question, tag)) },
+            text = { Text(stringResource(Res.string.tag_delete_text)) },
             confirmButton = {
-                TextButton(onClick = onDelete) { Text(stringResource(R.string.delete), color = colors.error) }
+                TextButton(onClick = onDelete) { Text(stringResource(Res.string.delete), color = colors.error) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(Res.string.cancel)) }
             },
         )
         return
@@ -219,18 +239,18 @@ fun TagEditDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.tag_edit)) },
+        title = { Text(stringResource(Res.string.tag_edit)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { if (it.length <= MomentTags.MAX_LENGTH) name = it },
-                    label = { Text(stringResource(R.string.tag_name)) },
+                    label = { Text(stringResource(Res.string.tag_name)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text(stringResource(R.string.tag_icon), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(Res.string.tag_icon), style = MaterialTheme.typography.titleSmall)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -238,7 +258,7 @@ fun TagEditDialog(
                     // Erstes Feld: kein Symbol
                     IconChoice(
                         selected = iconId == null && custom.isBlank(),
-                        label = stringResource(R.string.tag_icon_none),
+                        label = stringResource(Res.string.tag_icon_none),
                         onClick = {
                             iconId = null
                             custom = ""
@@ -263,13 +283,13 @@ fun TagEditDialog(
                             if (it.isNotBlank()) iconId = null
                         }
                     },
-                    label = { Text(stringResource(R.string.tag_icon_custom)) },
-                    supportingText = { Text(stringResource(R.string.tag_icon_custom_hint)) },
+                    label = { Text(stringResource(Res.string.tag_icon_custom)) },
+                    supportingText = { Text(stringResource(Res.string.tag_icon_custom_hint)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 TextButton(onClick = { confirmDelete = true }) {
-                    Text(stringResource(R.string.tag_delete), color = colors.error)
+                    Text(stringResource(Res.string.tag_delete), color = colors.error)
                 }
             }
         },
@@ -280,10 +300,10 @@ fun TagEditDialog(
                     val value = TagIcons.cleanCustom(custom) ?: iconId?.let(TagIcons::icon)
                     onSave(name.trim(), value)
                 },
-            ) { Text(stringResource(R.string.save)) }
+            ) { Text(stringResource(Res.string.save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         },
     )
 }
@@ -298,7 +318,11 @@ private fun IconChoice(selected: Boolean, label: String, onClick: () -> Unit, co
             .size(40.dp)
             .clip(CircleShape)
             .background(if (selected) colors.secondaryContainer else Color.Transparent)
-            .border(1.dp, if (selected) colors.secondary else colors.outlineVariant, CircleShape)
+            .border(1.dp, if (selected) colors.secondary else colors.outline, CircleShape)
+            .semantics {
+                this.selected = selected
+                contentDescription = label
+            }
             .clickable(onClickLabel = label, role = Role.RadioButton, onClick = onClick),
     ) {
         content()

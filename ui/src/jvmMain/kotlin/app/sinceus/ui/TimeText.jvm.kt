@@ -9,3 +9,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 actual fun timeText(t: LocalTime): String =
     stringResource(Res.string.time_value, t.hour.toString().padStart(2, '0') + ":" + t.minute.toString().padStart(2, '0'))
+
+@Composable
+actual fun is24Hour(): Boolean = true
