@@ -6,6 +6,7 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 
 ## Next version
 
+- A full counter for special days like a wedding: days, weeks, months and its own special days with notifications, right next to your relationship ([#113](https://github.com/DerDieDasLian/sinceus/issues/113))
 - The Memory widget can switch to another moment more often, every hour or every 3 or 6 hours, set in the widget's own settings ([#112](https://github.com/DerDieDasLian/sinceus/issues/112))
 - Several relationships: each can have its own photo and slideshow, and with "All" every moment shows the color of its relationship ([#124](https://github.com/DerDieDasLian/sinceus/issues/124))
 - Moments tab: your photo softly blurred as the background, floating hearts and cards in relationship colors, all optional ([#122](https://github.com/DerDieDasLian/sinceus/issues/122))

@@ -32,6 +32,11 @@ data class Moment(
     val frames: Map<String, PhotoFrame> = emptyMap(),
     /** Letzter Tag, wenn der Moment mehrere Tage dauert (z. B. ein Urlaub), null = nur ein Tag (Issue #77) */
     val endDate: LocalDate? = null,
+    /**
+     * Voller Zähler wie bei der Beziehung (Issue #113): Tage, Wochen, Monate und eigene besondere
+     * Tage wie 100 Tage, z. B. für eine Hochzeit. Jahrestage kommen weiter über [yearlyReminder].
+     */
+    val counter: Boolean = false,
 ) {
     /** Letzter Tag des Moments; ein Enddatum vor oder am ersten Tag zählt nicht */
     val lastDay: LocalDate get() = endDate?.takeIf { it.isAfter(date) } ?: date
@@ -85,6 +90,8 @@ object MomentCodec {
                 // Nur bei mehreren Tagen; ältere Versionen kennen "end" nicht und zeigen den ersten Tag
                 if (m.isRange) put("end", m.lastDay.toEpochDay())
                 PhotoFrame.encode(m.photos, m.frames)?.let { put("frames", it) }
+                // Nur wenn an; ältere Versionen kennen "counter" nicht und zeigen einen normalen Moment
+                if (m.counter) put("counter", true)
             }
         },
     ).toString()
@@ -111,6 +118,7 @@ object MomentCodec {
                     place = o.optString("place", "").trim(),
                     frames = PhotoFrame.decode(photos, o.optArray("frames")),
                     endDate = decodeEnd(o),
+                    counter = o.optBoolean("counter", false),
                 )
             }.getOrNull()
         }
@@ -190,6 +198,47 @@ object MomentMath {
 
     /** Tage zwischen [m] und [today]: positiv = vergangen, negativ = in der Zukunft. */
     fun daysSince(m: Moment, today: LocalDate): Long = daysBetween(m.date, today)
+}
+
+/**
+ * Momente mit vollem Zähler (Issue #113), z. B. eine Hochzeit: Sie zählen wie die Beziehung und
+ * haben eigene besondere Tage. Die Anlässe tragen den Namen des Moments als [Milestone.title].
+ */
+object CounterMath {
+    /** Momente mit Zähler, die schon begonnen haben, der älteste zuerst */
+    fun counting(moments: List<Moment>, today: LocalDate): List<Moment> =
+        moments.filter { it.counter && !it.date.isAfter(today) }.sortedWith(compareBy({ it.date }, { it.id }))
+
+    /**
+     * Besondere Tage von [m] an [day]. Ganze Jahre nur, wenn der Moment keine jährliche Erinnerung
+     * hat, sonst kämen sie doppelt (als Jahrestag des Moments).
+     */
+    fun milestonesOf(m: Moment, day: LocalDate): List<Milestone> =
+        LoveMath.milestonesOn(m.date, day)
+            .filter { it.kind != MilestoneKind.YEARS || !m.yearlyReminder }
+            .map { it.copy(title = m.title) }
+
+    /** Besondere Tage aller Momente mit Zähler an [day] */
+    fun milestonesOn(moments: List<Moment>, day: LocalDate): List<Milestone> =
+        moments.filter { it.counter }.flatMap { milestonesOf(it, day) }
+
+    /**
+     * Die nächsten besonderen Tage der Momente mit Zähler nach [today] (exklusiv), nach Datum sortiert.
+     * Nur begonnene Zähler: Ein geplanter Moment erscheint vorher schon als geplant.
+     */
+    fun upcoming(moments: List<Moment>, today: LocalDate, count: Int = 4): List<Milestone> =
+        counting(moments, today)
+            .flatMap { m ->
+                LoveMath.upcoming(m.date, today, count + 2)
+                    .filter { it.kind != MilestoneKind.YEARS || !m.yearlyReminder }
+                    .map { it.copy(title = m.title) }
+            }
+            .sortedBy { it.date }
+            .take(count)
+
+    /** Gehört der Anlass zum Zähler eines Moments (statt zur Beziehung)? */
+    fun isCounter(m: Milestone): Boolean =
+        m.title != null && m.kind in listOf(MilestoneKind.YEARS, MilestoneKind.MONTHS, MilestoneKind.DAYS, MilestoneKind.WEEKS)
 }
 
 /** Suche und Filter in der Zeitleiste, erst sinnvoll ab einigen Momenten */

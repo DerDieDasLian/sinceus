@@ -7,11 +7,8 @@ import app.sinceus.R
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Date
 
 /** Alle sprachabhängigen Texte, die aus Zahlen und Daten zusammengesetzt werden. */
@@ -36,7 +33,14 @@ object Texts {
         }
     }
 
-    fun milestoneTitle(context: Context, m: Milestone): String = when (m.kind) {
+    fun milestoneTitle(context: Context, m: Milestone): String = if (CounterMath.isCounter(m)) {
+        // Zähler eines Moments, z. B. „Hochzeit: 100 Tage“ (Issue #113)
+        context.getString(R.string.counter_milestone_title, m.title.orEmpty(), plainTitle(context, m))
+    } else {
+        plainTitle(context, m)
+    }
+
+    private fun plainTitle(context: Context, m: Milestone): String = when (m.kind) {
         MilestoneKind.YEARS -> context.getString(R.string.anniversary_title, formatNumber(m.value))
         MilestoneKind.MONTHS -> count(context, R.plurals.months, m.value)
         MilestoneKind.DAYS -> count(context, R.plurals.days, m.value)
@@ -51,7 +55,13 @@ object Texts {
         MilestoneKind.HALF_LIFE -> context.getString(R.string.half_life_title, m.title.orEmpty())
     }
 
-    fun milestoneMessage(context: Context, m: Milestone): String = when (m.kind) {
+    fun milestoneMessage(context: Context, m: Milestone): String = if (CounterMath.isCounter(m)) {
+        context.getString(R.string.msg_counter, m.title.orEmpty(), plainTitle(context, m))
+    } else {
+        plainMessage(context, m)
+    }
+
+    private fun plainMessage(context: Context, m: Milestone): String = when (m.kind) {
         MilestoneKind.YEARS -> context.getString(
             R.string.msg_anniversary,
             milestoneTitle(context, m),
@@ -79,7 +89,8 @@ object Texts {
         return context.getString(R.string.time_value, DateFormat.getTimeFormat(context).format(date))
     }
 
-    fun longDate(d: LocalDate): String = d.toJavaLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))
+    // Datumsformate liegen im gemeinsamen Teil (DateFormats.kt)
+    fun longDate(d: LocalDate): String = app.sinceus.data.longDate(d)
 
     /**
      * Datum eines Moments: ein Tag wie [longDate], ein Zeitraum als "12. Juli bis 19. Juli 2026"
@@ -90,19 +101,15 @@ object Texts {
     fun dateRange(context: Context, from: LocalDate, to: LocalDate): String {
         if (!to.isAfter(from)) return longDate(from)
         val start = if (from.year == to.year) {
-            val locale = java.util.Locale.getDefault()
-            from.toJavaLocalDate().format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale))
+            dayAndMonth(from)
         } else {
             longDate(from)
         }
         return context.getString(R.string.year_review_range, start, longDate(to))
     }
 
-    fun mediumDate(d: LocalDate): String = d.toJavaLocalDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+    fun mediumDate(d: LocalDate): String = app.sinceus.data.mediumDate(d)
 
     /** Kurzes Datum mit Wochentag, z. B. "Fr., 30. Okt. 2026" oder "Fri, Oct 30, 2026". */
-    fun dateWithWeekday(d: LocalDate): String {
-        val locale = java.util.Locale.getDefault()
-        return d.toJavaLocalDate().format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMMyyyy"), locale))
-    }
+    fun dateWithWeekday(d: LocalDate): String = app.sinceus.data.dateWithWeekday(d)
 }

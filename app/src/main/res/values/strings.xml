@@ -88,6 +88,7 @@
     <string name="share">Share</string>
     <string name="share_text">%1$s have been together for %2$s</string>
     <string name="live_hint">Tap a value to see the total.</string>
+    <string name="live_show_total">Show total</string>
     <string name="your_photo">Your photo</string>
     <string name="editor_hint">Drag with one finger, pinch with two to zoom.</string>
     <string name="other_photo">Other photo</string>
@@ -206,6 +207,10 @@
     <string name="moment_remove_photo">Remove photo</string>
     <string name="moment_remind">Yearly reminder</string>
     <string name="moment_remind_summary">Get a notification on the anniversary</string>
+    <string name="moment_counter">Full counter</string>
+    <string name="moment_counter_summary">Count days, weeks and months like your relationship, with its own special days, for example for a wedding</string>
+    <string name="counter_milestone_title">%1$s: %2$s</string>
+    <string name="msg_counter">%1$s: %2$s today.</string>
     <string name="moment_delete">Delete moment</string>
     <string name="moment_delete_question">Delete this moment?</string>
     <string name="moment_delete_text">The moment and its photos will be removed from this device.</string>
@@ -279,6 +284,15 @@
     <string name="name">Name</string>
     <string name="name_n">Name %1$d</string>
     <string name="add_person">Add person</string>
+    <string name="show_all_people">Show all %1$d people</string>
+    <string name="show_all_relationships">Show all %1$d relationships</string>
+    <string name="show_less">Show less</string>
+    <string name="count_of_max">%1$d of %2$d</string>
+    <string name="people_full">Since Us has room for up to %1$d people</string>
+    <string name="relationships_full">Since Us has room for up to %1$d relationships</string>
+    <string name="in_picture">Show in the picture</string>
+    <string name="in_picture_summary">The picture of your relationships under \"All\". Only changes this phone.</string>
+    <string name="names_more">and %1$d more</string>
     <string name="edit_person">Edit person</string>
     <string name="remove_person">Remove person</string>
     <string name="remove_person_confirm">Tap again to remove</string>
@@ -322,6 +336,7 @@
     <string name="relationship_widget">Show in widget</string>
     <string name="discreet">Discreet mode</string>
     <string name="discreet_summary">Widgets and notifications only show initials</string>
+    <string name="discreet_off">Discreet mode off</string>
     <string name="moment_for">Belongs to</string>
     <plurals name="relationships_count">
         <item quantity="one">%1$s relationship</item>
@@ -528,6 +543,7 @@
     <string name="calendar_select_day">Select day</string>
     <string name="calendar_add_on">Add a moment on %1$s</string>
     <string name="calendar_whole_month">Show whole month</string>
+    <string name="calendar_today">Today</string>
     <string name="widget_countdown_description">Days until your next planned moment</string>
     <string name="widget_countdown_empty">Nothing planned yet</string>
     <string name="widget_countdown_empty_hint">Add a moment in the future</string>
@@ -797,6 +813,8 @@
         <item quantity="other">in %1$s days</item>
     </plurals>
     <string name="recap_end">Here\'s to the next year.</string>
+    <string name="recap_next_page">Next page</string>
+    <string name="recap_previous_page">Previous page</string>
     <!-- Einstellungen neu geordnet, Suche, Beziehungsseite, Einrichtung mit Fernbeziehung und besonderen Tagen -->
     <string name="settings_search">Search settings</string>
     <string name="settings_search_clear">Clear search</string>
