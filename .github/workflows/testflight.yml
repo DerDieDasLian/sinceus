@@ -1,0 +1,103 @@
+name: TestFlight
+
+# Baut die iPhone-App auf einem Mac von GitHub, signiert sie und lädt sie zu TestFlight hoch.
+# Nur von Hand starten (Actions > TestFlight > Run workflow).
+#
+# Braucht diese Secrets (Anleitung: Apple-Schlüssel einrichten):
+#   APPLE_TEAM_ID          Team-ID aus dem Apple-Developer-Konto (10 Zeichen)
+#   APP_STORE_KEY_ID       Schlüssel-ID des App-Store-Connect-API-Schlüssels
+#   APP_STORE_ISSUER_ID    Aussteller-ID (Issuer ID) von derselben Seite
+#   APP_STORE_KEY          Inhalt der .p8-Datei des Schlüssels
+# Der Schlüssel braucht die Rolle "Admin", damit Xcode Zertifikat und Profil selbst anlegen darf.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+      ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+      KEY: ${{ secrets.APP_STORE_KEY }}
+    steps:
+      - name: Secrets prüfen
+        run: |
+          for name in TEAM_ID KEY_ID ISSUER_ID KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret für $name fehlt (siehe Kopf von testflight.yml)"
+              exit 1
+            fi
+          done
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+
+      - name: Xcode-Projekt erzeugen
+        run: |
+          brew install xcodegen
+          cd iosApp && xcodegen generate
+
+      # Gleiche Version wie Android, Build-Nummer zählt mit jedem Lauf hoch
+      - name: Version bestimmen
+        run: |
+          version=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "BUILD=${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "Version $version, Build ${{ github.run_number }}"
+
+      - name: API-Schlüssel ablegen
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/keys/AuthKey.p8"
+          echo "KEY_PATH=$RUNNER_TEMP/keys/AuthKey.p8" >> "$GITHUB_ENV"
+
+      - name: App bauen und signieren
+        run: |
+          cd iosApp
+          xcodebuild -project SinceUs.xcodeproj -scheme SinceUs -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/SinceUs.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" \
+            archive
+
+      - name: Zu TestFlight hochladen
+        run: |
+          cd iosApp
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/SinceUs.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+          echo "Hochgeladen: Version $VERSION ($BUILD). Apple prüft den Build noch einige Minuten, dann erscheint er in TestFlight." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Schlüssel löschen
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

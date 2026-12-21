@@ -1,6 +1,7 @@
 package app.sinceus.screens
 
 import androidx.compose.ui.text.intl.Locale
+import app.sinceus.data.CounterMath
 import app.sinceus.data.Milestone
 import app.sinceus.data.MilestoneKind
 import kotlinx.datetime.LocalDate
@@ -65,7 +66,14 @@ class Texts(private val german: Boolean) {
         else -> if (german) "in ${number(n)} Tagen" else "in ${number(n)} days"
     }
 
-    fun milestone(m: Milestone): String = when (m.kind) {
+    fun milestone(m: Milestone): String = if (CounterMath.isCounter(m)) {
+        // Zähler eines Moments, z. B. „Hochzeit: 100 Tage“ (Issue #113)
+        "${m.title.orEmpty()}: ${plainMilestone(m)}"
+    } else {
+        plainMilestone(m)
+    }
+
+    private fun plainMilestone(m: Milestone): String = when (m.kind) {
         MilestoneKind.YEARS -> if (german) "${number(m.value)}. Jahrestag" else "${number(m.value)}-year anniversary"
         MilestoneKind.MONTHS -> months(m.value)
         MilestoneKind.DAYS -> days(m.value)
