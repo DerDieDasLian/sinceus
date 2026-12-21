@@ -4,12 +4,17 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import app.sinceus.data.BackupCodec
 import app.sinceus.data.BackupReader
+import app.sinceus.data.DEFAULT_FOCUS_Y
 import app.sinceus.data.LoveStore
+import app.sinceus.data.MAX_SLIDES
 import app.sinceus.data.Moment
 import app.sinceus.data.MomentCodec
+import app.sinceus.data.PathListCodec
 import app.sinceus.data.PhotoFrame
+import app.sinceus.data.RelationPhoto
 import app.sinceus.data.StoreKeys
 import app.sinceus.data.ZipReader
+import app.sinceus.data.ZipWriter
 import app.sinceus.data.nowMillis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -73,6 +78,141 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
         }
         // Alte Fotos erst löschen, wenn der Moment gespeichert ist
         oldPhotos.filter { it !in kept }.forEach(::delete)
+    }
+
+    /** Hintergrund statt Foto: altes Foto für alle löschen, Vorlage [index] wählen */
+    suspend fun setPreset(index: Int) {
+        withContext(Dispatchers.IO) { deleteCouplePhotos() }
+        dataStore.edit {
+            it.remove(StoreKeys.photo)
+            it[StoreKeys.preset] = index
+        }
+    }
+
+    /** Kopiert das gewählte Bild (Pfad aus der Fotoauswahl) als Foto für alle in den App-Ordner */
+    suspend fun setPhoto(path: String) {
+        val target = withContext(Dispatchers.IO) {
+            deleteCouplePhotos()
+            // Neuer Dateiname pro Foto, damit der Bild-Cache sicher aktualisiert
+            val file = folder(BackupReader.PHOTOS) / "photo_${nowMillis()}.jpg"
+            runCatching { fs.copy(path.toPath(), file) }.getOrNull() ?: return@withContext null
+            file
+        } ?: return
+        dataStore.edit {
+            it[StoreKeys.photo] = target.toString()
+            // Neues Foto startet mit dem Standard-Ausschnitt
+            it.remove(StoreKeys.focusX)
+            it.remove(StoreKeys.focusY)
+            it.remove(StoreKeys.zoom)
+        }
+    }
+
+    private fun deleteCouplePhotos() {
+        runCatching { fs.list(folder(BackupReader.PHOTOS)).forEach { fs.delete(it, mustExist = false) } }
+    }
+
+    /** Kopiert eine Datei aus der Fotoauswahl in [folderName], null = ging nicht */
+    private fun copyIn(path: String, folderName: String, name: String): String? {
+        val target = folder(folderName) / name
+        return runCatching { fs.copy(path.toPath(), target) }.getOrNull()?.let { target.toString() }
+    }
+
+    /** Foto für alle ([target] null) oder für eine Beziehung */
+    suspend fun setPhotoFor(target: String?, path: String) {
+        if (target == null) return setPhoto(path)
+        val file = withContext(Dispatchers.IO) { copyIn(path, BackupReader.SLIDES, "relation_${nowMillis()}.jpg") } ?: return
+        val old = current().relationPhotos[target]?.path
+        editRelationPhotos { map ->
+            map + (target to (map[target]?.copy(path = file, focusX = 0f, focusY = DEFAULT_FOCUS_Y, zoom = 1f) ?: RelationPhoto(file)))
+        }
+        old?.let(::delete)
+    }
+
+    /** Weitere Fotos für die Diashow, für alle oder für eine Beziehung mit eigenem Foto */
+    suspend fun addSlides(paths: List<String>, target: String?) {
+        val now = current()
+        val have = if (target == null) now.slides.size else (now.relationPhotos[target] ?: return).slides.size
+        val room = MAX_SLIDES - have
+        if (room <= 0 || paths.isEmpty()) return
+        val stamp = nowMillis()
+        val prefix = if (target == null) "slide" else "relation_slide"
+        val added = withContext(Dispatchers.IO) {
+            paths.take(room).mapIndexedNotNull { i, path -> copyIn(path, BackupReader.SLIDES, "${prefix}_${stamp}_$i.jpg") }
+        }
+        if (target == null) {
+            dataStore.edit { prefs ->
+                prefs[StoreKeys.slides] = PathListCodec.encode(PathListCodec.decode(prefs[StoreKeys.slides]) + added)
+            }
+        } else {
+            editRelationPhotos { map ->
+                val r = map[target] ?: return@editRelationPhotos map
+                map + (target to r.copy(slides = (r.slides + added).take(MAX_SLIDES)))
+            }
+        }
+    }
+
+    suspend fun removeSlide(path: String, target: String?) {
+        if (target == null) {
+            dataStore.edit { prefs ->
+                prefs[StoreKeys.slides] = PathListCodec.encode(PathListCodec.decode(prefs[StoreKeys.slides]) - path)
+            }
+        } else {
+            editRelationPhotos { map ->
+                val r = map[target] ?: return@editRelationPhotos map
+                map + (target to r.copy(slides = r.slides - path))
+            }
+        }
+        delete(path)
+    }
+
+    /** Beziehung nutzt wieder das Foto für alle; ihr eigenes Foto und ihre Diashow werden gelöscht */
+    suspend fun removeRelationPhoto(target: String) {
+        val old = current().relationPhotos[target] ?: return
+        editRelationPhotos { it - target }
+        (listOf(old.path) + old.slides).forEach(::delete)
+    }
+
+    /** Entfernt eine Beziehung (nie die letzte); ihre Momente gelten danach für alle */
+    suspend fun deleteRelationship(id: String) {
+        if (current().relationships.size <= 1) return
+        removeRelationPhoto(id)
+        deleteRelationshipData(id)
+    }
+
+    /** Löscht alle Daten und Fotos, danach startet die Einrichtung neu */
+    suspend fun resetAll() {
+        withContext(Dispatchers.IO) {
+            listOf(BackupReader.PHOTOS, BackupReader.SLIDES, BackupReader.MOMENTS).forEach { name ->
+                runCatching { fs.list(folder(name)).forEach { fs.delete(it, mustExist = false) } }
+            }
+        }
+        dataStore.edit { it.clear() }
+    }
+
+    /**
+     * Schreibt alle Daten mit Fotos als Sicherung nach [target]: backup.json plus die Ordner
+     * photos/, slides/ und moments/, genau wie auf Android.
+     */
+    suspend fun exportBackup(target: String) {
+        val s = current()
+        withContext(Dispatchers.IO) {
+            fs.write(target.toPath()) {
+                val zip = ZipWriter { write(it) }
+                zip.add(BackupReader.JSON, BackupCodec.encode(s).encodeToByteArray())
+                val written = mutableSetOf<String>()
+                fun add(folderName: String, path: String?) {
+                    val file = path?.toPath()?.takeIf { fs.exists(it) } ?: return
+                    val name = "$folderName/${file.name}"
+                    if (written.add(name)) zip.add(name, fs.read(file) { readByteArray() })
+                }
+                add(BackupReader.PHOTOS, s.photoPath)
+                s.slides.forEach { add(BackupReader.SLIDES, it) }
+                // Eigene Fotos der Beziehungen liegen bei den Diashow-Fotos
+                s.relationPhotos.values.forEach { r -> (listOf(r.path) + r.slides).forEach { add(BackupReader.SLIDES, it) } }
+                s.moments.forEach { m -> m.photos.forEach { add(BackupReader.MOMENTS, it) } }
+                zip.finish()
+            }
+        }
     }
 
     suspend fun deleteMoment(id: String) {

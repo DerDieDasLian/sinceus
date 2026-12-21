@@ -4,12 +4,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.window.ComposeUIViewController
 import app.sinceus.data.FileSource
 import app.sinceus.data.ZipReader
+import app.sinceus.data.now
+import kotlinx.datetime.LocalDate
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import platform.Foundation.NSBundle
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
+import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSUserDomainMask
 import platform.UIKit.UIViewController
 
@@ -28,12 +32,29 @@ private val data by lazy {
     AppData(documents, VERSION_CODE)
 }
 
+/** Version aus Xcode (MARKETING_VERSION in iosApp/project.yml) */
+private val versionName: String
+    get() = NSBundle.mainBundle.infoDictionary?.get("CFBundleShortVersionString") as? String ?: "?"
+
 /** Die zuletzt gewählte Datei war keine Sicherung von Since Us */
 private val importFailed = mutableStateOf(false)
 
-/** Der Bildschirm der App; [onPickBackup] öffnet in Swift die Dateiauswahl */
-fun MainViewController(onPickBackup: () -> Unit): UIViewController =
-    ComposeUIViewController { SinceUsApp(data, onPickBackup, importFailed.value) }
+/**
+ * Der Bildschirm der App; [onPickBackup] öffnet in Swift die Dateiauswahl,
+ * [onShareFile] bietet eine fertige Datei zum Speichern oder Teilen an.
+ */
+fun MainViewController(onPickBackup: () -> Unit, onShareFile: (String) -> Unit): UIViewController =
+    ComposeUIViewController {
+        SinceUsApp(data, onPickBackup, importFailed.value, versionName, onExportBackup = { exportBackup(onShareFile) })
+    }
+
+/** Schreibt die Sicherung in den Zwischenspeicher und reicht sie an Swift weiter */
+private fun exportBackup(onShareFile: (String) -> Unit) {
+    scope.launch {
+        val path = NSTemporaryDirectory().trimEnd('/') + "/since-us-backup-" + LocalDate.now() + ".zip"
+        if (runCatching { data.exportBackup(path) }.isSuccess) onShareFile(path)
+    }
+}
 
 /**
  * Übernimmt die Sicherung unter [path] in die App und löscht die Datei danach. Ist es keine

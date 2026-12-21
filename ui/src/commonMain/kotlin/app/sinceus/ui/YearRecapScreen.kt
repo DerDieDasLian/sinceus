@@ -43,7 +43,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,12 +73,14 @@ import app.sinceus.ui.res.recap_last_label
 import app.sinceus.ui.res.recap_moments
 import app.sinceus.ui.res.recap_moments_label
 import app.sinceus.ui.res.recap_next_label
+import app.sinceus.ui.res.recap_next_page
 import app.sinceus.ui.res.recap_no_moments
 import app.sinceus.ui.res.recap_page
 import app.sinceus.ui.res.recap_photos
 import app.sinceus.ui.res.recap_photos_label
 import app.sinceus.ui.res.recap_places
 import app.sinceus.ui.res.recap_places_label
+import app.sinceus.ui.res.recap_previous_page
 import app.sinceus.ui.res.recap_tags_label
 import app.sinceus.ui.res.recap_time_label
 import app.sinceus.ui.res.recap_times
@@ -115,6 +121,8 @@ fun YearRecapScreen(settings: LoveSettings, recap: YearRecap, today: LocalDate, 
     val pager = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
     val first = settings.presetIndex.coerceIn(0, Presets.lastIndex)
+    val nextLabel = stringResource(Res.string.recap_next_page)
+    val previousLabel = stringResource(Res.string.recap_previous_page)
 
     Box(
         Modifier
@@ -128,12 +136,26 @@ fun YearRecapScreen(settings: LoveSettings, recap: YearRecap, today: LocalDate, 
                 Modifier
                     .fillMaxSize()
                     .background(preset.brush)
-                    .background(Color.Black.copy(alpha = 0.25f))
+                    // Helle Verläufe brauchen mehr Abdunklung, damit weiße Schrift lesbar bleibt (Kontrast 4,5:1)
+                    .background(Color.Black.copy(alpha = preset.recapShade))
                     // Tippen links geht zurück, rechts weiter, so wie bei Geschichten
                     .tapHalves(
                         onBack = { scope.launch { pager.animateScrollToPage((index - 1).coerceAtLeast(0)) } },
                         onNext = { scope.launch { if (index < pages.lastIndex) pager.animateScrollToPage(index + 1) } },
                     )
+                    // Mit TalkBack gehen Tippgesten nicht, deshalb Blättern auch als Aktion
+                    .semantics {
+                        customActions = listOfNotNull(
+                            CustomAccessibilityAction(nextLabel) {
+                                scope.launch { pager.animateScrollToPage(index + 1) }
+                                true
+                            }.takeIf { index < pages.lastIndex },
+                            CustomAccessibilityAction(previousLabel) {
+                                scope.launch { pager.animateScrollToPage(index - 1) }
+                                true
+                            }.takeIf { index > 0 },
+                        )
+                    }
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .padding(horizontal = 28.dp, vertical = 72.dp),
                 contentAlignment = Alignment.CenterStart,
@@ -181,7 +203,7 @@ fun YearRecapScreen(settings: LoveSettings, recap: YearRecap, today: LocalDate, 
         Text(
             stringResource(Res.string.recap_page, pager.currentPage + 1, pages.size),
             style = MaterialTheme.typography.labelMedium,
-            color = Color.White.copy(alpha = 0.7f),
+            color = Color.White.copy(alpha = 0.9f),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -189,6 +211,10 @@ fun YearRecapScreen(settings: LoveSettings, recap: YearRecap, today: LocalDate, 
         )
     }
 }
+
+/** Abdunklung je nach hellster Farbe des Verlaufs: dunkle Verläufe bleiben fast unverändert, helle werden deutlich dunkler */
+private val Preset.recapShade: Float
+    get() = (0.25f + 0.35f * ((colors.maxOf { it.luminance() } - 0.2f) / 0.6f)).coerceIn(0.25f, 0.6f)
 
 /** Tippen im linken Drittel geht zurück, sonst weiter; Wischen bleibt beim Pager, Knöpfe gehen vor */
 private fun Modifier.tapHalves(onBack: () -> Unit, onNext: () -> Unit): Modifier =
@@ -213,7 +239,7 @@ private fun FadeIn(active: Boolean, content: @Composable () -> Unit) {
 
 @Composable
 private fun Label(text: String) {
-    Text(text.uppercase(), style = LabelCaps, color = Color.White.copy(alpha = 0.8f))
+    Text(text.uppercase(), style = LabelCaps, color = Color.White.copy(alpha = 0.9f))
 }
 
 @Composable
@@ -233,7 +259,7 @@ private fun Line(text: String, strong: Boolean = false) {
         text,
         style = if (strong) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
         fontWeight = if (strong) FontWeight.SemiBold else FontWeight.Normal,
-        color = Color.White.copy(alpha = if (strong) 1f else 0.85f),
+        color = Color.White.copy(alpha = if (strong) 1f else 0.9f),
         modifier = Modifier.padding(top = 10.dp),
     )
 }
@@ -299,7 +325,7 @@ private fun TagsPage(w: YearRecap) {
                     Text(
                         pluralStringResource(Res.plurals.recap_times, count, formatNumber(count.toLong())),
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.White.copy(alpha = 0.8f),
+                        color = Color.White.copy(alpha = 0.9f),
                         modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
                     )
                 }
@@ -383,7 +409,7 @@ private fun MomentLine(label: String, m: Moment) {
             Text(
                 listOfNotNull(momentDateText(m), m.place.trim().ifEmpty { null }).joinToString(" · "),
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.8f),
+                color = Color.White.copy(alpha = 0.9f),
             )
         }
     }
