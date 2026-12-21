@@ -17,3 +17,6 @@ actual fun timeText(t: LocalTime): String {
     val date = Date.from(java.time.LocalDate.now().atTime(t.toJavaLocalTime()).atZone(ZoneId.systemDefault()).toInstant())
     return stringResource(Res.string.time_value, DateFormat.getTimeFormat(context).format(date))
 }
+
+@Composable
+actual fun is24Hour(): Boolean = DateFormat.is24HourFormat(LocalContext.current)

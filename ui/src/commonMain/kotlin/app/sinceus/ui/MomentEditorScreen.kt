@@ -88,6 +88,8 @@ import app.sinceus.ui.res.delete
 import app.sinceus.ui.res.discard
 import app.sinceus.ui.res.moment_add_end
 import app.sinceus.ui.res.moment_add_photo
+import app.sinceus.ui.res.moment_counter
+import app.sinceus.ui.res.moment_counter_summary
 import app.sinceus.ui.res.moment_cover_hint
 import app.sinceus.ui.res.moment_date_from_photo
 import app.sinceus.ui.res.moment_delete
@@ -167,6 +169,8 @@ fun MomentEditorScreen(
     var endDay by rememberSaveable { mutableStateOf(existing?.endDate?.takeIf { existing.isRange }?.toEpochDay()) }
     var note by rememberSaveable { mutableStateOf(existing?.note.orEmpty()) }
     var remind by rememberSaveable { mutableStateOf(existing?.yearlyReminder ?: true) }
+    // Voller Zähler wie bei der Beziehung, z. B. für eine Hochzeit (Issue #113)
+    var counter by rememberSaveable { mutableStateOf(existing?.counter ?: false) }
     var place by rememberSaveable { mutableStateOf(existing?.place.orEmpty()) }
     var tags by rememberSaveable { mutableStateOf(ArrayList(existing?.tags.orEmpty())) }
     // Lange gedrücktes Schlagwort, das gerade bearbeitet wird (Issue #120)
@@ -215,6 +219,7 @@ fun MomentEditorScreen(
         endDay != existing?.endDate?.takeIf { existing.isRange }?.toEpochDay() ||
         note != existing?.note.orEmpty() ||
         remind != (existing?.yearlyReminder ?: true) ||
+        counter != (existing?.counter ?: false) ||
         place != existing?.place.orEmpty() ||
         tags.toList() != existing?.tags.orEmpty() ||
         newTag.isNotBlank() ||
@@ -230,6 +235,7 @@ fun MomentEditorScreen(
             endDate = endDay?.takeIf { it > epochDay }?.let { LocalDate.ofEpochDay(it) },
             note = note.trim(),
             yearlyReminder = remind,
+            counter = counter,
             relationshipId = relationship?.takeIf { id -> relationships.any { it.first == id } },
             // Ein angefangenes Schlagwort ohne Tippen auf Hinzufügen nicht verlieren
             tags = MomentTags.clean(tags + newTag),
@@ -466,6 +472,18 @@ fun MomentEditorScreen(
                 trailingContent = { Switch(checked = remind, onCheckedChange = null) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 modifier = Modifier.toggleable(value = remind, role = Role.Switch) { remind = it },
+            )
+
+            ListItem(
+                headlineContent = { Text(stringResource(Res.string.moment_counter)) },
+                supportingContent = { Text(stringResource(Res.string.moment_counter_summary)) },
+                trailingContent = { Switch(checked = counter, onCheckedChange = null) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                modifier = Modifier.toggleable(value = counter, role = Role.Switch) {
+                    counter = it
+                    // Ein voller Zähler feiert auch die Jahrestage
+                    if (it) remind = true
+                },
             )
 
             Button(

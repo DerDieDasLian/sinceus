@@ -32,20 +32,36 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
-import app.sinceus.R
 import app.sinceus.data.Distance
 import app.sinceus.data.Places
 import app.sinceus.data.utcLabel
+import app.sinceus.ui.res.Res
+import app.sinceus.ui.res.cancel
+import app.sinceus.ui.res.distance_place_country
+import app.sinceus.ui.res.distance_place_country_pick
+import app.sinceus.ui.res.distance_place_country_search
+import app.sinceus.ui.res.distance_place_map
+import app.sinceus.ui.res.distance_place_missing
+import app.sinceus.ui.res.distance_place_name
+import app.sinceus.ui.res.distance_place_own
+import app.sinceus.ui.res.distance_place_zone
+import app.sinceus.ui.res.distance_place_zone_other
+import app.sinceus.ui.res.distance_place_zone_search
+import app.sinceus.ui.res.distance_zone
+import app.sinceus.ui.res.distance_zone_none
+import app.sinceus.ui.res.distance_zone_search
+import app.sinceus.ui.res.save
+import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.offsetAt
-import kotlin.time.Clock
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.stringResource
 
 /** Karte mit allen Zeitzonen auf sinceus.de, für alle, die ihre Zeitzone nicht kennen */
 private fun mapUrl(language: String) =
@@ -56,12 +72,12 @@ private fun mapUrl(language: String) =
  * findet, legt ihn selbst an (Name, Land und Zeitzone). [onPick] bekommt Zeitzone und Ortsnamen,
  * null = gleiche Zeit wie hier.
  */
+@OptIn(ExperimentalResourceApi::class)
 @Composable
-internal fun ZoneDialog(current: String?, currentPlace: String?, onDismiss: () -> Unit, onPick: (String?, String) -> Unit) {
-    val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
+fun ZoneDialog(current: String?, currentPlace: String?, onDismiss: () -> Unit, onPick: (String?, String) -> Unit) {
+    val language = Locale.current.language
     var places by remember { mutableStateOf<List<Places.Place>?>(null) }
-    LaunchedEffect(Unit) { places = Places.load(context) }
+    LaunchedEffect(Unit) { places = Places.load { Res.readBytes("files/cities.txt").decodeToString() } }
     var query by remember { mutableStateOf("") }
     var own by remember { mutableStateOf(false) }
     val now = remember { Clock.System.now() }
@@ -83,13 +99,13 @@ internal fun ZoneDialog(current: String?, currentPlace: String?, onDismiss: () -
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.distance_zone)) },
+        title = { Text(stringResource(Res.string.distance_zone)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     query,
                     { query = it },
-                    placeholder = { Text(stringResource(R.string.distance_zone_search)) },
+                    placeholder = { Text(stringResource(Res.string.distance_zone_search)) },
                     leadingIcon = { Icon(Icons.Rounded.Search, null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -99,7 +115,7 @@ internal fun ZoneDialog(current: String?, currentPlace: String?, onDismiss: () -
                     if (query.isBlank()) {
                         item {
                             ListItem(
-                                headlineContent = { Text(stringResource(R.string.distance_zone_none)) },
+                                headlineContent = { Text(stringResource(Res.string.distance_zone_none)) },
                                 trailingContent = { RadioButton(selected = current == null, onClick = { onPick(null, "") }) },
                                 colors = clear,
                                 modifier = Modifier.clickable { onPick(null, "") },
@@ -122,7 +138,7 @@ internal fun ZoneDialog(current: String?, currentPlace: String?, onDismiss: () -
                         ListItem(
                             headlineContent = { Text(hit.shown) },
                             supportingContent = {
-                                Text(Places.countryName(p.country, locale) + " · " + Distance.utcLabel(TimeZone.of(p.zone), now))
+                                Text(Places.countryName(p.country, language) + " · " + Distance.utcLabel(TimeZone.of(p.zone), now))
                             },
                             colors = clear,
                             modifier = Modifier.clickable { onPick(p.zone, hit.shown) },
@@ -133,7 +149,7 @@ internal fun ZoneDialog(current: String?, currentPlace: String?, onDismiss: () -
                             ListItem(
                                 headlineContent = {
                                     Text(
-                                        stringResource(if (query.isBlank()) R.string.distance_place_own else R.string.distance_place_missing),
+                                        stringResource(if (query.isBlank()) Res.string.distance_place_own else Res.string.distance_place_missing),
                                         color = MaterialTheme.colorScheme.primary,
                                     )
                                 },
@@ -147,15 +163,15 @@ internal fun ZoneDialog(current: String?, currentPlace: String?, onDismiss: () -
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 
 /** Eigener Ort: Name eingeben, Land wählen, und bei Ländern mit mehreren Zeitzonen die passende */
 @Composable
 private fun OwnPlaceDialog(initialName: String, places: List<Places.Place>, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
-    val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
+    val language = Locale.current.language
+    val uriHandler = LocalUriHandler.current
     var name by remember { mutableStateOf(initialName) }
     var country by remember { mutableStateOf<String?>(null) }
     var zone by remember { mutableStateOf<String?>(null) }
@@ -187,21 +203,21 @@ private fun OwnPlaceDialog(initialName: String, places: List<Places.Place>, onDi
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.distance_place_own)) },
+        title = { Text(stringResource(Res.string.distance_place_own)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     name,
                     { name = it.take(40) },
-                    label = { Text(stringResource(R.string.distance_place_name)) },
+                    label = { Text(stringResource(Res.string.distance_place_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.distance_place_country)) },
+                    headlineContent = { Text(stringResource(Res.string.distance_place_country)) },
                     supportingContent = {
                         Text(
-                            country?.let { Places.countryName(it, locale) } ?: stringResource(R.string.distance_place_country_pick),
+                            country?.let { Places.countryName(it, language) } ?: stringResource(Res.string.distance_place_country_pick),
                             color = MaterialTheme.colorScheme.primary,
                         )
                     },
@@ -212,13 +228,13 @@ private fun OwnPlaceDialog(initialName: String, places: List<Places.Place>, onDi
                 if (chosen != null && zones.none { it.zone == chosen }) {
                     // Frei gewählte Zeitzone, die nicht zum Land gehört
                     Text(
-                        stringResource(R.string.distance_place_zone) + ": " + Distance.utcLabel(TimeZone.of(chosen), now) +
+                        stringResource(Res.string.distance_place_zone) + ": " + Distance.utcLabel(TimeZone.of(chosen), now) +
                             " (" + Distance.cityName(chosen) + ")",
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 } else if (zones.size > 1) {
-                    Text(stringResource(R.string.distance_place_zone), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(Res.string.distance_place_zone), style = MaterialTheme.typography.titleSmall)
                     LazyColumn(Modifier.heightIn(max = 220.dp)) {
                         items(zones, key = { it.zone }) { z ->
                             ListItem(
@@ -232,20 +248,20 @@ private fun OwnPlaceDialog(initialName: String, places: List<Places.Place>, onDi
                     }
                 } else if (zones.size == 1) {
                     Text(
-                        stringResource(R.string.distance_place_zone) + ": " + Distance.utcLabel(TimeZone.of(zones[0].zone), now),
+                        stringResource(Res.string.distance_place_zone) + ": " + Distance.utcLabel(TimeZone.of(zones[0].zone), now),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
                 if (country != null) {
                     TextButton(onClick = { pickAnyZone = true }) {
-                        Text(stringResource(R.string.distance_place_zone_other))
+                        Text(stringResource(Res.string.distance_place_zone_other))
                     }
                 }
                 Box(Modifier.fillMaxWidth()) {
-                    TextButton(onClick = { Feedback.openWeb(context, mapUrl(locale.language)) }) {
+                    TextButton(onClick = { uriHandler.openUri(mapUrl(language)) }) {
                         Icon(Icons.Rounded.Map, null)
-                        Text(stringResource(R.string.distance_place_map), Modifier.padding(start = 8.dp))
+                        Text(stringResource(Res.string.distance_place_map), Modifier.padding(start = 8.dp))
                     }
                 }
             }
@@ -255,9 +271,9 @@ private fun OwnPlaceDialog(initialName: String, places: List<Places.Place>, onDi
             TextButton(
                 enabled = name.isNotBlank() && z != null,
                 onClick = { if (z != null) onSave(z, name.trim()) },
-            ) { Text(stringResource(R.string.save)) }
+            ) { Text(stringResource(Res.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 
@@ -283,13 +299,13 @@ private fun AnyZoneDialog(places: List<Places.Place>, current: String?, onDismis
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.distance_place_zone_other)) },
+        title = { Text(stringResource(Res.string.distance_place_zone_other)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     query,
                     { query = it },
-                    placeholder = { Text(stringResource(R.string.distance_place_zone_search)) },
+                    placeholder = { Text(stringResource(Res.string.distance_place_zone_search)) },
                     leadingIcon = { Icon(Icons.Rounded.Search, null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -308,15 +324,15 @@ private fun AnyZoneDialog(places: List<Places.Place>, current: String?, onDismis
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 
 /** Länderauswahl mit Suchfeld, Namen in der Sprache der App */
 @Composable
 private fun CountryDialog(places: List<Places.Place>, onDismiss: () -> Unit, onPick: (String) -> Unit) {
-    val locale = LocalConfiguration.current.locales[0]
-    val countries = remember(locale) { Places.countries(places, locale).map { it to Places.countryName(it, locale) } }
+    val language = Locale.current.language
+    val countries = remember(language) { Places.countries(places, language).map { it to Places.countryName(it, language) } }
     var query by remember { mutableStateOf("") }
     val shown = remember(query, countries) {
         val q = Places.fold(query)
@@ -324,13 +340,13 @@ private fun CountryDialog(places: List<Places.Place>, onDismiss: () -> Unit, onP
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.distance_place_country_pick)) },
+        title = { Text(stringResource(Res.string.distance_place_country_pick)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     query,
                     { query = it },
-                    placeholder = { Text(stringResource(R.string.distance_place_country_search)) },
+                    placeholder = { Text(stringResource(Res.string.distance_place_country_search)) },
                     leadingIcon = { Icon(Icons.Rounded.Search, null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -347,6 +363,6 @@ private fun CountryDialog(places: List<Places.Place>, onDismiss: () -> Unit, onP
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }

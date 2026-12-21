@@ -78,7 +78,9 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -114,6 +116,7 @@ import app.sinceus.ui.res.calendar_empty_day
 import app.sinceus.ui.res.calendar_next
 import app.sinceus.ui.res.calendar_previous
 import app.sinceus.ui.res.calendar_select_day
+import app.sinceus.ui.res.calendar_today
 import app.sinceus.ui.res.calendar_whole_month
 import app.sinceus.ui.res.days_ago
 import app.sinceus.ui.res.in_days
@@ -622,6 +625,7 @@ private fun CalendarView(
     val listed = if (selected != null) byDay[selected].orEmpty() else inMonth
     val listedAnniversaries = if (selected != null) anniversaries.filter { it.date == selected } else anniversaries
     val selectLabel = stringResource(Res.string.calendar_select_day)
+    val todayLabel = stringResource(Res.string.calendar_today)
     val colors = MaterialTheme.colorScheme
 
     Card(
@@ -676,6 +680,17 @@ private fun CalendarView(
                                 val saved = byDay[day].orEmpty()
                                 val filled = saved.isNotEmpty()
                                 val isSelected = day == selected
+                                // TalkBack liest Datum, Anzahl der Momente und "heute" statt nur der Zahl
+                                val momentCount = saved.count { it is TimelineEntry.Saved }
+                                val dayDescription = listOfNotNull(
+                                    longDate(day),
+                                    if (momentCount > 0) {
+                                        pluralStringResource(Res.plurals.moments_count, momentCount, formatNumber(momentCount.toLong()))
+                                    } else {
+                                        null
+                                    },
+                                    if (day == today) todayLabel else null,
+                                ).joinToString(", ")
                                 Box(
                                     Modifier
                                         .size(40.dp)
@@ -694,11 +709,16 @@ private fun CalendarView(
                                                 else -> Modifier
                                             },
                                         )
+                                        .semantics {
+                                            contentDescription = dayDescription
+                                            this.selected = isSelected
+                                        }
                                         .clickable(onClickLabel = selectLabel) { onSelect(if (isSelected) null else day) },
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
                                         day.day.toString(),
+                                        modifier = Modifier.clearAndSetSemantics { },
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = if (filled || day == today || isSelected) FontWeight.Bold else FontWeight.Normal,
                                         color = when {
