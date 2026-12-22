@@ -72,6 +72,8 @@ fun SinceUsApp(
     /** Automatische Sicherung: Stand (null = aus) und Schalter, onAutoBackup null = gibt es hier nicht */
     autoBackup: AutoBackupInfo? = null,
     onAutoBackup: ((Boolean) -> Unit)? = null,
+    /** Geschütztes Fotobuch oder geschützte Sicherung öffnen, null = gibt es hier nicht */
+    onOpenLocked: (() -> Unit)? = null,
 ) {
     val texts = remember { Texts.current() }
     val settings by data.settings.collectAsState(null)
@@ -161,6 +163,7 @@ fun SinceUsApp(
                             testNotification = true,
                             appLock = onAppLock != null,
                             autoBackup = onAutoBackup != null,
+                            lockedFiles = onOpenLocked != null,
                             fontLabel = if (fontsBundled) FontCatalog.find(s.font).label() else null,
                             fontPage = { onClose ->
                                 FontsPage(s.font, onSelect = { id -> scope.launch { data.setFont(id) } }, onClose = onClose)
@@ -215,6 +218,7 @@ fun SinceUsApp(
                         onAppLock = { on -> onAppLock?.invoke(on) },
                         autoBackup = autoBackup,
                         onAutoBackup = { on -> onAutoBackup?.invoke(on) },
+                        onOpenLocked = { onOpenLocked?.invoke() },
                     )
                 } else if (id != null) {
                     MomentEditorScreen(
