@@ -41,3 +41,12 @@ fun sideColumnFromInsets(): SideColumn? {
         else -> null
     }
 }
+
+/**
+ * Dürfen Karten und Momente auf breiten Bildschirmen in zwei Spalten stehen? Bisher nur auf
+ * dem iPhone (iPhone Duo aufgeklappt, iPad, Mac), Android bleibt einspaltig.
+ */
+val LocalTwoColumns = staticCompositionLocalOf { false }
+
+/** Ab dieser Breite stehen Karten und Momente in zwei Spalten */
+val TwoColumnWidth = 600.dp

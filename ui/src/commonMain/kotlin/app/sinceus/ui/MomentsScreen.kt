@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -78,6 +79,8 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -303,6 +306,10 @@ fun MomentsScreen(
             )
         }
         if (settings.momentsHearts) FloatingHearts(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+        // Auf breiten Bildschirmen (iPhone Duo aufgeklappt) stehen die Momente in zwei Spalten
+        val twoColumns = LocalTwoColumns.current
+        val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+        val columns = if (twoColumns && windowWidth >= TwoColumnWidth) 2 else 1
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = top),
@@ -532,7 +539,26 @@ fun MomentsScreen(
                 }
             }
 
-            if (showTimeline) {
+            if (showTimeline && columns > 1) {
+                // Breiter Bildschirm: je zwei Momente nebeneinander, ohne verbindende Linie
+                items(timeline.chunked(columns), contentType = { "row" }) { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        row.forEach { entry ->
+                            Box(Modifier.weight(1f)) {
+                                TimelineItem(
+                                    entry = entry,
+                                    today = today,
+                                    isFirst = true,
+                                    isLast = true,
+                                    onClick = (entry as? TimelineEntry.Saved)?.let { { onOpen(it.moment) } },
+                                    relative = relativeText(entry, today),
+                                )
+                            }
+                        }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            } else if (showTimeline) {
                 itemsIndexed(timeline, contentType = { _, entry -> entry::class }) { index, entry ->
                     TimelineItem(
                         entry = entry,

@@ -42,6 +42,7 @@ import app.sinceus.ui.FontCatalog
 import app.sinceus.ui.FontsPage
 import app.sinceus.ui.HomeScreen
 import app.sinceus.ui.LocalSideColumn
+import app.sinceus.ui.LocalTwoColumns
 import app.sinceus.ui.MomentEditorScreen
 import app.sinceus.ui.OnboardingScreen
 import app.sinceus.ui.PhotoEditorScreen
@@ -299,7 +300,7 @@ private fun BoxScope.ImportFailedNote(texts: Texts) {
 @Composable
 private fun Screen(content: @Composable () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        CompositionLocalProvider(LocalSideColumn provides sideColumnFromInsets()) { content() }
+        CompositionLocalProvider(LocalSideColumn provides sideColumnFromInsets(), LocalTwoColumns provides true) { content() }
     }
 }
 
