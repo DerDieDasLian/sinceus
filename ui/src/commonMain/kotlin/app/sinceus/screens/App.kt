@@ -5,10 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
@@ -43,6 +41,7 @@ import app.sinceus.ui.FontsPage
 import app.sinceus.ui.HomeScreen
 import app.sinceus.ui.LocalSideColumn
 import app.sinceus.ui.LocalTwoColumns
+import app.sinceus.ui.besideColumn
 import app.sinceus.ui.MomentEditorScreen
 import app.sinceus.ui.OnboardingScreen
 import app.sinceus.ui.PhotoEditorScreen
@@ -300,7 +299,7 @@ private fun BoxScope.ImportFailedNote(texts: Texts) {
 @Composable
 private fun Screen(content: @Composable () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        CompositionLocalProvider(LocalSideColumn provides sideColumnFromInsets(), LocalTwoColumns provides true) { content() }
+        CompositionLocalProvider(LocalSideColumn provides (sideColumnFromInsets() ?: LocalSideColumn.current), LocalTwoColumns provides true) { content() }
     }
 }
 
@@ -313,7 +312,7 @@ private fun Beside(narrow: Boolean = false, content: @Composable () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            .besideColumn(),
         contentAlignment = Alignment.TopCenter,
     ) {
         Box(if (narrow) Modifier.widthIn(max = ReadableWidth).fillMaxSize() else Modifier.fillMaxSize()) { content() }
