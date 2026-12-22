@@ -45,6 +45,8 @@ import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSUserDefaults
 import platform.LocalAuthentication.LAContext
 import platform.LocalAuthentication.LAPolicyDeviceOwnerAuthentication
+import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationState
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 
@@ -93,8 +95,10 @@ internal object AppLock {
             locked.value = true
             autoPrompted = false
         }
-        // Wer abbricht, kann über den Knopf erneut entsperren, ohne dass sofort wieder gefragt wird
-        if (locked.value && !autoPrompted) {
+        // Wer abbricht, kann über den Knopf erneut entsperren, ohne dass sofort wieder gefragt wird.
+        // Noch nicht ganz vorne (Start): dann fragt erst der nächste Aufruf, sonst lehnt das System ab
+        val active = UIApplication.sharedApplication.applicationState == UIApplicationState.UIApplicationStateActive
+        if (locked.value && !autoPrompted && active) {
             autoPrompted = true
             unlock()
         }

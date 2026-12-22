@@ -66,7 +66,11 @@ struct ContentView: View {
                     BackupFiles.importBackup(from: url)
                 }
             }
-            .onAppear { BackupFiles.openSaved() }
+            .onAppear {
+                BackupFiles.openSaved()
+                // Beim Start ändert sich scenePhase nicht unbedingt, darum hier einmal melden
+                MainViewControllerKt.appDidReturn()
+            }
     }
 }
 
