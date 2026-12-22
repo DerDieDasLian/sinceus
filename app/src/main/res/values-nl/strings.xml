@@ -123,7 +123,6 @@
     <string name="licenses_libraries">Gebruikte bibliotheken</string>
     <string name="licenses_show_text">Apache License 2.0 tonen</string>
     <string name="licenses_hide_text">Licentietekst verbergen</string>
-    <string name="version_value">%1$s (%2$s)</string>
     <plurals name="years">
         <item quantity="one">%s jaar</item>
         <item quantity="other">%s jaar</item>

@@ -118,7 +118,6 @@
     <string name="licenses_libraries">Используемые библиотеки</string>
     <string name="licenses_show_text">Показать лицензию Apache 2.0</string>
     <string name="licenses_hide_text">Скрыть текст лицензии</string>
-    <string name="version_value">%1$s (%2$s)</string>
     <plurals name="years">
         <item quantity="one">%s год</item>
         <item quantity="few">%s года</item>

@@ -116,7 +116,6 @@
     <string name="licenses_libraries">Librerie utilizzate</string>
     <string name="licenses_show_text">Mostra Apache License 2.0</string>
     <string name="licenses_hide_text">Nascondi testo della licenza</string>
-    <string name="version_value">%1$s (%2$s)</string>
     <plurals name="years">
         <item quantity="one">%s anno</item>
         <item quantity="many">%s anni</item>
