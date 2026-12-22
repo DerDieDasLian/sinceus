@@ -25,7 +25,7 @@ Counts how long you have been together and reminds you of every special day.
 
 <a href="#download"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-download-dark.png"><img src=".github/readme/btn-download-light.png" width="150" alt="Download"></picture></a>&nbsp;&nbsp;<a href="#support-the-project"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-support-dark.png"><img src=".github/readme/btn-support-light.png" width="222" alt="Support the project"></picture></a>
 
-<sub>Available on <a href="https://f-droid.org/packages/app.sinceus/">F-Droid</a> · <a href="https://play.google.com/apps/testing/app.sinceus">Google Play</a> (open test) · <a href="https://github.com/DerDieDasLian/sinceus/releases/latest">GitHub</a></sub>
+<sub>Available on <a href="https://f-droid.org/packages/app.sinceus/">F-Droid</a> · <a href="https://play.google.com/store/apps/details?id=app.sinceus">Google Play</a> · <a href="https://github.com/DerDieDasLian/sinceus/releases/latest">GitHub</a></sub>
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="200" alt="Overview">
@@ -106,19 +106,14 @@ The money is held by the nonprofit Open Source Europe. Working time is not paid 
 <p align="center">
 <a href="https://github.com/DerDieDasLian/sinceus/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-github-dark.png"><img src=".github/readme/dl-github-light.png" width="270" alt="GitHub: updates right in the app, also works with Obtainium. Latest release"></picture></a>
 <a href="https://f-droid.org/packages/app.sinceus/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-fdroid-dark.png"><img src=".github/readme/dl-fdroid-light.png" width="270" alt="F-Droid: built from source by F-Droid, no internet access. Get it on F-Droid"></picture></a>
-<a href="https://play.google.com/apps/testing/app.sinceus"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-play-dark.png"><img src=".github/readme/dl-play-light.png" width="270" alt="Google Play: open test, anyone can join. Official launch planned for January 1, 2027, around 1 to 2 pm CET. Join the test"></picture></a>
+<a href="https://play.google.com/store/apps/details?id=app.sinceus"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-play-dark.png"><img src=".github/readme/dl-play-light.png" width="270" alt="Google Play: updates through the Play Store, no internet access. Get it on Google Play"></picture></a>
 </p>
 
 The GitHub version checks for a new release once a day, notifies you and installs it with one tap (can be turned off). It also works with [Obtainium](https://github.com/ImranR98/Obtainium). The three versions are signed differently, so switching between them requires uninstalling first.
 
 ### Google Play
 
-Since Us is in an open test on Google Play, and anyone can join:
-
-1. [Join the test](https://play.google.com/apps/testing/app.sinceus) with the Google account you use on your phone.
-2. Install Since Us from the [store page](https://play.google.com/store/apps/details?id=app.sinceus). Until the official launch, it doesn't show up in the Play Store search yet.
-
-The official launch on Google Play is planned for January 1, 2027, around 1 to 2 pm CET. Thank you to everyone who helped with the closed test!
+Since Us is available on [Google Play](https://play.google.com/store/apps/details?id=app.sinceus). Thank you to everyone who helped with the closed and open test!
 
 **iPhone:** the iPhone version is in an open test, and anyone can [join through TestFlight](https://testflight.apple.com/join/8ZsZjYTb) ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)). Install the free TestFlight app from the App Store first, then open the link on your iPhone. You can import a backup from the Android app under Settings > Backup. Widgets, app lock and automatic backups are not there yet. I don't own an iPhone, so please report every bug or difference to the Android app through TestFlight or here on GitHub. If you'd like to help with the Apple developer fee (99 euros a year), you can [support Since Us on Open Collective](https://opencollective.com/sinceus).
 

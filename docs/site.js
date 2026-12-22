@@ -31,27 +31,6 @@
       });
     });
   }
-  // Countdown bis zum Start auf Google Play, verschwindet danach von selbst
-  var cd = document.querySelector(".countdown[data-target]");
-  if (cd) {
-    var target = new Date(cd.getAttribute("data-target")).getTime();
-    var out = cd.querySelector(".cd-time");
-    var de = root.lang === "de";
-    var tick = function () {
-      var left = Math.floor((target - Date.now()) / 60000);
-      if (left <= 0) { cd.remove(); return; }
-      var d = Math.floor(left / 1440), h = Math.floor(left / 60) % 24, m = left % 60;
-      var parts = [];
-      if (d) parts.push(d + (de ? (d === 1 ? " Tag" : " Tagen") : (d === 1 ? " day" : " days")));
-      if (d || h) parts.push(h + (de ? " Std." : " h"));
-      parts.push(m + (de ? " Min." : " min"));
-      out.textContent = parts.join(" ");
-      cd.hidden = false;
-    };
-    tick();
-    setInterval(tick, 20000);
-  }
-
   // Schnee im Winter: leise fallende, gezeichnete Flocken. Ohne Bewegungswunsch nur die Schneekappen.
   if (root.classList.contains("winter") && !calm && window.HTMLCanvasElement) {
     var canvas = document.createElement("canvas");
