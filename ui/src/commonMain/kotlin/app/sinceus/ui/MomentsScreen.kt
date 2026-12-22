@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -79,8 +80,6 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -291,7 +290,7 @@ fun MomentsScreen(
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val showTimeline = !(calendar && moments.isNotEmpty())
     // Hintergrund (Issue #122): einfarbig wie bisher oder euer Foto verschwommen, dazu wahlweise Herzen
-    Box(
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
@@ -308,8 +307,7 @@ fun MomentsScreen(
         if (settings.momentsHearts) FloatingHearts(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
         // Auf breiten Bildschirmen (iPhone Duo aufgeklappt) stehen die Momente in zwei Spalten
         val twoColumns = LocalTwoColumns.current
-        val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
-        val columns = if (twoColumns && windowWidth >= TwoColumnWidth) 2 else 1
+        val columns = if (twoColumns && maxWidth >= TwoColumnWidth) 2 else 1
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = top),
