@@ -2,7 +2,7 @@
 
 What is planned for Since Us. This list is a plan, not a promise, and it changes when new ideas come in. Why some ideas won't be added is explained in [SCOPE.md](SCOPE.md).
 
-*Last updated: December 18, 2026*
+*Last updated: December 22, 2026*
 
 ## Next version
 
@@ -17,7 +17,7 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 - More languages once they are (almost) complete on [Weblate](https://hosted.weblate.org/engage/since-us/): French is in progress
 - More reliable home screen widgets
 - Room for more people and relationships: up to 40 people and 50 relationships instead of 8 and 12. Long lists fold away, the home screen shortens long name lists, the polycule picture grows with you, sorts itself so fewer lines cross, and you can hide people from it ([#180](https://github.com/DerDieDasLian/sinceus/issues/180))
-- An iOS version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)): work has started, the first test version via TestFlight should be ready around December 16, 2026. Testers with an iPhone are needed, because I don't own one. The first step moves calculations and storage into code that runs on Android and iPhone alike. A first iPhone preview opens a backup from the Android app and shows the counter, upcoming special days and your moments, without editing yet. The Apple developer fee is covered by voluntary support on [Open Collective](https://opencollective.com/sinceus). It starts with the same folder sync. Because iPhones have only a few folder sync apps, the iPhone version may later need the internet to sync with your own server ([why](SCOPE.md#an-honest-note-about-the-iphone-version)). The Android app stays offline
+- An iOS version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)): the first test version is out, and anyone can [join the open test through TestFlight](https://testflight.apple.com/join/8ZsZjYTb). Testers with an iPhone are needed, because I don't own one. Still missing on iPhone: widgets, app lock and automatic backups. After the test, the app comes to the App Store. The Apple developer fee is covered by voluntary support on [Open Collective](https://opencollective.com/sinceus). It starts with the same folder sync. Because iPhones have only a few folder sync apps, the iPhone version may later need the internet to sync with your own server ([why](SCOPE.md#an-honest-note-about-the-iphone-version)). The Android app stays offline
 
 ## Maybe, one day
 
