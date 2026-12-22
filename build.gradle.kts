@@ -6,3 +6,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
     id("org.jetbrains.compose") version "1.11.1" apply false
 }
+
+// Sprachen, die in die App kommen (Android und iPhone). Übersetzungen aus Weblate liegen schon
+// vorher im Repo, eine neue Sprache wird hier erst eingetragen, wenn sie fast vollständig ist.
+// Die Sprachauswahl in der App und in den Android-Einstellungen richtet sich nach dieser Liste,
+// und nur diese Sprachen kommen in die gemeinsamen Texte (ui), sonst mischen sich Sprachen.
+extra["appLanguages"] = listOf("be", "de", "en", "es", "it", "ja", "nl", "ru", "zh-CN")

@@ -11,10 +11,9 @@ val releaseKeystore = rootProject.file("keystore.properties").takeIf { it.exists
     Properties().apply { file.inputStream().use { load(it) } }
 }
 
-// Sprachen, die in die App kommen. Übersetzungen aus Weblate liegen schon vorher im Repo,
-// eine neue Sprache wird hier erst eingetragen, wenn sie fast vollständig ist.
-// Die Sprachauswahl in der App und in den Android-Einstellungen richtet sich nach dieser Liste.
-val appLanguages = listOf("be", "de", "en", "es", "it", "ja", "nl", "ru", "zh-CN")
+// Sprachen, die in die App kommen: Liste steht in build.gradle.kts im Hauptordner
+@Suppress("UNCHECKED_CAST")
+val appLanguages = rootProject.extra["appLanguages"] as List<String>
 
 // Wie weit jede Sprache übersetzt ist, in ganzen Prozent (abgerundet, 100 nur wenn wirklich alles da ist).
 // Gezählt werden alle übersetzbaren Texte aus main und github, die Sprachauswahl zeigt den Wert an.
@@ -109,6 +108,19 @@ android {
             versionNameSuffix = "-test"
             matchingFallbacks += "release"
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
+
+    // Dateien aus Bibliotheken, die die App nicht braucht (macht die APK etwas kleiner)
+    packaging {
+        resources {
+            // Fehlermeldungen der Zertifikatsprüfung von Bouncy Castle, die App nutzt nur Argon2id
+            excludes += "org/bouncycastle/x509/CertPathReviewerMessages*.properties"
+            // Die gleiche Apache-Lizenz von jeder AndroidX-Bibliothek. Der Text steht einmal in
+            // res/raw/apache_license_2_0.txt und in der App unter Lizenzen.
+            excludes += "META-INF/androidx/**/LICENSE.txt"
+            // Nur für den Debugger von Kotlin-Coroutines
+            excludes += "DebugProbesKt.bin"
         }
     }
 
