@@ -49,7 +49,7 @@ Every feature, fix and reply here comes from one person who really cares about t
 
 <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/why-dark.png"><img src=".github/readme/why-light.png" width="880" alt="Why Since Us: poly friendly, queer at its core, private by design (no account, no server, no tracking), free forever (no ads, no subscription, no premium version), open source under the GPL, and available in nine languages with more on the way."></picture>
 
-**A promise, and an honest note:** Since Us on Android has no internet access in the F-Droid and Google Play versions (the GitHub version only checks for updates), and that will stay that way. The planned iPhone version may need the internet to sync with storage you run yourself, encrypted and only if you turn it on, because folder sync is hard on iPhones. More in [SCOPE.md](SCOPE.md#an-honest-note-about-the-iphone-version).
+**A promise, and an honest note:** Since Us on Android has no internet access in the F-Droid and Google Play versions (the GitHub version only checks for updates), and that will stay that way. The iPhone version may need the internet to sync with storage you run yourself, encrypted and only if you turn it on, because folder sync is hard on iPhones. More in [SCOPE.md](SCOPE.md#an-honest-note-about-the-iphone-version).
 
 ## Support the project
 
@@ -120,7 +120,7 @@ Since Us is in an open test on Google Play, and anyone can join:
 
 The official launch on Google Play is planned for January 1, 2027, around 1 to 2 pm CET. Thank you to everyone who helped with the closed test!
 
-**iPhone:** an iPhone version is in the works ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)). The first test version via TestFlight should be ready around December 16, 2026. I don't own an iPhone, so once it's live I'll need iPhone users to test it and report every bug or difference to the Android app. If you'd like to help with the Apple developer fee (99 euros a year), you can [support Since Us on Open Collective](https://opencollective.com/sinceus).
+**iPhone:** the iPhone version is in an open test, and anyone can [join through TestFlight](https://testflight.apple.com/join/8ZsZjYTb) ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)). Install the free TestFlight app from the App Store first, then open the link on your iPhone. You can import a backup from the Android app under Settings > Backup. Widgets, app lock and automatic backups are not there yet. I don't own an iPhone, so please report every bug or difference to the Android app through TestFlight or here on GitHub. If you'd like to help with the Apple developer fee (99 euros a year), you can [support Since Us on Open Collective](https://opencollective.com/sinceus).
 
 Tip: if notifications arrive late, set *Settings → Apps → Since Us → Battery* to "Unrestricted".
 
