@@ -2,4 +2,4 @@
 • New: room for up to 40 people and 50 relationships. Long lists fold away, and you can hide people from the picture under "All".
 • New: the Memory widget can show a different moment more often, up to every hour (long-press it).
 • More contrast and clearer TalkBack announcements.
-• Under the hood: groundwork for the iPhone version, all your data stays.
+• Under the hood: groundwork for iPhone (your data stays), plus polish for updates and the app lock.
