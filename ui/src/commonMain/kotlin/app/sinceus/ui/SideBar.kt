@@ -1,12 +1,17 @@
 package app.sinceus.ui
 
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -42,4 +47,14 @@ fun sideColumnFromInsets(): SideColumn? {
         start >= MinColumn -> SideColumn(start, end = false)
         else -> null
     }
+}
+
+/**
+ * Hält Inhalt aus der [SideColumn] heraus. Ohne Spalte nur so weit, wie das System an den
+ * Seiten Platz braucht (z. B. Rundungen oder Kamera).
+ */
+@Composable
+fun Modifier.besideColumn(): Modifier {
+    val side = LocalSideColumn.current ?: return windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+    return if (side.end) padding(end = side.width) else padding(start = side.width)
 }
