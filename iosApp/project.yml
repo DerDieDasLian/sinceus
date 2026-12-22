@@ -27,6 +27,8 @@ targets:
         UILaunchScreen: {}
         # Compose zeichnet mit bis zu 120 Bildern pro Sekunde
         CADisableMinimumFrameDurationOnPhone: true
+        # Für die App-Sperre (Übersetzungen in SinceUs/*.lproj/InfoPlist.strings)
+        NSFaceIDUsageDescription: Since Us uses Face ID to unlock the app when the app lock is on.
         # Keine eigene Verschlüsselung, die Apple melden müsste (nur das System)
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations:

@@ -39,10 +39,24 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
 struct ContentView: View {
     @State private var picking = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ComposeView(onPickBackup: { picking = true }, onShareFile: { path in BackupFiles.share(path: path) })
             .ignoresSafeArea()
+            // App-Sperre: In der App-Übersicht nur eine leere Fläche zeigen statt der Inhalte
+            .overlay {
+                if scenePhase != .active && MainViewControllerKt.appLockOn() {
+                    PrivacyCover()
+                }
+            }
+            .onChange(of: scenePhase) { phase in
+                switch phase {
+                case .active: MainViewControllerKt.appDidReturn()
+                case .background: MainViewControllerKt.appDidLeave()
+                default: break
+                }
+            }
             // Auf dem Mac ("Designed for iPad") blendet macOS sonst beim Hinfahren mit der Maus
             // einen Streifen für die iPad-Statusleiste ein; auf dem iPhone bleibt sie wie gewohnt
             .statusBarHidden(ProcessInfo.processInfo.isiOSAppOnMac)
@@ -53,6 +67,19 @@ struct ContentView: View {
                 }
             }
             .onAppear { BackupFiles.openSaved() }
+    }
+}
+
+/** Deckt die App ab, solange sie nicht vorne ist (App-Übersicht, Face-ID-Abfrage) */
+struct PrivacyCover: View {
+    var body: some View {
+        ZStack {
+            Color(uiColor: .systemBackground)
+            Image(systemName: "lock.fill")
+                .font(.system(size: 44))
+                .foregroundStyle(.secondary)
+        }
+        .ignoresSafeArea()
     }
 }
 

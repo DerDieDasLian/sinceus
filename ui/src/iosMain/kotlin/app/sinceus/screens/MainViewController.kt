@@ -1,6 +1,11 @@
 package app.sinceus.screens
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
 import app.sinceus.data.FileSource
 import app.sinceus.data.ZipReader
@@ -45,8 +50,30 @@ private val importFailed = mutableStateOf(false)
  */
 fun MainViewController(onPickBackup: () -> Unit, onShareFile: (String) -> Unit): UIViewController =
     ComposeUIViewController {
-        SinceUsApp(data, onPickBackup, importFailed.value, versionName, onExportBackup = { exportBackup(onShareFile) })
+        val settings by data.settings.collectAsState(null)
+        Box(Modifier.fillMaxSize()) {
+            SinceUsApp(
+                data,
+                onPickBackup,
+                importFailed.value,
+                versionName,
+                onExportBackup = { exportBackup(onShareFile) },
+                appLock = AppLock.enabled.value,
+                onAppLock = AppLock::setEnabled,
+            )
+            // Liegt über allem, damit nichts von der App durchscheint
+            AppLockLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
+        }
     }
+
+/** Die App geht in den Hintergrund (aus Swift, scenePhase) */
+fun appDidLeave() = AppLock.left()
+
+/** Die App ist wieder vorne (aus Swift, scenePhase) */
+fun appDidReturn() = AppLock.returned()
+
+/** Ob Swift die App in der App-Übersicht abdecken soll */
+fun appLockOn(): Boolean = AppLock.enabled.value
 
 /** Schreibt die Sicherung in den Zwischenspeicher und reicht sie an Swift weiter */
 private fun exportBackup(onShareFile: (String) -> Unit) {

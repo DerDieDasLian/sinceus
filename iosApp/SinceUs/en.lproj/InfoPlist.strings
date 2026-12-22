@@ -1,0 +1,2 @@
+/* Für die App-Sperre */
+"NSFaceIDUsageDescription" = "Since Us uses Face ID to unlock the app when the app lock is on.";
