@@ -671,6 +671,16 @@
     <string name="widget_memory_empty_hint">Add moments and this widget shows one every day</string>
     <string name="widget_memory_preview_title">First date</string>
     <string name="widget_memory_preview_when">2 years ago</string>
+    <string name="widget_memory_config_title">Memory widget</string>
+    <string name="widget_memory_config_text">How often should the widget show a different moment? On an anniversary, it always shows that moment.</string>
+    <string name="widget_memory_every_day">Once a day</string>
+    <string name="widget_memory_every_hour">Every hour</string>
+    <plurals name="widget_memory_every_hours">
+        <item quantity="one">Every %d hour</item>
+        <item quantity="other">Every %d hours</item>
+    </plurals>
+    <string name="widget_memory_config_note">Android decides the exact timing to save battery, so a change can come a few minutes late. To change it later, long-press the widget.</string>
+    <string name="widget_memory_config_done">Done</string>
     <plurals name="memory_years_ago">
         <item quantity="one">%s year ago</item>
         <item quantity="other">%s years ago</item>
