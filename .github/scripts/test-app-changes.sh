@@ -48,6 +48,7 @@ setup; change shared/src/commonMain/A.kt;                   expect "gemeinsamer 
 setup; change ui/src/commonMain/A.kt;                       expect "gemeinsame Oberfläche (ui)" ja
 setup; change ui/src/androidMain/A.kt;                      expect "ui nur für Android" ja
 setup; change ui/src/iosMain/A.kt;                          expect "ui nur fürs iPhone" nein
+setup; change ui/src/commonMain/kotlin/app/sinceus/screens/App.kt; expect "App-Hülle iPhone/Desktop" nein
 setup; change iosApp/Sources/A.swift;                       expect "iPhone-Projekt" nein
 setup; change app/src/test/A.kt;                            expect "Android-Test" nein
 setup; change ui/src/jvmTest/A.kt;                          expect "ui-Test" nein

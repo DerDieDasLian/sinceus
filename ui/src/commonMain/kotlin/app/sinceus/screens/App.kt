@@ -65,6 +65,9 @@ fun SinceUsApp(
     versionName: String = "0.1",
     /** Sicherung schreiben und zum Speichern oder Teilen anbieten */
     onExportBackup: () -> Unit = {},
+    /** App-Sperre: ob sie an ist und wie man sie schaltet, null = gibt es hier nicht */
+    appLock: Boolean = false,
+    onAppLock: ((Boolean) -> Unit)? = null,
 ) {
     val texts = remember { Texts.current() }
     val settings by data.settings.collectAsState(null)
@@ -152,6 +155,7 @@ fun SinceUsApp(
                             versionName = versionName,
                             source = "ios",
                             testNotification = true,
+                            appLock = onAppLock != null,
                             fontLabel = if (fontsBundled) FontCatalog.find(s.font).label() else null,
                             fontPage = { onClose ->
                                 FontsPage(s.font, onSelect = { id -> scope.launch { data.setFont(id) } }, onClose = onClose)
@@ -202,6 +206,8 @@ fun SinceUsApp(
                         onDeleteRelationship = { scope.launch { data.deleteRelationship(it) } },
                         onWidgetRelationship = { scope.launch { data.setWidgetRelationship(it) } },
                         onDiscreet = { scope.launch { data.setDiscreet(it) } },
+                        appLock = appLock,
+                        onAppLock = { on -> onAppLock?.invoke(on) },
                     )
                 } else if (id != null) {
                     MomentEditorScreen(
