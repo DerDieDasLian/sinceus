@@ -200,7 +200,7 @@ enum AutoBackupFolder {
 
     static func choose() {
         guard let top = topController() else { return }
-        let delegate = FolderPicker()
+        let delegate = FolderPicker { url in picked(url) }
         picker = delegate
         let sheet = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
         sheet.delegate = delegate
@@ -265,8 +265,14 @@ enum AutoBackupFolder {
 }
 
 final class FolderPicker: NSObject, UIDocumentPickerDelegate {
+    private let onPick: (URL) -> Void
+
+    init(onPick: @escaping (URL) -> Void) {
+        self.onPick = onPick
+    }
+
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-        if let url = urls.first { AutoBackupFolder.picked(url) }
+        if let url = urls.first { onPick(url) }
     }
 }
 
@@ -339,6 +345,30 @@ final class Services: NSObject, @preconcurrency IosServices {
         SecItemAdd(query as CFDictionary, nil)
     }
 
+    func chooseSyncFolder() {
+        SyncFolder.choose()
+    }
+
+    nonisolated func syncFolderName() -> String? {
+        SyncFolder.name()
+    }
+
+    nonisolated func forgetSyncFolder() {
+        SyncFolder.forget()
+    }
+
+    nonisolated func syncFolderList() -> [String]? {
+        SyncFolder.list()
+    }
+
+    nonisolated func syncFolderRead(name: String, target: String) -> Bool {
+        SyncFolder.read(name: name, to: URL(fileURLWithPath: target))
+    }
+
+    nonisolated func syncFolderWrite(source: String, name: String) -> Bool {
+        SyncFolder.write(URL(fileURLWithPath: source), as: name)
+    }
+
     nonisolated private static func query(_ name: String) -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
@@ -407,5 +437,115 @@ final class QrScanner: NSObject, DataScannerViewControllerDelegate {
         scanner?.navigationController?.dismiss(animated: true)
         onResult(text)
         QrScanner.current = nil
+    }
+}
+
+/**
+ * Ordner für den Abgleich (FolderSync.ios.kt): einmal in der Dateien-App wählen, zum Beispiel in
+ * iCloud Drive. Die App merkt sich den Zugriff als Lesezeichen und liest und schreibt über
+ * NSFileCoordinator, damit iCloud Drive und andere Anbieter die Dateien sauber übernehmen.
+ */
+enum SyncFolder {
+    private static let bookmarkKey = "folder_sync_bookmark"
+    private static let nameKey = "folder_sync_name"
+
+    /** Das Auswahlfenster hält seinen Delegate nicht selbst fest */
+    private static var picker: FolderPicker?
+
+    @MainActor
+    static func choose() {
+        guard let top = topController() else { return }
+        let delegate = FolderPicker { url in picked(url) }
+        picker = delegate
+        let sheet = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
+        sheet.delegate = delegate
+        top.present(sheet, animated: true)
+    }
+
+    private static func picked(_ url: URL) {
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        guard let bookmark = try? url.bookmarkData() else { return }
+        UserDefaults.standard.set(bookmark, forKey: bookmarkKey)
+        UserDefaults.standard.set(url.lastPathComponent, forKey: nameKey)
+        MainViewControllerKt.syncFolderChosen()
+    }
+
+    static func name() -> String? {
+        guard UserDefaults.standard.data(forKey: bookmarkKey) != nil else { return nil }
+        return UserDefaults.standard.string(forKey: nameKey) ?? ""
+    }
+
+    static func forget() {
+        UserDefaults.standard.removeObject(forKey: bookmarkKey)
+        UserDefaults.standard.removeObject(forKey: nameKey)
+    }
+
+    /** Öffnet den Ordner für die Dauer von [body] */
+    private static func withFolder<T>(_ body: (URL) -> T?) -> T? {
+        let defaults = UserDefaults.standard
+        guard let bookmark = defaults.data(forKey: bookmarkKey) else { return nil }
+        var stale = false
+        guard let folder = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale) else { return nil }
+        let access = folder.startAccessingSecurityScopedResource()
+        defer { if access { folder.stopAccessingSecurityScopedResource() } }
+        if stale, let fresh = try? folder.bookmarkData() {
+            defaults.set(fresh, forKey: bookmarkKey)
+        }
+        return body(folder)
+    }
+
+    /** Dateien als "Name<Tab>Änderungszeit:Größe"; noch nicht geladene iCloud-Dateien werden angestoßen */
+    static func list() -> [String]? {
+        withFolder { folder -> [String]? in
+            var result: [String]?
+            var error: NSError?
+            NSFileCoordinator().coordinate(readingItemAt: folder, options: [], error: &error) { url in
+                let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
+                guard let items = try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: keys) else { return }
+                var lines: [String] = []
+                for item in items {
+                    let name = item.lastPathComponent
+                    // Platzhalter von iCloud Drive (".name.icloud"): herunterladen, beim nächsten Mal lesen
+                    if name.hasPrefix("."), name.hasSuffix(".icloud") {
+                        try? FileManager.default.startDownloadingUbiquitousItem(at: item)
+                        continue
+                    }
+                    let values = try? item.resourceValues(forKeys: Set(keys))
+                    let time = Int64((values?.contentModificationDate?.timeIntervalSince1970 ?? 0) * 1000)
+                    let size = values?.fileSize ?? -1
+                    lines.append("\(name)\t\(time):\(size)")
+                }
+                result = lines
+            }
+            return result
+        }
+    }
+
+    static func read(name: String, to target: URL) -> Bool {
+        withFolder { folder -> Bool in
+            let source = folder.appendingPathComponent(name)
+            var ok = false
+            var error: NSError?
+            NSFileCoordinator().coordinate(readingItemAt: source, options: [], error: &error) { url in
+                try? FileManager.default.removeItem(at: target)
+                ok = (try? FileManager.default.copyItem(at: url, to: target)) != nil
+            }
+            return ok
+        } ?? false
+    }
+
+    static func write(_ source: URL, as name: String) -> Bool {
+        withFolder { folder -> Bool in
+            let target = folder.appendingPathComponent(name)
+            var ok = false
+            var error: NSError?
+            NSFileCoordinator().coordinate(writingItemAt: target, options: .forReplacing, error: &error) { url in
+                // Erst löschen statt überschreiben, wie auf Android
+                try? FileManager.default.removeItem(at: url)
+                ok = (try? FileManager.default.copyItem(at: source, to: url)) != nil
+            }
+            return ok
+        } ?? false
     }
 }

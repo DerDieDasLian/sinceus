@@ -13,6 +13,9 @@ import app.sinceus.data.now
 import kotlinx.datetime.LocalDate
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import platform.Foundation.NSBundle
 import platform.Foundation.NSDocumentDirectory
@@ -63,6 +66,13 @@ fun MainViewController(
 ): UIViewController {
     storeAutoBackup = onStoreAutoBackup
     IosSync.start(services)
+    IosFolderSync.refresh()
+    // Ordner-Abgleich: nach einer Änderung an gemeinsamen Daten kurz warten und dann abgleichen
+    scope.launch {
+        data.settings.map { Triple(it.people, it.relationships, it.moments) }.distinctUntilChanged().drop(1).collect {
+            IosFolderSync.schedule(data, IosFolderSync.AFTER_CHANGE_MS)
+        }
+    }
     return ComposeUIViewController {
         val settings by data.settings.collectAsState(null)
         Box(Modifier.fillMaxSize()) {
@@ -77,7 +87,13 @@ fun MainViewController(
                 autoBackup = AutoBackup.info.value,
                 onAutoBackup = { on -> if (on) onChooseBackupFolder() else AutoBackup.disable() },
                 syncPage = { s ->
-                    SyncPage(s, onSend = { IosSync.send(data, onShareFile) }, onOpen = onPickBackup)
+                    SyncPage(
+                        s,
+                        onSend = { IosSync.send(data, onShareFile) },
+                        onOpen = onPickBackup,
+                        onChooseFolder = { services.chooseSyncFolder() },
+                        onSyncNow = { IosFolderSync.syncNow(data) },
+                    )
                 },
                 syncPaired = IosSync.pairing.value != null,
             )
@@ -88,14 +104,24 @@ fun MainViewController(
     }
 }
 
-/** Die App geht in den Hintergrund (aus Swift, scenePhase) */
-fun appDidLeave() = AppLock.left()
+/** Die App geht in den Hintergrund (aus Swift, scenePhase); wartenden Ordner-Abgleich noch erledigen */
+fun appDidLeave() {
+    AppLock.left()
+    IosFolderSync.flush(data)
+}
 
-/** Die App ist wieder vorne (aus Swift, scenePhase); fällige automatische Sicherung anlegen */
+/**
+ * Die App ist wieder vorne (aus Swift, scenePhase): fällige automatische Sicherung anlegen und
+ * schauen, ob andere Geräte etwas Neues in den Abgleich-Ordner gelegt haben
+ */
 fun appDidReturn() {
     AppLock.returned()
     AutoBackup.runIfDue(data, storeAutoBackup)
+    IosFolderSync.schedule(data)
 }
+
+/** Ordner für den Abgleich gewählt (aus Swift): gleich abgleichen */
+fun syncFolderChosen() = IosFolderSync.chosen(data)
 
 /** Ordner für die automatische Sicherung gewählt: gleich die erste Sicherung anlegen */
 fun autoBackupFolderChosen() {
