@@ -1,6 +1,10 @@
+import CoreImage
+import CryptoKit
+import Security
 import SwiftUI
 import UniformTypeIdentifiers
 import UserNotifications
+import VisionKit
 import SinceUsKit
 
 /*
@@ -39,10 +43,29 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
 struct ContentView: View {
     @State private var picking = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        ComposeView(onPickBackup: { picking = true }, onShareFile: { path in BackupFiles.share(path: path) })
+        ComposeView(
+            onPickBackup: { picking = true },
+            onShareFile: { path in BackupFiles.share(path: path) },
+            onChooseBackupFolder: { AutoBackupFolder.choose() },
+            onStoreAutoBackup: { path in AutoBackupFolder.store(path: path) }
+        )
             .ignoresSafeArea()
+            // App-Sperre: In der App-Übersicht nur eine leere Fläche zeigen statt der Inhalte
+            .overlay {
+                if scenePhase != .active && MainViewControllerKt.appLockOn() {
+                    PrivacyCover()
+                }
+            }
+            .onChange(of: scenePhase) { phase in
+                switch phase {
+                case .active: MainViewControllerKt.appDidReturn()
+                case .background: MainViewControllerKt.appDidLeave()
+                default: break
+                }
+            }
             // Auf dem Mac ("Designed for iPad") blendet macOS sonst beim Hinfahren mit der Maus
             // einen Streifen für die iPad-Statusleiste ein; auf dem iPhone bleibt sie wie gewohnt
             .statusBarHidden(ProcessInfo.processInfo.isiOSAppOnMac)
@@ -52,7 +75,33 @@ struct ContentView: View {
                     BackupFiles.importBackup(from: url)
                 }
             }
-            .onAppear { BackupFiles.openSaved() }
+            // Abgleich-Datei (.sinceus) oder Sicherung in einer anderen App angetippt
+            .onOpenURL { url in
+                guard url.isFileURL else { return }
+                BackupFiles.importBackup(from: url)
+                // Kopien unter Documents/Inbox legt iOS selbst an, sie werden nicht mehr gebraucht
+                if url.path.contains("/Documents/Inbox/") {
+                    try? FileManager.default.removeItem(at: url)
+                }
+            }
+            .onAppear {
+                BackupFiles.openSaved()
+                // Beim Start ändert sich scenePhase nicht unbedingt, darum hier einmal melden
+                MainViewControllerKt.appDidReturn()
+            }
+    }
+}
+
+/** Deckt die App ab, solange sie nicht vorne ist (App-Übersicht, Face-ID-Abfrage) */
+struct PrivacyCover: View {
+    var body: some View {
+        ZStack {
+            Color(uiColor: .systemBackground)
+            Image(systemName: "lock.fill")
+                .font(.system(size: 44))
+                .foregroundStyle(.secondary)
+        }
+        .ignoresSafeArea()
     }
 }
 
@@ -60,9 +109,17 @@ struct ContentView: View {
 struct ComposeView: UIViewControllerRepresentable {
     let onPickBackup: () -> Void
     let onShareFile: (String) -> Void
+    let onChooseBackupFolder: () -> Void
+    let onStoreAutoBackup: (String) -> Void
 
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController(onPickBackup: onPickBackup, onShareFile: onShareFile)
+        MainViewControllerKt.MainViewController(
+            onPickBackup: onPickBackup,
+            onShareFile: onShareFile,
+            onChooseBackupFolder: onChooseBackupFolder,
+            onStoreAutoBackup: onStoreAutoBackup,
+            services: Services()
+        )
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
@@ -92,9 +149,7 @@ enum BackupFiles {
      */
     static func share(path: String) {
         let url = URL(fileURLWithPath: path)
-        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        guard var top = scene?.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return }
-        while let presented = top.presentedViewController { top = presented }
+        guard let top = topController() else { return }
         let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         if let popover = sheet.popoverPresentationController {
             popover.sourceView = top.view
@@ -116,5 +171,241 @@ enum BackupFiles {
             return
         }
         MainViewControllerKt.importBackup(path: copy.path)
+    }
+}
+
+/** Oberstes Fenster der App, um darüber Auswahl- und Teilen-Fenster zu zeigen */
+func topController() -> UIViewController? {
+    let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+    guard var top = scene?.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return nil }
+    while let presented = top.presentedViewController { top = presented }
+    return top
+}
+
+/**
+ * Ordner für die automatische Sicherung: einmal in der Dateien-App wählen (z. B. iCloud Drive
+ * oder "Auf meinem iPhone"), die App merkt sich den Zugriff als Lesezeichen. Kotlin schreibt die
+ * Sicherung (AutoBackup.ios.kt), hier wird sie abgelegt; die drei neuesten bleiben liegen.
+ */
+enum AutoBackupFolder {
+    // Gleiche Schlüssel wie in AutoBackup.ios.kt
+    private static let bookmarkKey = "auto_backup_bookmark"
+    private static let nameKey = "auto_backup_name"
+    private static let lastKey = "auto_backup_last"
+    private static let prefix = "since-us-auto-"
+    private static let keep = 3
+
+    /** Das Auswahlfenster hält seinen Delegate nicht selbst fest */
+    private static var picker: FolderPicker?
+
+    static func choose() {
+        guard let top = topController() else { return }
+        let delegate = FolderPicker()
+        picker = delegate
+        let sheet = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
+        sheet.delegate = delegate
+        top.present(sheet, animated: true)
+    }
+
+    fileprivate static func picked(_ url: URL) {
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        guard let bookmark = try? url.bookmarkData() else { return }
+        let defaults = UserDefaults.standard
+        defaults.set(bookmark, forKey: bookmarkKey)
+        defaults.set(url.lastPathComponent, forKey: nameKey)
+        defaults.set(0.0, forKey: lastKey)
+        MainViewControllerKt.autoBackupFolderChosen()
+    }
+
+    /** Legt die fertige Sicherung unter [path] im Ordner ab, löscht die Kopie und räumt auf */
+    static func store(path: String) {
+        DispatchQueue.global(qos: .utility).async {
+            let source = URL(fileURLWithPath: path)
+            let ok = copy(source)
+            try? FileManager.default.removeItem(at: source)
+            DispatchQueue.main.async {
+                if ok {
+                    UserDefaults.standard.set(Date().timeIntervalSince1970 * 1000, forKey: lastKey)
+                }
+                MainViewControllerKt.autoBackupStored()
+            }
+        }
+    }
+
+    private static func copy(_ source: URL) -> Bool {
+        let defaults = UserDefaults.standard
+        guard let bookmark = defaults.data(forKey: bookmarkKey) else { return false }
+        var stale = false
+        guard let folder = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale) else { return false }
+        let access = folder.startAccessingSecurityScopedResource()
+        defer { if access { folder.stopAccessingSecurityScopedResource() } }
+        if stale, let fresh = try? folder.bookmarkData() {
+            defaults.set(fresh, forKey: bookmarkKey)
+        }
+        let fm = FileManager.default
+        let target = folder.appendingPathComponent(source.lastPathComponent)
+        var ok = false
+        // Über NSFileCoordinator, damit iCloud Drive und andere Anbieter die Datei sauber übernehmen
+        var error: NSError?
+        NSFileCoordinator().coordinate(writingItemAt: target, options: .forReplacing, error: &error) { url in
+            try? fm.removeItem(at: url)
+            ok = (try? fm.copyItem(at: source, to: url)) != nil
+        }
+        guard ok else { return false }
+        // Nur die neuesten automatischen Sicherungen behalten, eigene Dateien bleiben unberührt
+        let names = ((try? fm.contentsOfDirectory(atPath: folder.path)) ?? [])
+            .filter { $0.hasPrefix(prefix) && $0.hasSuffix(".zip") }
+            .sorted(by: >)
+        for old in names.dropFirst(keep) {
+            try? fm.removeItem(at: folder.appendingPathComponent(old))
+        }
+        return true
+    }
+}
+
+final class FolderPicker: NSObject, UIDocumentPickerDelegate {
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        if let url = urls.first { AutoBackupFolder.picked(url) }
+    }
+}
+
+/**
+ * Was Kotlin für den Abgleich von Swift braucht: AES-256-GCM aus CryptoKit (keine eigene
+ * Verschlüsselung), QR-Codes aus Core Image und VisionKit, Schlüsselbund und Teilen.
+ * Kamera und Teilen laufen auf dem Hauptthread, Verschlüsselung und Schlüsselbund auf jedem Thread.
+ */
+@MainActor
+final class Services: NSObject, @preconcurrency IosServices {
+    nonisolated func aesGcmSeal(key: Data, nonce: Data, aad: Data, plain: Data) -> Data? {
+        guard let nonce = try? AES.GCM.Nonce(data: nonce),
+              let box = try? AES.GCM.seal(plain, using: SymmetricKey(data: key), nonce: nonce, authenticating: aad)
+        else { return nil }
+        return box.ciphertext + box.tag
+    }
+
+    nonisolated func aesGcmOpen(key: Data, nonce: Data, aad: Data, sealed: Data) -> Data? {
+        guard sealed.count >= 16,
+              let nonce = try? AES.GCM.Nonce(data: nonce),
+              let box = try? AES.GCM.SealedBox(nonce: nonce, ciphertext: sealed.dropLast(16), tag: sealed.suffix(16))
+        else { return nil }
+        return try? AES.GCM.open(box, using: SymmetricKey(data: key), authenticating: aad)
+    }
+
+    /** Ein Bildpunkt pro Feld; Kotlin vergrößert ohne Weichzeichnen */
+    nonisolated func qrCode(text: String) -> Data? {
+        guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
+        filter.setValue(Data(text.utf8), forKey: "inputMessage")
+        filter.setValue("M", forKey: "inputCorrectionLevel")
+        guard let image = filter.outputImage, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        return CIContext().pngRepresentation(of: image, format: .RGBA8, colorSpace: space)
+    }
+
+    func canScanQr() -> Bool {
+        DataScannerViewController.isSupported && DataScannerViewController.isAvailable
+    }
+
+    func scanQr(prompt: String, onResult: @escaping (String?) -> Void) {
+        QrScanner.start(prompt: prompt, onResult: onResult)
+    }
+
+    func shareText(text: String) {
+        guard let top = topController() else { return }
+        let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = top.view
+            popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
+        top.present(sheet, animated: true)
+    }
+
+    nonisolated func loadSecret(name: String) -> Data? {
+        var query = Self.query(name)
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var result: AnyObject?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return nil }
+        return result as? Data
+    }
+
+    nonisolated func saveSecret(name: String, value: Data?) {
+        SecItemDelete(Self.query(name) as CFDictionary)
+        guard let value else { return }
+        var query = Self.query(name)
+        query[kSecValueData as String] = value
+        // Nur auf diesem Gerät; auf einem neuen iPhone wird einfach neu gekoppelt
+        query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(query as CFDictionary, nil)
+    }
+
+    nonisolated private static func query(_ name: String) -> [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "app.sinceus.ios",
+            kSecAttrAccount as String: name,
+        ]
+    }
+}
+
+/** Liest einen QR-Code mit der Kamera; Abbrechen oben links */
+final class QrScanner: NSObject, DataScannerViewControllerDelegate {
+    /** Das Kamerafenster hält seinen Delegate nicht selbst fest */
+    private static var current: QrScanner?
+
+    private let onResult: (String?) -> Void
+    private weak var scanner: DataScannerViewController?
+    private var finished = false
+
+    private init(onResult: @escaping (String?) -> Void) {
+        self.onResult = onResult
+    }
+
+    static func start(prompt: String, onResult: @escaping (String?) -> Void) {
+        guard let top = topController(), DataScannerViewController.isSupported, DataScannerViewController.isAvailable else {
+            onResult(nil)
+            return
+        }
+        let me = QrScanner(onResult: onResult)
+        current = me
+        let scanner = DataScannerViewController(
+            recognizedDataTypes: [.barcode(symbologies: [.qr])],
+            qualityLevel: .balanced,
+            isHighlightingEnabled: true
+        )
+        scanner.delegate = me
+        scanner.navigationItem.title = prompt
+        scanner.navigationItem.leftBarButtonItem = UIBarButtonItem(
+            systemItem: .cancel,
+            primaryAction: UIAction { _ in me.finish(nil) }
+        )
+        me.scanner = scanner
+        let nav = UINavigationController(rootViewController: scanner)
+        nav.modalPresentationStyle = .fullScreen
+        top.present(nav, animated: true) {
+            if (try? scanner.startScanning()) == nil { me.finish(nil) }
+        }
+    }
+
+    func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+        for item in addedItems {
+            if case .barcode(let code) = item, let text = code.payloadStringValue {
+                finish(text)
+                return
+            }
+        }
+    }
+
+    func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
+        finish(nil)
+    }
+
+    private func finish(_ text: String?) {
+        guard !finished else { return }
+        finished = true
+        scanner?.stopScanning()
+        scanner?.navigationController?.dismiss(animated: true)
+        onResult(text)
+        QrScanner.current = nil
     }
 }

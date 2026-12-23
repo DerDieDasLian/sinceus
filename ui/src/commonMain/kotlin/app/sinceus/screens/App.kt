@@ -36,6 +36,7 @@ import app.sinceus.data.LoveSettings
 import app.sinceus.data.MomentTags
 import app.sinceus.data.Names
 import app.sinceus.data.now
+import app.sinceus.ui.AutoBackupInfo
 import app.sinceus.ui.FontCatalog
 import app.sinceus.ui.FontsPage
 import app.sinceus.ui.HomeScreen
@@ -70,6 +71,17 @@ fun SinceUsApp(
     versionName: String = "0.1",
     /** Sicherung schreiben und zum Speichern oder Teilen anbieten */
     onExportBackup: () -> Unit = {},
+    /** App-Sperre: ob sie an ist und wie man sie schaltet, null = gibt es hier nicht */
+    appLock: Boolean = false,
+    onAppLock: ((Boolean) -> Unit)? = null,
+    /** Automatische Sicherung: Stand (null = aus) und Schalter, onAutoBackup null = gibt es hier nicht */
+    autoBackup: AutoBackupInfo? = null,
+    onAutoBackup: ((Boolean) -> Unit)? = null,
+    /** Seite „Abgleich“ in den Einstellungen, null = gibt es hier nicht; syncPaired = schon gekoppelt */
+    syncPage: (@Composable (LoveSettings) -> Unit)? = null,
+    syncPaired: Boolean = false,
+    /** Geschütztes Fotobuch oder geschützte Sicherung öffnen, null = gibt es hier nicht */
+    onOpenLocked: (() -> Unit)? = null,
 ) {
     val texts = remember { Texts.current() }
     val settings by data.settings.collectAsState(null)
@@ -157,6 +169,11 @@ fun SinceUsApp(
                             versionName = versionName,
                             source = "ios",
                             testNotification = true,
+                            appLock = onAppLock != null,
+                            autoBackup = onAutoBackup != null,
+                            syncPage = syncPage?.let { page -> { page(s) } },
+                            syncPaired = syncPaired,
+                            lockedFiles = onOpenLocked != null,
                             fontLabel = if (fontsBundled) FontCatalog.find(s.font).label() else null,
                             fontPage = { onClose ->
                                 FontsPage(s.font, onSelect = { id -> scope.launch { data.setFont(id) } }, onClose = onClose)
@@ -207,6 +224,11 @@ fun SinceUsApp(
                         onDeleteRelationship = { scope.launch { data.deleteRelationship(it) } },
                         onWidgetRelationship = { scope.launch { data.setWidgetRelationship(it) } },
                         onDiscreet = { scope.launch { data.setDiscreet(it) } },
+                        appLock = appLock,
+                        onAppLock = { on -> onAppLock?.invoke(on) },
+                        autoBackup = autoBackup,
+                        onAutoBackup = { on -> onAutoBackup?.invoke(on) },
+                        onOpenLocked = { onOpenLocked?.invoke() },
                     )
                 } else if (id != null) Beside(narrow = true) {
                     MomentEditorScreen(

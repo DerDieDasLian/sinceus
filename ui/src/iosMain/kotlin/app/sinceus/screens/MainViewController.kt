@@ -1,6 +1,11 @@
 package app.sinceus.screens
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
 import app.sinceus.data.FileSource
 import app.sinceus.data.ZipReader
@@ -39,14 +44,81 @@ private val versionName: String
 /** Die zuletzt gewählte Datei war keine Sicherung von Since Us */
 private val importFailed = mutableStateOf(false)
 
+/** Die nächste gewählte Datei soll ein geschütztes Fotobuch oder eine geschützte Sicherung sein */
+private var expectLocked = false
+
+/** Legt eine automatische Sicherung im gewählten Ordner ab (Swift) */
+private var storeAutoBackup: (String) -> Unit = {}
+
 /**
  * Der Bildschirm der App; [onPickBackup] öffnet in Swift die Dateiauswahl,
  * [onShareFile] bietet eine fertige Datei zum Speichern oder Teilen an.
+ * [onChooseBackupFolder] lässt einen Ordner für die automatische Sicherung wählen,
+ * [onStoreAutoBackup] legt eine fertige Sicherung dort ab.
+ * [services] bringt Verschlüsselung, QR-Codes und Schlüsselbund aus Swift mit (für den Abgleich).
  */
-fun MainViewController(onPickBackup: () -> Unit, onShareFile: (String) -> Unit): UIViewController =
-    ComposeUIViewController {
-        SinceUsApp(data, onPickBackup, importFailed.value, versionName, onExportBackup = { exportBackup(onShareFile) })
+fun MainViewController(
+    onPickBackup: () -> Unit,
+    onShareFile: (String) -> Unit,
+    onChooseBackupFolder: () -> Unit,
+    onStoreAutoBackup: (String) -> Unit,
+    services: IosServices,
+): UIViewController {
+    storeAutoBackup = onStoreAutoBackup
+    IosSync.start(services)
+    return ComposeUIViewController {
+        val settings by data.settings.collectAsState(null)
+        Box(Modifier.fillMaxSize()) {
+            SinceUsApp(
+                data = data,
+                onPickBackup = {
+                    expectLocked = false
+                    onPickBackup()
+                },
+                importFailed = importFailed.value,
+                versionName = versionName,
+                onExportBackup = { exportBackup(onShareFile) },
+                appLock = AppLock.enabled.value,
+                onAppLock = AppLock::setEnabled,
+                autoBackup = AutoBackup.info.value,
+                onAutoBackup = { on -> if (on) onChooseBackupFolder() else AutoBackup.disable() },
+                syncPage = { s ->
+                    SyncPage(s, onSend = { IosSync.send(data, onShareFile) }, onOpen = onPickBackup)
+                },
+                syncPaired = IosSync.pairing.value != null,
+                onOpenLocked = {
+                    expectLocked = true
+                    onPickBackup()
+                },
+            )
+            SyncNoteLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
+            LockedFilesLayer(settings?.colors.orEmpty(), settings?.font.orEmpty(), data, onShareFile)
+            // Liegt über allem, damit nichts von der App durchscheint
+            AppLockLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
+        }
     }
+}
+
+/** Die App geht in den Hintergrund (aus Swift, scenePhase) */
+fun appDidLeave() = AppLock.left()
+
+/** Die App ist wieder vorne (aus Swift, scenePhase); fällige automatische Sicherung anlegen */
+fun appDidReturn() {
+    AppLock.returned()
+    AutoBackup.runIfDue(data, storeAutoBackup)
+}
+
+/** Ordner für die automatische Sicherung gewählt: gleich die erste Sicherung anlegen */
+fun autoBackupFolderChosen() {
+    AutoBackup.refresh()
+    AutoBackup.runIfDue(data, storeAutoBackup)
+}
+
+/** Swift hat die automatische Sicherung abgelegt (oder es nicht geschafft) */
+fun autoBackupStored() = AutoBackup.refresh()
+
+/** Ob Swift die App in der App-Übersicht abdecken soll */
+fun appLockOn(): Boolean = AppLock.enabled.value
 
 /** Schreibt die Sicherung in den Zwischenspeicher und reicht sie an Swift weiter */
 private fun exportBackup(onShareFile: (String) -> Unit) {
@@ -59,10 +131,25 @@ private fun exportBackup(onShareFile: (String) -> Unit) {
 /**
  * Übernimmt die Sicherung unter [path] in die App und löscht die Datei danach. Ist es keine
  * Sicherung von Since Us, bleibt alles, wie es war, und ein Hinweis erscheint.
+ * Eine Abgleich-Datei vom anderen Handy wird stattdessen mit den eigenen Daten zusammengeführt.
  */
 @OptIn(ExperimentalForeignApi::class)
 fun importBackup(path: String) {
+    // Geschützte Datei: erst nach dem Passwort fragen (Sicherung oder Fotobuch)
+    val wantedLocked = expectLocked
+    expectLocked = false
+    if (LockedFiles.offer(path)) return
+    if (wantedLocked) {
+        LockedFiles.notLocked(path)
+        return
+    }
     scope.launch {
+        if (IosSync.isSyncFile(path)) {
+            importFailed.value = false
+            IosSync.import(data, path)
+            NSFileManager.defaultManager.removeItemAtPath(path, error = null)
+            return@launch
+        }
         val ok = runCatching {
             FileSource(path).use { source -> data.importBackup(ZipReader(source)) }
         }.isSuccess

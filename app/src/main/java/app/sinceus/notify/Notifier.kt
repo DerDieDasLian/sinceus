@@ -69,6 +69,7 @@ object Notifier {
             context, 1,
             Intent(context, MainActivity::class.java)
                 .setAction(ACTION_INSTALL_UPDATE)
+                .putExtra(UpdateTap.EXTRA_TOKEN, UpdateTap.issue(context))
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )

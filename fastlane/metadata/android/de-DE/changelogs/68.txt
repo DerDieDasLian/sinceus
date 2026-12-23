@@ -1,5 +1,6 @@
 • Neu: Voller Zähler für Momente wie eine Hochzeit, mit eigenen besonderen Tagen.
 • Neu: Platz für bis zu 40 Menschen und 50 Beziehungen. Lange Listen klappen ein, im Bild bei „Alle“ kannst du Menschen ausblenden.
 • Neu: Das Erinnerungs-Widget wechselt auf Wunsch öfter den Moment, bis zu stündlich (lange drücken).
-• Mehr Kontrast und klarere Ansagen für TalkBack.
-• Unter der Haube: Vorbereitung für die iPhone-Version, deine Daten bleiben erhalten.
+• Mehr Kontrast, klarere TalkBack-Ansagen.
+• Vorbereitung fürs iPhone (deine Daten bleiben), Feinschliff bei Updates und App-Sperre.
+• Danke an lawswit!
