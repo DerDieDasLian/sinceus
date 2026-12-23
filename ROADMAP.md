@@ -2,7 +2,7 @@
 
 What is planned for Since Us. This list is a plan, not a promise, and it changes when new ideas come in. Why some ideas won't be added is explained in [SCOPE.md](SCOPE.md).
 
-*Last updated: December 23, 2026*
+*Last updated: December 24, 2026*
 
 ## Next version
 
@@ -14,9 +14,9 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 
 ## Soon
 
-- Official launch on Google Play, planned for December 24, 2026, at midnight CET. Until then, anyone can [join the open test](https://play.google.com/apps/testing/app.sinceus)
 - More languages once they are (almost) complete on [Weblate](https://hosted.weblate.org/engage/since-us/): French is in progress
 - More reliable home screen widgets
+- The language picker shows which languages come from me (English and German) and which ones volunteers from the community translate
 - Room for more people and relationships: up to 40 people and 50 relationships instead of 8 and 12. Long lists fold away, the home screen shortens long name lists, the polycule picture grows with you, sorts itself so fewer lines cross, and you can hide people from it ([#180](https://github.com/DerDieDasLian/sinceus/issues/180))
 - An iOS version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)): the first test version is out, and anyone can [join the open test through TestFlight](https://testflight.apple.com/join/8ZsZjYTb). Testers with an iPhone are needed, because I don't own one. App lock, automatic backups, opening protected photo books and backups, and sync between two phones (pair with a QR code or a shared code, then send sync files or sync through a folder such as iCloud Drive, works together with Android) now work on iPhone too. Still missing there: widgets. After the test, the app comes to the App Store. The Apple developer fee is covered by voluntary support on [Open Collective](https://opencollective.com/sinceus). It starts with the same folder sync. Because iPhones have only a few folder sync apps, the iPhone version may later need the internet to sync with your own server ([why](SCOPE.md#an-honest-note-about-the-iphone-version)). The Android app stays offline
 
@@ -27,6 +27,7 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 
 ## Recently done
 
+- Since Us is officially on [Google Play](https://play.google.com/store/apps/details?id=app.sinceus) since December 24, 2026. Thank you to everyone who tested it!
 - 3.9.0: save photo books and backups encrypted with a password ([#81](https://github.com/DerDieDasLian/sinceus/issues/81)), widgets that fit other phones better, switch between relationships in Live with "All" ([#125](https://github.com/DerDieDasLian/sinceus/issues/125)), and fixes for moments on your first day ([#119](https://github.com/DerDieDasLian/sinceus/issues/119)) and the back gesture in the moment editor ([#118](https://github.com/DerDieDasLian/sinceus/issues/118))
 - 3.8.0: tap the long distance card to add or change your next meeting, any time zone for your own place, and Japanese
 - 3.7.0: long distance finds the other place in a built-in list of about 34,000 cities with country and UTC offset, or you add your own place ([#92](https://github.com/DerDieDasLian/sinceus/issues/92)), and calculations and storage moved into code that can later run on the iPhone too

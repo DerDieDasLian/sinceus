@@ -283,6 +283,9 @@
     <string name="delete_all_hold">Hold to delete</string>
     <string name="language">Language</string>
     <string name="language_system">Same as phone</string>
+    <string name="language_group_own">By Lian</string>
+    <string name="language_group_community">Translated by the community</string>
+    <string name="language_community_note">Volunteers translate these languages. I can\'t check them myself, so there may be mistakes. Feel free to help on Weblate.</string>
     <string name="name">Name</string>
     <string name="name_n">Name %1$d</string>
     <string name="add_person">Add person</string>
