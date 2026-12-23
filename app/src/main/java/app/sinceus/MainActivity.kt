@@ -46,6 +46,7 @@ import app.sinceus.data.MAX_SLIDES
 import app.sinceus.data.ofEpochDay
 import app.sinceus.data.toEpochDay
 import app.sinceus.notify.Notifier
+import app.sinceus.notify.UpdateTap
 import app.sinceus.share.ShareCard
 import app.sinceus.ui.AutoBackupInfo
 import app.sinceus.ui.ChangelogDialog
@@ -80,9 +81,12 @@ class MainActivity : ComponentActivity() {
     private var leftAt = 0L
     private var autoPrompted = false
 
+    // Was während der Sperre geöffnet wurde, kommt erst nach dem Entsperren dran
+    private var waiting: Intent? = null
+
     // Bis Android 10 fragt der Bildschirm der Displaysperre nach PIN oder Fingerabdruck
     private val credential = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (it.resultCode == RESULT_OK) locked = false
+        if (it.resultCode == RESULT_OK) unlocked()
     }
 
     override fun attachBaseContext(newBase: android.content.Context) {
@@ -599,11 +603,19 @@ class MainActivity : ComponentActivity() {
             setAppLock(false)
             return
         }
-        if (AppLock.prompt(this) { locked = false }) return
+        if (AppLock.prompt(this) { unlocked() }) return
         // Bis Android 10 oder wenn der Systemdialog nicht geht: Displaysperre des Handys.
         // Geht auch das nicht, lieber entsperren als die App unbenutzbar zu machen.
         val intent = AppLock.credentialIntent(this)
-        if (intent == null || runCatching { credential.launch(intent) }.isFailure) locked = false
+        if (intent == null || runCatching { credential.launch(intent) }.isFailure) unlocked()
+    }
+
+    private fun unlocked() {
+        locked = false
+        waiting?.let {
+            waiting = null
+            handleIntent(it)
+        }
     }
 
     private fun setAppLock(on: Boolean) {
@@ -613,7 +625,7 @@ class MainActivity : ComponentActivity() {
         }
         AppLock.setEnabled(this, on)
         lockOn = on
-        if (!on) locked = false
+        if (!on) unlocked()
         AppLock.hideInRecents(this, on)
     }
 
@@ -626,10 +638,18 @@ class MainActivity : ComponentActivity() {
      * Tipp auf die Update-Mitteilung: Update direkt laden und installieren.
      * Geöffnete oder geteilte Abgleich-Datei: mit den eigenen Daten zusammenführen.
      * App-Abkürzung: neuer Moment oder Live-Zähler.
+     * Bei gesperrter App passiert das alles erst nach dem Entsperren.
      */
     private fun handleIntent(intent: Intent?) {
-        when (intent?.action) {
-            Notifier.ACTION_INSTALL_UPDATE -> vm.installUpdate()
+        if (intent == null) return
+        if (locked) {
+            waiting = intent
+            return
+        }
+        when (intent.action) {
+            // Nur die eigene Mitteilung startet den Download, und nur bei eingeschalteter Update-Suche
+            Notifier.ACTION_INSTALL_UPDATE ->
+                if (UpdateTap.consume(this, intent) && vm.settings.value?.updateCheck != false) vm.installUpdate()
             Shortcuts.ACTION_ADD_MOMENT -> vm.jump.value = "moment"
             Shortcuts.ACTION_LIVE -> vm.jump.value = "live"
             Intent.ACTION_VIEW -> intent.data?.let(vm::importSync)
