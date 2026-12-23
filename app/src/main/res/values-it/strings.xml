@@ -847,4 +847,22 @@
     <string name="locked_open_failed">Il file non può essere aperto. Potrebbe essere corrotto o incompleto.</string>
     <string name="support_banner_text">Since Us è e rimarrà gratuita. Se ti piace, puoi aiutare a coprire i costi del progetto.</string>
     <string name="support_banner_more">Come verranno usati i soldi</string>
+    <string name="live_show_total">Mostra totale</string>
+    <string name="moment_counter">Contatore completo</string>
+    <string name="moment_counter_summary">Conta giorni, settimane e mesi come in una relazione e con i propri giorni speciali, per esempio per un matrimonio</string>
+    <string name="counter_milestone_title">%1$s: %2$s</string>
+    <string name="msg_counter">%1$s: oggi %2$s.</string>
+    <string name="show_all_people">Mostra le %1$d persone</string>
+    <string name="show_all_relationships">Mostra le %1$d relazioni</string>
+    <string name="show_less">Mostra meno</string>
+    <string name="count_of_max">%1$d di %2$d</string>
+    <string name="people_full">Since Us ha spazio per un massimo di %1$d persone</string>
+    <string name="relationships_full">Since Us ha spazio per un massimo di %1$d relazioni</string>
+    <string name="in_picture">Mostra nella foto</string>
+    <string name="in_picture_summary">La foto della vostra relazione sotto \"Tutte\". Modifica solo su questo telefono.</string>
+    <string name="names_more">e altri %1$d</string>
+    <string name="discreet_off">Modalità discreta disattivata</string>
+    <string name="calendar_today">Oggi</string>
+    <string name="recap_next_page">Pagina successiva</string>
+    <string name="recap_previous_page">Pagina precedente</string>
 </resources>
