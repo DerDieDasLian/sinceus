@@ -238,6 +238,7 @@ Since Us is translated on [Weblate](https://hosted.weblate.org/engage/since-us/)
 
 A few notes:
 
+- English and German are written by me. All other languages are translated by volunteers from the community. I can't check them myself, so they may contain mistakes, and the app says so in its language picker.
 - A language is added to the app once it is (almost) complete, so nobody sees a half-translated app. Until then your work is safe in the repository.
 - The store listing (title and descriptions for F-Droid) is part of it too. Old changelogs don't need to be translated.
 - Please keep the tone warm and simple. Since Us is for every kind of love, so gender-neutral wording is great where your language allows it.
