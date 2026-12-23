@@ -14,7 +14,7 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 
 ## Soon
 
-- Official launch on Google Play, planned for January 1, 2027, around 1 to 2 pm CET. Until then, anyone can [join the open test](https://play.google.com/apps/testing/app.sinceus)
+- Official launch on Google Play, planned for December 24, 2026, at midnight CET. Until then, anyone can [join the open test](https://play.google.com/apps/testing/app.sinceus)
 - More languages once they are (almost) complete on [Weblate](https://hosted.weblate.org/engage/since-us/): French is in progress
 - More reliable home screen widgets
 - Room for more people and relationships: up to 40 people and 50 relationships instead of 8 and 12. Long lists fold away, the home screen shortens long name lists, the polycule picture grows with you, sorts itself so fewer lines cross, and you can hide people from it ([#180](https://github.com/DerDieDasLian/sinceus/issues/180))
