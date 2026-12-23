@@ -114,4 +114,115 @@
     <string name="version">Versão</string>
     <string name="licenses">Licensas Código Aberto</string>
     <string name="licenses_app">Since Us é software livre sob a licensa GNU General Public License 3.0 ou superior. O código fonte está no GitHub:</string>
+    <string name="licenses_origin">Since Us é feito pelo Lian. Copias ou versões modificadas têm, obrigatoriamente, de manter a nota \"Baseado no Since Us pelo Lian\" com um link para o código fonte original (Termo adicional abaixo da secção 7(b) da licensa):</string>
+    <string name="licenses_libraries">Bibliotecas usadas</string>
+    <string name="licenses_show_text">Mostrar Licença Apache 2.0</string>
+    <string name="licenses_hide_text">Esconder texto da licença</string>
+    <plurals name="years">
+        <item quantity="one">%s ano</item>
+        <item quantity="many">%s anos</item>
+        <item quantity="other">%s anos</item>
+    </plurals>
+    <plurals name="years_dative">
+        <item quantity="one">%s ano</item>
+        <item quantity="many">%s anos</item>
+        <item quantity="other">%s anos</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%s mês</item>
+        <item quantity="many">%s meses</item>
+        <item quantity="other">%s meses</item>
+    </plurals>
+    <plurals name="months_dative">
+        <item quantity="one">%s mês</item>
+        <item quantity="many">%s meses</item>
+        <item quantity="other">%s meses</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%s dia</item>
+        <item quantity="many">%s dias</item>
+        <item quantity="other">%s dias</item>
+    </plurals>
+    <plurals name="days_dative">
+        <item quantity="one">%s dia</item>
+        <item quantity="many">%s dias</item>
+        <item quantity="other">%s dias</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%s semana</item>
+        <item quantity="many">%s semanas</item>
+        <item quantity="other">%s semanas</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%s hora</item>
+        <item quantity="many">%s horas</item>
+        <item quantity="other">%s horas</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s minuto</item>
+        <item quantity="many">%s minutos</item>
+        <item quantity="other">%s minutos</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%s segundo</item>
+        <item quantity="many">%s segundos</item>
+        <item quantity="other">%s segundos</item>
+    </plurals>
+    <plurals name="in_days">
+        <item quantity="one">em %s dia</item>
+        <item quantity="many">em %s dias</item>
+        <item quantity="other">em %s dias</item>
+    </plurals>
+    <plurals name="unit_days_dative">
+        <item quantity="one">dia</item>
+        <item quantity="many">dias</item>
+        <item quantity="other">dias</item>
+    </plurals>
+    <plurals name="unit_days_together">
+        <item quantity="one">dia juntos</item>
+        <item quantity="many">dias juntos</item>
+        <item quantity="other">dias juntos</item>
+    </plurals>
+    <string name="tab_moments">Momentos</string>
+    <string name="moments_title">Os teus Momentos</string>
+    <string name="moment_add">Adicione um momento</string>
+    <string name="moments_empty_title">Guarde os seus momentos especiais</string>
+    <string name="moments_empty_sub">Primeiro encontro, primeiro beijo, primeira viagem: guarde os momentos que lhe interessam. Escolha uma sugestão para começar.</string>
+    <string name="suggest_met">Conheceram-se</string>
+    <string name="suggest_first_date">Primeiro encontro</string>
+    <string name="suggest_first_kiss">Primeiro beijo</string>
+    <string name="suggest_i_love_you">Primeiro \"Eu amo-te\"</string>
+    <string name="suggest_first_trip">Primeira viagem juntos</string>
+    <string name="suggest_moved_in">Começaram a viver juntos</string>
+    <string name="moment_together_start">Começaram a namorar</string>
+    <string name="moment_new">Novo momento</string>
+    <string name="moment_edit">Editar momento</string>
+    <string name="moment_field_title">O que aconteceu?</string>
+    <string name="moment_field_date">Data</string>
+    <string name="moment_date_from_photo">Data retirada da foto</string>
+    <string name="moment_field_from">De</string>
+    <string name="moment_field_end">Até</string>
+    <string name="moment_add_end">Vários dias? Escolha uma data de fim</string>
+    <string name="moment_remove_end">Remover data de fim</string>
+    <string name="moment_ongoing">Agora</string>
+    <string name="moment_field_note">Nota (opcional)</string>
+    <string name="moment_add_photo">Adicionar fotos</string>
+    <string name="moment_more_photos">Adicionar mais fotos</string>
+    <string name="moment_cover_hint">A primeira foto é a capa. Escolha outra foto para pôr na capa.</string>
+    <string name="moment_make_cover">Fazer foto da capa</string>
+    <string name="moment_photo_position">Foto %1$d de %2$d</string>
+    <string name="moment_crop_pick">Escolha uma foto para escolher a parte que é mostrada. Ela é usada em todo lado, incluindo no livro de fotos.</string>
+    <string name="photo_show_full">Mostrar foto no maior tamanho</string>
+    <string name="moment_remove_photo">Remover foto</string>
+    <string name="moment_remind">Lembrete anual</string>
+    <string name="moment_remind_summary">Receber uma notificação no aniversário</string>
+    <string name="moment_counter">Contador completo</string>
+    <string name="moment_counter_summary">Conte dias, semanas e meses na sua relação, com os seus próprios dias especiais, por exemplo um casamento</string>
+    <string name="counter_milestone_title">%1$s:%2$s</string>
+    <string name="msg_counter">%1$s:%2$s hoje.</string>
+    <string name="moment_delete">Remover momento</string>
+    <string name="moment_delete_question">Remover este momento?</string>
+    <string name="moment_delete_text">O momento e as suas respetivas fotos serão removidas desde aparelho.</string>
+    <string name="delete">Apagar</string>
+    <string name="moment_next_anniversary">Próximo aniversário: %1$s</string>
 </resources>
