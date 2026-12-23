@@ -3,6 +3,7 @@ package app.sinceus.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -125,13 +126,11 @@ fun Overview(
     ) {
         Hero(settings, onSelect)
 
-        Column(
-            Modifier
-                .offset(y = (-28).dp)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (together.totalDays == 0L) {
+        // Karten als Liste: schmal untereinander, auf breiten Bildschirmen (iPhone Duo aufgeklappt,
+        // iPad, Mac) abwechselnd auf zwei Spalten verteilt
+        val cards = mutableListOf<@Composable () -> Unit>()
+        if (together.totalDays == 0L) {
+            cards += @Composable {
                 CounterCard(
                     stringResource(kind.forLabel),
                     stringResource(Res.string.today_word),
@@ -139,7 +138,9 @@ fun Overview(
                     stringResource(Res.string.beginning),
                     onShare = share,
                 )
-            } else {
+            }
+        } else {
+            cards += @Composable {
                 CounterCard(
                     label = stringResource(if (future) Res.string.starts_in else kind.forLabel),
                     big = formatNumber(together.totalDays),
@@ -148,26 +149,27 @@ fun Overview(
                     onShare = share,
                 )
             }
-
-            if (todays.isNotEmpty()) TodayBanner(todays.map { milestoneMessageText(it) })
-
-            if (settings.relationship.distance) DistanceCard(settings.relationship, today, onSaveRelationship)
-
-            review?.let {
+        }
+        if (todays.isNotEmpty()) cards += @Composable { TodayBanner(todays.map { milestoneMessageText(it) }) }
+        if (settings.relationship.distance) cards += @Composable { DistanceCard(settings.relationship, today, onSaveRelationship) }
+        review?.let {
+            cards += @Composable {
                 YearReviewCard(it, withMoments = settings.showMoments, onOpen = { onOpenRecap(it.year) }) {
                     onShareYear(it)
                 }
             }
-
-            if (LocalPrideMonth.current) RainbowCard(stringResource(Res.string.pride_title), stringResource(Res.string.all_couples_text))
-
-            if (!future) {
+        }
+        if (LocalPrideMonth.current) cards += @Composable { RainbowCard(stringResource(Res.string.pride_title), stringResource(Res.string.all_couples_text)) }
+        if (!future) {
+            cards += @Composable {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatTile(Modifier.weight(1f), formatNumber(together.totalMonths), stringResource(Res.string.stat_months))
                     StatTile(Modifier.weight(1f), formatNumber(together.totalWeeks), stringResource(Res.string.stat_weeks))
                     StatTile(Modifier.weight(1f), formatNumber(together.totalDays * 24), stringResource(Res.string.stat_hours))
                 }
-                if (settings.showFacts) {
+            }
+            if (settings.showFacts) {
+                cards += @Composable {
                     FunFactsCard(
                         remember(start, today, kind, settings.hiddenFacts, members) {
                             FunFacts.all(start, today, love = kind == RelationKind.LOVE, hidden = settings.hiddenFacts, people = members)
@@ -175,25 +177,45 @@ fun Overview(
                     )
                 }
             }
+        }
+        // Momente mit vollem Zähler, z. B. eine Hochzeit (Issue #113)
+        CounterMath.counting(moments, today).forEach { c -> cards += @Composable { MomentCounterCard(c, today) } }
+        if (upcoming.isNotEmpty()) cards += @Composable { UpcomingCard(upcoming, today) }
 
-            // Momente mit vollem Zähler, z. B. eine Hochzeit (Issue #113)
-            CounterMath.counting(moments, today).forEach { MomentCounterCard(it, today) }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val columns = if (LocalTwoColumns.current && maxWidth >= TwoColumnWidth) 2 else 1
+            Column(
+                Modifier
+                    .offset(y = (-28).dp)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (columns == 1) {
+                    cards.forEach { it() }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        for (col in 0 until columns) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                cards.filterIndexed { i, _ -> i % columns == col }.forEach { it() }
+                            }
+                        }
+                    }
+                }
 
-            if (upcoming.isNotEmpty()) UpcomingCard(upcoming, today)
-
-            val earlier = settings.relationship.earlier.takeUnless { settings.showAll }
-            Text(
-                listOfNotNull(
-                    stringResource(kind.sinceLong, longDate(start)),
-                    earlier?.let { (k, d) -> stringResource(k.beforeLong, longDate(d)) },
-                ).joinToString("\n"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-            )
+                val earlier = settings.relationship.earlier.takeUnless { settings.showAll }
+                Text(
+                    listOfNotNull(
+                        stringResource(kind.sinceLong, longDate(start)),
+                        earlier?.let { (k, d) -> stringResource(k.beforeLong, longDate(d)) },
+                    ).joinToString("\n"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                )
+            }
         }
         Spacer(Modifier.height(72.dp))
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
