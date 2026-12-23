@@ -228,11 +228,11 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
      */
     suspend fun exportSync(target: String, from: String?) {
         val s = current()
-        val deleted = decodeDeleted(dataStore.data.first()[StoreKeys.deleted])
+        val json = syncJson(from)
         withContext(Dispatchers.IO) {
             fs.write(target.toPath()) {
                 val zip = ZipWriter { write(it) }
-                zip.add(SyncCodec.JSON, SyncCodec.encode(SyncData(s.people, s.relationships, s.moments, deleted, from)).encodeToByteArray())
+                zip.add(SyncCodec.JSON, json.encodeToByteArray())
                 val written = mutableSetOf<String>()
                 s.moments.flatMap { it.photos }.forEach { path ->
                     val file = path.toPath().takeIf { fs.exists(it) } ?: return@forEach
@@ -241,6 +241,13 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
                 zip.finish()
             }
         }
+    }
+
+    /** Inhalt von sync.json: Menschen, Beziehungen, Momente und gelöschte Momente */
+    suspend fun syncJson(from: String?): String {
+        val s = current()
+        val deleted = decodeDeleted(dataStore.data.first()[StoreKeys.deleted])
+        return SyncCodec.encode(SyncData(s.people, s.relationships, s.moments, deleted, from))
     }
 
     /**
