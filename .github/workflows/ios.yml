@@ -31,7 +31,7 @@ jobs:
   ios:
     # Xcode 27 (Standard 27.1): Compose braucht ein neues SDK zum Linken, das iPhone Duo mindestens 27.1
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
@@ -91,6 +91,8 @@ jobs:
       # Steht die Uhrzeit dort in einer Spalte an der Seite, muss die Leiste senkrecht darunter stehen.
       - name: iPhone Duo im Simulator
         continue-on-error: true
+        # Bootet der Duo-Simulator nicht, soll das nicht den ganzen Lauf aufhalten
+        timeout-minutes: 15
         run: |
           udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next((x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone Duo')), ''))")
           if [ -z "$udid" ]; then
