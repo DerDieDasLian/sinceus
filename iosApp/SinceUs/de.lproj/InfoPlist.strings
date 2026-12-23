@@ -1,2 +1,6 @@
 /* Für die App-Sperre */
 "NSFaceIDUsageDescription" = "Since Us nutzt Face ID, um die App zu entsperren, wenn die App-Sperre an ist.";
+/* Für das Koppeln beim Abgleich */
+"NSCameraUsageDescription" = "Since Us nutzt die Kamera nur, um den QR-Code zum Koppeln vom anderen Handy zu scannen.";
+/* Abgleich-Datei vom anderen Handy */
+"Since Us sync file" = "Since-Us-Abgleich";

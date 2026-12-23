@@ -72,6 +72,9 @@ fun SinceUsApp(
     /** Automatische Sicherung: Stand (null = aus) und Schalter, onAutoBackup null = gibt es hier nicht */
     autoBackup: AutoBackupInfo? = null,
     onAutoBackup: ((Boolean) -> Unit)? = null,
+    /** Seite „Abgleich“ in den Einstellungen, null = gibt es hier nicht; syncPaired = schon gekoppelt */
+    syncPage: (@Composable (LoveSettings) -> Unit)? = null,
+    syncPaired: Boolean = false,
 ) {
     val texts = remember { Texts.current() }
     val settings by data.settings.collectAsState(null)
@@ -161,6 +164,8 @@ fun SinceUsApp(
                             testNotification = true,
                             appLock = onAppLock != null,
                             autoBackup = onAutoBackup != null,
+                            syncPage = syncPage?.let { page -> { page(s) } },
+                            syncPaired = syncPaired,
                             fontLabel = if (fontsBundled) FontCatalog.find(s.font).label() else null,
                             fontPage = { onClose ->
                                 FontsPage(s.font, onSelect = { id -> scope.launch { data.setFont(id) } }, onClose = onClose)
