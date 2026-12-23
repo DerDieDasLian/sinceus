@@ -2,7 +2,7 @@
 
 What is planned for Since Us. This list is a plan, not a promise, and it changes when new ideas come in. Why some ideas won't be added is explained in [SCOPE.md](SCOPE.md).
 
-*Last updated: December 23, 2026*
+*Last updated: December 24, 2026*
 
 ## Next version
 
@@ -14,7 +14,6 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 
 ## Soon
 
-- Official launch on Google Play, planned for December 24, 2026, at midnight CET. Until then, anyone can [join the open test](https://play.google.com/apps/testing/app.sinceus)
 - More languages once they are (almost) complete on [Weblate](https://hosted.weblate.org/engage/since-us/): French is in progress
 - More reliable home screen widgets
 - Room for more people and relationships: up to 40 people and 50 relationships instead of 8 and 12. Long lists fold away, the home screen shortens long name lists, the polycule picture grows with you, sorts itself so fewer lines cross, and you can hide people from it ([#180](https://github.com/DerDieDasLian/sinceus/issues/180))
@@ -27,6 +26,7 @@ What is planned for Since Us. This list is a plan, not a promise, and it changes
 
 ## Recently done
 
+- Since Us is officially on [Google Play](https://play.google.com/store/apps/details?id=app.sinceus) since December 24, 2026. Thank you to everyone who tested it!
 - 3.9.0: save photo books and backups encrypted with a password ([#81](https://github.com/DerDieDasLian/sinceus/issues/81)), widgets that fit other phones better, switch between relationships in Live with "All" ([#125](https://github.com/DerDieDasLian/sinceus/issues/125)), and fixes for moments on your first day ([#119](https://github.com/DerDieDasLian/sinceus/issues/119)) and the back gesture in the moment editor ([#118](https://github.com/DerDieDasLian/sinceus/issues/118))
 - 3.8.0: tap the long distance card to add or change your next meeting, any time zone for your own place, and Japanese
 - 3.7.0: long distance finds the other place in a built-in list of about 34,000 cities with country and UTC offset, or you add your own place ([#92](https://github.com/DerDieDasLian/sinceus/issues/92)), and calculations and storage moved into code that can later run on the iPhone too
