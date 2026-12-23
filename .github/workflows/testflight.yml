@@ -1,7 +1,8 @@
 name: TestFlight
 
 # Baut die iPhone-App auf einem Mac von GitHub, signiert sie und lädt sie zu TestFlight hoch.
-# Nur von Hand starten (Actions > TestFlight > Run workflow).
+# Startet von Hand (Actions > TestFlight > Run workflow) oder automatisch nach einem Release,
+# wenn dort der Schalter "testflight" an ist. Dann läuft er auf dem neuen Tag.
 #
 # Braucht diese Secrets (Anleitung: Apple-Schlüssel einrichten):
 #   APPLE_TEAM_ID          Team-ID aus dem Apple-Developer-Konto (10 Zeichen)
