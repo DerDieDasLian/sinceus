@@ -1,0 +1,52 @@
+name: README badges
+
+# Zeichnet die Kennzahlen oben im README neu und legt sie in den Zweig readme-badges.
+# So landen keine Bild-Commits auf main. Der Zweig enthält immer nur einen Commit.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_run:
+    workflows: ["Release", "Build"]
+    branches: [main]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - ".github/scripts/readme-badges.py"
+      - ".github/workflows/readme-badges.yml"
+      - "build.gradle.kts"
+      - "app/build.gradle.kts"
+      - "iosApp/project.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: readme-badges
+  cancel-in-progress: true
+
+jobs:
+  badges:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+
+      - name: Draw badges
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/readme-badges.py "$RUNNER_TEMP/badges"
+
+      - name: Publish to branch readme-badges
+        run: |
+          cd "$RUNNER_TEMP/badges"
+          git init -q -b readme-badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf 'Kennzahlen für das README, erzeugt von .github/workflows/readme-badges.yml.\n' > README.md
+          git add -A
+          git commit -q -m "README-Kennzahlen aktualisieren"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" readme-badges
