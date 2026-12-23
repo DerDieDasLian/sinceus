@@ -17,64 +17,156 @@ Counts how long you have been together and reminds you of every special day.
 </div>
 
 > [!IMPORTANT]
-> **Poll until January 31, 2027:** Would you use a separate Since Us app with easy, end-to-end encrypted sync, free for everyone?<br>
-> [**Vote here**](https://github.com/DerDieDasLian/sinceus/discussions/168) or write to contact@sinceus.de.
+> **Poll until January 31, 2027:** Would you use a separate Since Us app with easy, end-to-end encrypted sync, free for everyone?
+> [Vote here](https://github.com/DerDieDasLian/sinceus/discussions/168) or write to contact@sinceus.de.
 
-<div align="center">
-
-<a href="#download"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-download-dark.png"><img src=".github/readme/btn-download-light.png" width="150" alt="Download"></picture></a>&nbsp;&nbsp;<a href="#support-the-project"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-support-dark.png"><img src=".github/readme/btn-support-light.png" width="222" alt="Support the project"></picture></a>
-
-<sub>Available on <a href="https://f-droid.org/packages/app.sinceus/">F-Droid</a> · <a href="https://play.google.com/apps/testing/app.sinceus">Google Play</a> (open test) · <a href="https://github.com/DerDieDasLian/sinceus/releases/latest">GitHub</a></sub>
-
-<p>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="200" alt="Overview">
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="200" alt="Overview with days together">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="200" alt="Live counter">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="200" alt="Setup">
 </p>
 
-</div>
+## About
 
-## Hi, I'm Lian
+Since Us counts the days, weeks and months you have been together and reminds you of every anniversary, birthday and special day. It works for two people and for poly relationships, needs no account and keeps everything on your phone.
+
+<table>
+<tr>
+<td width="25%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/private-dark.svg"><img src=".github/readme/icons/private-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Private by design</b><br>
+No account, no server, no tracking. The F-Droid and Google Play versions have no internet access at all.
+
+</td>
+<td width="25%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/free-dark.svg"><img src=".github/readme/icons/free-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Free forever</b><br>
+No ads, no subscription, no premium version.
+
+</td>
+<td width="25%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/love-dark.svg"><img src=".github/readme/icons/love-light.svg" width="28" height="28" alt=""></picture><br>
+<b>For every kind of love</b><br>
+Queer at its core and built for poly relationships too.
+
+</td>
+<td width="25%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/code-dark.svg"><img src=".github/readme/icons/code-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Open source</b><br>
+Licensed under the GPL, in nine languages with more on the way.
+
+</td>
+</tr>
+</table>
+
+### Hi, I'm Lian
 
 I'm nonbinary (they/them), 18 years old and from Germany, and I build Since Us all on my own in my free time, next to school, work, volunteering and everything else life brings.
 
 I started it because the app that I and everyone I know used no longer exists. I needed a new one, and I wanted one that also works for poly people. So I built the app I was missing: free, private and open to every kind of relationship.
 
-Every feature, fix and reply here comes from one person who really cares about this app. Because it is just me, answers and new features can sometimes take a little while, so thank you for your patience and for being here.
-
-<a href="https://whirlybyte.dev"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/whirlybyte-banner-dark.png"><img src=".github/readme/whirlybyte-banner-light.png" width="880" alt="whirlybyte, the home of my apps. Since Us is part of whirlybyte. Visit whirlybyte.dev"></picture></a>
-
-## Why Since Us
-
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/why-dark.png"><img src=".github/readme/why-light.png" width="880" alt="Why Since Us: poly friendly, queer at its core, private by design (no account, no server, no tracking), free forever (no ads, no subscription, no premium version), open source under the GPL, and available in nine languages with more on the way."></picture>
-
-**A promise, and an honest note:** Since Us on Android has no internet access in the F-Droid and Google Play versions (the GitHub version only checks for updates), and that will stay that way. The iPhone version may need the internet to sync with storage you run yourself, encrypted and only if you turn it on, because folder sync is hard on iPhones. More in [SCOPE.md](SCOPE.md#an-honest-note-about-the-iphone-version).
-
-## Support the project
-
-<a href="https://opencollective.com/sinceus">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/support-dark.png">
-    <img src=".github/readme/support-light.png" width="880" alt="Support Since Us on Open Collective. The money only pays for project costs: the Apple developer account for an iPhone version (99 euros a year), web hosting for sinceus.de and a postal address for the legal notice. No payment for working time, every expense is public, and supporting unlocks nothing.">
-  </picture>
-</a>
-
-<details>
-<summary><b>The costs as a table</b></summary>
-
-| What | Why | Cost |
-| --- | --- | --- |
-| Apple developer account | Needed to publish the iPhone version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)) | 99 euros a year |
-| Web hosting | Keeps [sinceus.de](https://sinceus.de/) online with help, privacy policy and downloads | a share of the hosting |
-| Postal address | For the legal notice, so no private home address has to be public | a share of the service |
-
-The money is held by the nonprofit Open Source Europe. Working time is not paid from it, and every expense is public on [Open Collective](https://opencollective.com/sinceus).
-
-</details>
+Every feature, fix and reply here comes from one person who really cares about this app. Because it is just me, answers and new features can sometimes take a little while, so thank you for your patience and for being here. Since Us is part of [whirlybyte](https://whirlybyte.dev), the home of my apps.
 
 ## Features
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/features-dark.png"><img src=".github/readme/features-light.png" width="880" alt="What Since Us can do: live counter, reminders, moments (timeline, calendar, photo book), your photos, widgets, poly mode, sync without a server, backup with optional password, and your style with light and dark mode, color themes, fonts and nine languages."></picture>
+<table>
+<tr>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/counter-dark.svg"><img src=".github/readme/icons/counter-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Live counter</b><br>
+Days, weeks, months and hours together, down to the second.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/bell-dark.svg"><img src=".github/readme/icons/bell-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Reminders</b><br>
+Anniversaries, birthdays, every 100 days and fun numbers like 222, at a time you choose.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/moments-dark.svg"><img src=".github/readme/icons/moments-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Moments</b><br>
+Notes, places, tags and photos, as a timeline or a calendar.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/book-dark.svg"><img src=".github/readme/icons/book-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Photo book</b><br>
+Your moments as a PDF, protected with a password if you like.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/calendar-dark.svg"><img src=".github/readme/icons/calendar-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Year in review</b><br>
+Swipe through your year on your anniversary.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/widgets-dark.svg"><img src=".github/readme/icons/widgets-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Widgets</b><br>
+Days together, a countdown, a daily memory and a compact counter.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/share-dark.svg"><img src=".github/readme/icons/share-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Share</b><br>
+Your days, the live counter or a moment as a picture for your story.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/poly-dark.svg"><img src=".github/readme/icons/poly-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Poly mode</b><br>
+Several people and relationships, each with its own date, color and reminders.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/distance-dark.svg"><img src=".github/readme/icons/distance-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Long distance</b><br>
+A countdown to your next meeting and the time at the other place.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/sync-dark.svg"><img src=".github/readme/icons/sync-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Sync without a server</b><br>
+Pair with a QR code and sync encrypted, by file or through a folder.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/backup-dark.svg"><img src=".github/readme/icons/backup-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Backup and app lock</b><br>
+Everything in one file, optional password, fingerprint or PIN lock.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/palette-dark.svg"><img src=".github/readme/icons/palette-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Make it yours</b><br>
+Light and dark mode, color themes, your own photo and several fonts.
+
+</td>
+</tr>
+</table>
 
 <details>
 <summary><b>All features in detail</b></summary>
@@ -103,39 +195,34 @@ The money is held by the nonprofit Open Source Europe. Working time is not paid 
 ## Download
 
 <p align="center">
-<a href="https://github.com/DerDieDasLian/sinceus/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-github-dark.png"><img src=".github/readme/dl-github-light.png" width="270" alt="GitHub: updates right in the app, also works with Obtainium. Latest release"></picture></a>
-<a href="https://f-droid.org/packages/app.sinceus/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-fdroid-dark.png"><img src=".github/readme/dl-fdroid-light.png" width="270" alt="F-Droid: built from source by F-Droid, no internet access. Get it on F-Droid"></picture></a>
-<a href="https://play.google.com/apps/testing/app.sinceus"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dl-play-dark.png"><img src=".github/readme/dl-play-light.png" width="270" alt="Google Play: open test, anyone can join. Official launch planned for December 24, 2026, at midnight CET. Join the test"></picture></a>
+<a href="https://f-droid.org/packages/app.sinceus/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/get-fdroid-dark.svg"><img src=".github/readme/get-fdroid-light.svg" width="200" height="56" alt="Get it on F-Droid"></picture></a>
+<a href="https://play.google.com/store/apps/details?id=app.sinceus"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/get-play-dark.svg"><img src=".github/readme/get-play-light.svg" width="200" height="56" alt="Get it on Google Play"></picture></a>
+<a href="https://github.com/DerDieDasLian/sinceus/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/get-github-dark.svg"><img src=".github/readme/get-github-light.svg" width="200" height="56" alt="Download from GitHub"></picture></a>
+<a href="https://testflight.apple.com/join/8ZsZjYTb"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/get-iphone-dark.svg"><img src=".github/readme/get-iphone-light.svg" width="200" height="56" alt="Open test for iPhone on TestFlight"></picture></a>
 </p>
 
-The GitHub version checks for a new release once a day, notifies you and installs it with one tap (can be turned off). It also works with [Obtainium](https://github.com/ImranR98/Obtainium). The three versions are signed differently, so switching between them requires uninstalling first.
+| Version | What you get |
+| --- | --- |
+| F-Droid | Built from source by F-Droid, no internet access |
+| Google Play | Updates through the Play Store, no internet access |
+| GitHub | Checks for updates once a day and installs them with one tap (can be turned off), works with [Obtainium](https://github.com/ImranR98/Obtainium) |
+| iPhone | Open test on TestFlight, anyone can join ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)) |
 
-### Google Play
+The three Android versions are signed differently, so switching between them requires uninstalling first. If notifications arrive late, set *Settings → Apps → Since Us → Battery* to "Unrestricted".
 
-Since Us is in an open test on Google Play, and anyone can join:
+**iPhone:** install the free TestFlight app from the App Store first, then open the link on your iPhone. You can import a backup from the Android app under Settings > Backup. Widgets, app lock and automatic backups are not there yet. I don't own an iPhone, so please report every bug or difference to the Android app through TestFlight or here on GitHub.
 
-1. [Join the test](https://play.google.com/apps/testing/app.sinceus) with the Google account you use on your phone.
-2. Install Since Us from the [store page](https://play.google.com/store/apps/details?id=app.sinceus). Until the official launch, it doesn't show up in the Play Store search yet.
+**A promise, and an honest note:** Since Us on Android has no internet access in the F-Droid and Google Play versions (the GitHub version only checks for updates), and that will stay that way. The iPhone version may need the internet to sync with storage you run yourself, encrypted and only if you turn it on, because folder sync is hard on iPhones. More in [SCOPE.md](SCOPE.md#an-honest-note-about-the-iphone-version).
 
-The official launch on Google Play is planned for December 24, 2026, at midnight CET. Thank you to everyone who helped with the closed test!
+## Contributing
 
-**iPhone:** the iPhone version is in an open test, and anyone can [join through TestFlight](https://testflight.apple.com/join/8ZsZjYTb) ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)). Install the free TestFlight app from the App Store first, then open the link on your iPhone. You can import a backup from the Android app under Settings > Backup. Widgets, app lock and automatic backups are not there yet. I don't own an iPhone, so please report every bug or difference to the Android app through TestFlight or here on GitHub. If you'd like to help with the Apple developer fee (99 euros a year), you can [support Since Us on Open Collective](https://opencollective.com/sinceus).
+Bug reports, ideas, translations and small fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to help, and please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-Tip: if notifications arrive late, set *Settings → Apps → Since Us → Battery* to "Unrestricted".
+- **Report a bug:** quickest in the app under *Settings → About the app → Report a bug*, or [open a bug report](https://github.com/DerDieDasLian/sinceus/issues/new?template=bug_report.yml).
+- **Suggest an idea:** please read [SCOPE.md](SCOPE.md) first, then [open a feature request](https://github.com/DerDieDasLian/sinceus/issues/new?template=feature_request.yml). What is planned next is on the [roadmap](ROADMAP.md).
+- **Security problems:** please report them privately, see the [security policy](.github/SECURITY.md).
 
-## Get involved
-
-<p align="center">
-<a href="#help-translate"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/in-translate-dark.png"><img src=".github/readme/in-translate-light.png" width="270" alt="Translate: bring Since Us to your language on Weblate, no coding needed"></picture></a>
-<a href="https://github.com/DerDieDasLian/sinceus/issues/new?template=feature_request.yml"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/in-idea-dark.png"><img src=".github/readme/in-idea-light.png" width="270" alt="Suggest an idea: made for couples, poly ones included. Please read the scope first"></picture></a>
-<a href="https://github.com/DerDieDasLian/sinceus/issues/new?template=bug_report.yml"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/in-bug-dark.png"><img src=".github/readme/in-bug-light.png" width="270" alt="Report a bug: quickest in the app under Settings, About the app, Report a bug"></picture></a>
-</p>
-
-Bug reports, ideas, translations and small fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to help, and please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security problems should be reported privately, see the [security policy](.github/SECURITY.md).
-
-### What Since Us is (and isn't)
-
-Since Us is made for couples, poly ones included. Friendship and family can be chosen per relationship in the settings, but the app stays built around couples. It will never have ads, accounts, tracking or anything that costs money. The details are in [SCOPE.md](SCOPE.md), please read it before suggesting an idea. What is planned next is on the [roadmap](ROADMAP.md).
+Since Us is made for couples, poly ones included. Friendship and family can be chosen per relationship in the settings, but the app stays built around couples. It will never have ads, accounts, tracking or anything that costs money.
 
 ### Help translate
 
@@ -156,6 +243,18 @@ A few notes:
 - Please keep the tone warm and simple. Since Us is for every kind of love, so gender-neutral wording is great where your language allows it.
 - Found a wrong or awkward text in the app? Fix it right on Weblate, or open an [issue](https://github.com/DerDieDasLian/sinceus/issues/new/choose).
 - Something unclear in the English text? Leave a comment on Weblate or open an [issue](https://github.com/DerDieDasLian/sinceus/issues/new/choose).
+
+## Support the project
+
+Since Us is free and stays free. If you'd like to help, you can [support it on Open Collective](https://opencollective.com/sinceus). The money only pays for project costs:
+
+| What | Why | Cost |
+| --- | --- | --- |
+| Apple developer account | Needed to publish the iPhone version ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)) | 99 euros a year |
+| Web hosting | Keeps [sinceus.de](https://sinceus.de/) online with help, privacy policy and downloads | a share of the hosting |
+| Postal address | For the legal notice, so no private home address has to be public | a share of the service |
+
+The money is held by the nonprofit Open Source Europe. Working time is not paid from it, every expense is public on [Open Collective](https://opencollective.com/sinceus), and supporting unlocks nothing in the app.
 
 ## For developers
 
