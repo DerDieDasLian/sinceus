@@ -1,4 +1,6 @@
 • New: a full counter for moments like a wedding, with its own special days.
 • New: room for up to 40 people and 50 relationships. Long lists fold away, and you can hide people from the picture under "All".
-• More contrast and clearer TalkBack announcements.
-• Under the hood: groundwork for the iPhone version, all your data stays.
+• New: the Memory widget can show a different moment more often, up to every hour (long-press it).
+• More contrast, clearer TalkBack announcements.
+• Groundwork for iPhone (your data stays), plus polish for updates and the app lock.
+• Thanks to lawswit!

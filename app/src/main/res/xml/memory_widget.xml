@@ -11,4 +11,6 @@
     android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="21600000"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:configure="app.sinceus.widget.MemoryWidgetConfig"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

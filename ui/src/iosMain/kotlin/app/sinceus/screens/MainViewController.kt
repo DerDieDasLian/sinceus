@@ -1,6 +1,11 @@
 package app.sinceus.screens
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
 import app.sinceus.data.FileSource
 import app.sinceus.data.ZipReader
@@ -39,14 +44,73 @@ private val versionName: String
 /** Die zuletzt gewählte Datei war keine Sicherung von Since Us */
 private val importFailed = mutableStateOf(false)
 
+/** Die nächste gewählte Datei soll ein geschütztes Fotobuch oder eine geschützte Sicherung sein */
+private var expectLocked = false
+
+/** Legt eine automatische Sicherung im gewählten Ordner ab (Swift) */
+private var storeAutoBackup: (String) -> Unit = {}
+
 /**
  * Der Bildschirm der App; [onPickBackup] öffnet in Swift die Dateiauswahl,
  * [onShareFile] bietet eine fertige Datei zum Speichern oder Teilen an.
+ * [onChooseBackupFolder] lässt einen Ordner für die automatische Sicherung wählen,
+ * [onStoreAutoBackup] legt eine fertige Sicherung dort ab.
  */
-fun MainViewController(onPickBackup: () -> Unit, onShareFile: (String) -> Unit): UIViewController =
-    ComposeUIViewController {
-        SinceUsApp(data, onPickBackup, importFailed.value, versionName, onExportBackup = { exportBackup(onShareFile) })
+fun MainViewController(
+    onPickBackup: () -> Unit,
+    onShareFile: (String) -> Unit,
+    onChooseBackupFolder: () -> Unit,
+    onStoreAutoBackup: (String) -> Unit,
+): UIViewController {
+    storeAutoBackup = onStoreAutoBackup
+    return ComposeUIViewController {
+        val settings by data.settings.collectAsState(null)
+        Box(Modifier.fillMaxSize()) {
+            SinceUsApp(
+                data = data,
+                onPickBackup = {
+                    expectLocked = false
+                    onPickBackup()
+                },
+                importFailed = importFailed.value,
+                versionName = versionName,
+                onExportBackup = { exportBackup(onShareFile) },
+                appLock = AppLock.enabled.value,
+                onAppLock = AppLock::setEnabled,
+                autoBackup = AutoBackup.info.value,
+                onAutoBackup = { on -> if (on) onChooseBackupFolder() else AutoBackup.disable() },
+                onOpenLocked = {
+                    expectLocked = true
+                    onPickBackup()
+                },
+            )
+            LockedFilesLayer(settings?.colors.orEmpty(), settings?.font.orEmpty(), data, onShareFile)
+            // Liegt über allem, damit nichts von der App durchscheint
+            AppLockLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
+        }
     }
+}
+
+/** Die App geht in den Hintergrund (aus Swift, scenePhase) */
+fun appDidLeave() = AppLock.left()
+
+/** Die App ist wieder vorne (aus Swift, scenePhase); fällige automatische Sicherung anlegen */
+fun appDidReturn() {
+    AppLock.returned()
+    AutoBackup.runIfDue(data, storeAutoBackup)
+}
+
+/** Ordner für die automatische Sicherung gewählt: gleich die erste Sicherung anlegen */
+fun autoBackupFolderChosen() {
+    AutoBackup.refresh()
+    AutoBackup.runIfDue(data, storeAutoBackup)
+}
+
+/** Swift hat die automatische Sicherung abgelegt (oder es nicht geschafft) */
+fun autoBackupStored() = AutoBackup.refresh()
+
+/** Ob Swift die App in der App-Übersicht abdecken soll */
+fun appLockOn(): Boolean = AppLock.enabled.value
 
 /** Schreibt die Sicherung in den Zwischenspeicher und reicht sie an Swift weiter */
 private fun exportBackup(onShareFile: (String) -> Unit) {
@@ -62,6 +126,14 @@ private fun exportBackup(onShareFile: (String) -> Unit) {
  */
 @OptIn(ExperimentalForeignApi::class)
 fun importBackup(path: String) {
+    // Geschützte Datei: erst nach dem Passwort fragen (Sicherung oder Fotobuch)
+    val wantedLocked = expectLocked
+    expectLocked = false
+    if (LockedFiles.offer(path)) return
+    if (wantedLocked) {
+        LockedFiles.notLocked(path)
+        return
+    }
     scope.launch {
         val ok = runCatching {
             FileSource(path).use { source -> data.importBackup(ZipReader(source)) }

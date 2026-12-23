@@ -120,7 +120,6 @@
     <string name="licenses_libraries">Verwendete Bibliotheken</string>
     <string name="licenses_show_text">Apache License 2.0 anzeigen</string>
     <string name="licenses_hide_text">Lizenztext ausblenden</string>
-    <string name="version_value">%1$s (%2$s)</string>
     <plurals name="years">
         <item quantity="one">%s Jahr</item>
         <item quantity="other">%s Jahre</item>
@@ -664,6 +663,16 @@
     <string name="widget_memory_empty_hint">Legt Momente an, dann zeigt das Widget jeden Tag einen davon</string>
     <string name="widget_memory_preview_title">Erstes Date</string>
     <string name="widget_memory_preview_when">vor 2 Jahren</string>
+    <string name="widget_memory_config_title">Erinnerungs-Widget</string>
+    <string name="widget_memory_config_text">Wie oft soll das Widget einen anderen Moment zeigen? An einem Jahrestag zeigt es immer diesen Moment.</string>
+    <string name="widget_memory_every_day">Einmal am Tag</string>
+    <string name="widget_memory_every_hour">Jede Stunde</string>
+    <plurals name="widget_memory_every_hours">
+        <item quantity="one">Jede %d Stunde</item>
+        <item quantity="other">Alle %d Stunden</item>
+    </plurals>
+    <string name="widget_memory_config_note">Android legt die genaue Zeit fest, um Akku zu sparen. Ein Wechsel kann deshalb ein paar Minuten später kommen. Später ändern: lange auf das Widget drücken.</string>
+    <string name="widget_memory_config_done">Fertig</string>
     <plurals name="memory_years_ago">
         <item quantity="one">vor %s Jahr</item>
         <item quantity="other">vor %s Jahren</item>

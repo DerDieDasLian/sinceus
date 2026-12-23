@@ -118,7 +118,6 @@
     <string name="licenses_libraries">使用したライブラリ</string>
     <string name="licenses_show_text">Apache License 2.0を表示</string>
     <string name="licenses_hide_text">ライセンステキストを非表示</string>
-    <string name="version_value">%1$s (%2$s)</string>
     <plurals name="years">
         <item quantity="one">%s year</item>
         <item quantity="other">%s年</item>

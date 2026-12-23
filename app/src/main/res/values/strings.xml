@@ -23,6 +23,7 @@
     <string name="notify_blocked">Notifications are blocked in the Android settings</string>
     <string name="notify_summary">Monthly and yearly anniversaries, every 100 days and more</string>
     <string name="notify_time">Time</string>
+    <!-- The time as the phone formats it (e.g. 09:00 or 9:00 AM). Often shown on its own. Only change this if your language adds a word, e.g. German uses "%1$s Uhr". Otherwise keep %1$s. -->
     <string name="time_value">%1$s</string>
     <string name="send_test">Send test notification</string>
     <string name="add_widget">Add widget to home screen</string>
@@ -121,7 +122,7 @@
     <string name="licenses_libraries">Libraries used</string>
     <string name="licenses_show_text">Show Apache License 2.0</string>
     <string name="licenses_hide_text">Hide license text</string>
-    <string name="version_value">%1$s (%2$s)</string>
+    <string name="version_value" translatable="false">%1$s (%2$s)</string>
     <plurals name="years">
         <item quantity="one">%s year</item>
         <item quantity="other">%s years</item>
@@ -216,6 +217,7 @@
     <string name="moment_delete_text">The moment and its photos will be removed from this device.</string>
     <string name="delete">Delete</string>
     <string name="moment_next_anniversary">Next anniversary: %1$s</string>
+    <!-- Anniversary of a moment: %1$s = moment title, %2$s = duration, e.g. "First holiday (2 years)". Adjust brackets or order if your language needs it. -->
     <string name="moment_anniversary_title">%1$s (%2$s)</string>
     <string name="notify_moment">Today %1$s ago: %2$s</string>
     <plurals name="moments_count">
@@ -671,6 +673,16 @@
     <string name="widget_memory_empty_hint">Add moments and this widget shows one every day</string>
     <string name="widget_memory_preview_title">First date</string>
     <string name="widget_memory_preview_when">2 years ago</string>
+    <string name="widget_memory_config_title">Memory widget</string>
+    <string name="widget_memory_config_text">How often should the widget show a different moment? On an anniversary, it always shows that moment.</string>
+    <string name="widget_memory_every_day">Once a day</string>
+    <string name="widget_memory_every_hour">Every hour</string>
+    <plurals name="widget_memory_every_hours">
+        <item quantity="one">Every %d hour</item>
+        <item quantity="other">Every %d hours</item>
+    </plurals>
+    <string name="widget_memory_config_note">Android decides the exact timing to save battery, so a change can come a few minutes late. To change it later, long-press the widget.</string>
+    <string name="widget_memory_config_done">Done</string>
     <plurals name="memory_years_ago">
         <item quantity="one">%s year ago</item>
         <item quantity="other">%s years ago</item>
