@@ -87,10 +87,12 @@ def release():
 
 
 def downloads():
+    # Nur echte APKs: die fdroid-*.apk.bin lädt F-Droid automatisch zum Vergleich beim Nachbau,
+    # SHA256SUMS.txt holen vor allem Prüf-Werkzeuge. Beides sind keine Installationen.
     total, page = 0, 1
     while True:
         rel = get(f"https://api.github.com/repos/{REPO}/releases?per_page=100&page={page}")
-        total += sum(a["download_count"] for r in rel for a in r["assets"])
+        total += sum(a["download_count"] for r in rel for a in r["assets"] if a["name"].endswith(".apk"))
         if len(rel) < 100:
             return short(total)
         page += 1
