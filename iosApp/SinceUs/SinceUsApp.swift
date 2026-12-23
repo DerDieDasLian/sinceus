@@ -273,16 +273,18 @@ final class FolderPicker: NSObject, UIDocumentPickerDelegate {
 /**
  * Was Kotlin für den Abgleich von Swift braucht: AES-256-GCM aus CryptoKit (keine eigene
  * Verschlüsselung), QR-Codes aus Core Image und VisionKit, Schlüsselbund und Teilen.
+ * Kamera und Teilen laufen auf dem Hauptthread, Verschlüsselung und Schlüsselbund auf jedem Thread.
  */
-final class Services: NSObject, IosServices {
-    func aesGcmSeal(key: Data, nonce: Data, aad: Data, plain: Data) -> Data? {
+@MainActor
+final class Services: NSObject, @preconcurrency IosServices {
+    nonisolated func aesGcmSeal(key: Data, nonce: Data, aad: Data, plain: Data) -> Data? {
         guard let nonce = try? AES.GCM.Nonce(data: nonce),
               let box = try? AES.GCM.seal(plain, using: SymmetricKey(data: key), nonce: nonce, authenticating: aad)
         else { return nil }
         return box.ciphertext + box.tag
     }
 
-    func aesGcmOpen(key: Data, nonce: Data, aad: Data, sealed: Data) -> Data? {
+    nonisolated func aesGcmOpen(key: Data, nonce: Data, aad: Data, sealed: Data) -> Data? {
         guard sealed.count >= 16,
               let nonce = try? AES.GCM.Nonce(data: nonce),
               let box = try? AES.GCM.SealedBox(nonce: nonce, ciphertext: sealed.dropLast(16), tag: sealed.suffix(16))
@@ -291,7 +293,7 @@ final class Services: NSObject, IosServices {
     }
 
     /** Ein Bildpunkt pro Feld; Kotlin vergrößert ohne Weichzeichnen */
-    func qrCode(text: String) -> Data? {
+    nonisolated func qrCode(text: String) -> Data? {
         guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
         filter.setValue(Data(text.utf8), forKey: "inputMessage")
         filter.setValue("M", forKey: "inputCorrectionLevel")
@@ -318,7 +320,7 @@ final class Services: NSObject, IosServices {
         top.present(sheet, animated: true)
     }
 
-    func loadSecret(name: String) -> Data? {
+    nonisolated func loadSecret(name: String) -> Data? {
         var query = Self.query(name)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -327,7 +329,7 @@ final class Services: NSObject, IosServices {
         return result as? Data
     }
 
-    func saveSecret(name: String, value: Data?) {
+    nonisolated func saveSecret(name: String, value: Data?) {
         SecItemDelete(Self.query(name) as CFDictionary)
         guard let value else { return }
         var query = Self.query(name)
@@ -337,7 +339,7 @@ final class Services: NSObject, IosServices {
         SecItemAdd(query as CFDictionary, nil)
     }
 
-    private static func query(_ name: String) -> [String: Any] {
+    nonisolated private static func query(_ name: String) -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: "app.sinceus.ios",
