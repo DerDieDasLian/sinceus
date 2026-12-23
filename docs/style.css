@@ -461,6 +461,16 @@ html, body { overflow-x: clip; }
 .faq summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius); }
 .faq details p { padding: 0 28px 24px; }
 
+/* Weihnachtsgeschenk-Hinweis zum Start auf Google Play (site.js zeigt ihn bis zum 6. Januar 2027) */
+.gift { display: inline-flex; align-items: center; gap: 8px; margin: 22px 0 0; padding: 7px 16px 7px 10px; border-radius: 999px;
+  font-size: .92rem; color: var(--fg); text-decoration: none; box-shadow: inset 0 0 0 1px var(--line); }
+.gift:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+.gift:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gift[hidden] { display: none; }
+.gift svg { width: 22px; height: 22px; padding: 4px; border-radius: 50%; fill: var(--on-accent); background: var(--accent); flex: none; }
+.gift span { text-align: left; }
+@media (max-width: 640px) { .gift { font-size: .8rem; gap: 6px; padding: 6px 12px 6px 8px; } .gift svg { width: 20px; height: 20px; } }
+
 /* Winter (Dezember bis Februar): Schneekappen auf Knöpfen, fallender Schnee kommt aus site.js */
 :root { --snow: #ffffff; --flake: rgba(150, 172, 204, .75); }
 @media (prefers-color-scheme: dark) { :root { --snow: #f4f7ff; --flake: rgba(255, 255, 255, .6); } }

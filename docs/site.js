@@ -31,6 +31,13 @@
       });
     });
   }
+  // Weihnachtsgeschenk-Hinweis zum Start auf Google Play, verschwindet nach dem 6. Januar 2027 von selbst
+  var gift = document.querySelector(".gift[data-until]");
+  if (gift) {
+    if (Date.now() < new Date(gift.getAttribute("data-until")).getTime()) gift.hidden = false;
+    else gift.remove();
+  }
+
   // Schnee im Winter: leise fallende, gezeichnete Flocken. Ohne Bewegungswunsch nur die Schneekappen.
   if (root.classList.contains("winter") && !calm && window.HTMLCanvasElement) {
     var canvas = document.createElement("canvas");
