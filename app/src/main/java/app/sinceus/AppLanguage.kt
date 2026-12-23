@@ -14,7 +14,7 @@ import java.util.Locale
  * (sie steht dann auch in den App-Infos), davor merkt sich die App die Wahl selbst.
  */
 object AppLanguage {
-    /** "" = wie das Handy, danach die Sprachen aus appLanguages in app/build.gradle.kts */
+    /** "" = wie das Handy, danach die Sprachen aus appLanguages in build.gradle.kts (Hauptordner) */
     val OPTIONS = listOf("") + BuildConfig.APP_LANGUAGES.split(",")
 
     /** Englisch und Deutsch werden direkt geschrieben, nicht übersetzt: In der Sprachauswahl steht bei ihnen keine Zahl */

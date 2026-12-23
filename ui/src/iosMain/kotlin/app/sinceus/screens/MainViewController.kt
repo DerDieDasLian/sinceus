@@ -44,12 +44,23 @@ private val versionName: String
 /** Die zuletzt gewählte Datei war keine Sicherung von Since Us */
 private val importFailed = mutableStateOf(false)
 
+/** Legt eine automatische Sicherung im gewählten Ordner ab (Swift) */
+private var storeAutoBackup: (String) -> Unit = {}
+
 /**
  * Der Bildschirm der App; [onPickBackup] öffnet in Swift die Dateiauswahl,
  * [onShareFile] bietet eine fertige Datei zum Speichern oder Teilen an.
+ * [onChooseBackupFolder] lässt einen Ordner für die automatische Sicherung wählen,
+ * [onStoreAutoBackup] legt eine fertige Sicherung dort ab.
  */
-fun MainViewController(onPickBackup: () -> Unit, onShareFile: (String) -> Unit): UIViewController =
-    ComposeUIViewController {
+fun MainViewController(
+    onPickBackup: () -> Unit,
+    onShareFile: (String) -> Unit,
+    onChooseBackupFolder: () -> Unit,
+    onStoreAutoBackup: (String) -> Unit,
+): UIViewController {
+    storeAutoBackup = onStoreAutoBackup
+    return ComposeUIViewController {
         val settings by data.settings.collectAsState(null)
         Box(Modifier.fillMaxSize()) {
             SinceUsApp(
@@ -60,17 +71,32 @@ fun MainViewController(onPickBackup: () -> Unit, onShareFile: (String) -> Unit):
                 onExportBackup = { exportBackup(onShareFile) },
                 appLock = AppLock.enabled.value,
                 onAppLock = AppLock::setEnabled,
+                autoBackup = AutoBackup.info.value,
+                onAutoBackup = { on -> if (on) onChooseBackupFolder() else AutoBackup.disable() },
             )
             // Liegt über allem, damit nichts von der App durchscheint
             AppLockLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
         }
     }
+}
 
 /** Die App geht in den Hintergrund (aus Swift, scenePhase) */
 fun appDidLeave() = AppLock.left()
 
-/** Die App ist wieder vorne (aus Swift, scenePhase) */
-fun appDidReturn() = AppLock.returned()
+/** Die App ist wieder vorne (aus Swift, scenePhase); fällige automatische Sicherung anlegen */
+fun appDidReturn() {
+    AppLock.returned()
+    AutoBackup.runIfDue(data, storeAutoBackup)
+}
+
+/** Ordner für die automatische Sicherung gewählt: gleich die erste Sicherung anlegen */
+fun autoBackupFolderChosen() {
+    AutoBackup.refresh()
+    AutoBackup.runIfDue(data, storeAutoBackup)
+}
+
+/** Swift hat die automatische Sicherung abgelegt (oder es nicht geschafft) */
+fun autoBackupStored() = AutoBackup.refresh()
 
 /** Ob Swift die App in der App-Übersicht abdecken soll */
 fun appLockOn(): Boolean = AppLock.enabled.value

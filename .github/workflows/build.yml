@@ -64,6 +64,9 @@ jobs:
         run: ./gradlew testGithubDebugUnitTest :shared:jvmTest :ui:compileKotlinJvm
       - name: Build all variants
         run: ./gradlew assembleGithubRelease assembleFdroidRelease bundlePlayRelease
+      # Nur fertige Sprachen in den gemeinsamen Texten, keine unnötigen Dateien aus Bibliotheken
+      - name: Check APK contents
+        run: for apk in app/build/outputs/apk/*/release/*.apk; do .github/scripts/check-apk.sh "$apk"; done
       # Findet z. B. Aufrufe, die auf älteren Android-Versionen abstürzen, und kaputte Platzhalter
       # in Übersetzungen. Nur Fehler lassen den Lauf scheitern, Einstellungen dazu in lint.xml.
       - name: Lint

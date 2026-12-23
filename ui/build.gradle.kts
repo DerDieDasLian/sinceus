@@ -71,16 +71,22 @@ kotlin {
  */
 val appRes = rootProject.file("app/src/main/res")
 val sharedRes = layout.buildDirectory.dir("generated/sharedRes")
+// Nur die Sprachen aus appLanguages (build.gradle.kts im Hauptordner). Unfertige Übersetzungen
+// aus Weblate blieben sonst drin, und ein Handy auf Französisch zeigte hier halb Französisch, halb
+// Englisch, während der Rest der App Englisch ist.
+@Suppress("UNCHECKED_CAST")
+val appLanguages = rootProject.extra["appLanguages"] as List<String>
+val stringFolders = listOf("values") + appLanguages.filter { it != "en" }.map { "values-" + it.replace("-", "-r") }
 val copyAppResources by tasks.registering(Sync::class) {
     from(appRes) {
-        include("values/strings.xml", "values-*/strings.xml")
-        exclude("values-b+*/**", "values-night*/**", "values-v*/**")
+        include(stringFolders.map { "$it/strings.xml" })
         // Compose Multiplatform ersetzt nur nummerierte Platzhalter (%1$s), Android auch %s und %d
         filter { line -> Regex("(?<!%)%([sd])").replace(line) { "%1\$" + it.groupValues[1] } }
     }
     filteringCharset = "UTF-8"
     // Ändert sich die Umwandlung, muss Gradle neu kopieren (sonst bleibt eine alte Kopie liegen)
     inputs.property("placeholders", 3)
+    inputs.property("languages", stringFolders)
     // Zeichen von whirlybyte für den Hinweis ganz unten in den Einstellungen
     from(appRes) {
         include("drawable-nodpi/whirlybyte_mascot.png")
