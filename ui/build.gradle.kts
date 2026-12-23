@@ -82,10 +82,15 @@ val copyAppResources by tasks.registering(Sync::class) {
         include(stringFolders.map { "$it/strings.xml" })
         // Compose Multiplatform ersetzt nur nummerierte Platzhalter (%1$s), Android auch %s und %d
         filter { line -> Regex("(?<!%)%([sd])").replace(line) { "%1\$" + it.groupValues[1] } }
+        // Android schreibt ' " @ ? mit Backslash und ein festes Prozentzeichen als %%.
+        // Compose Multiplatform zeigt beides wörtlich an ("Alex\'s", "6%%"), daher hier auflösen.
+        filter { line ->
+            line.replace("\\'", "'").replace("\\\"", "\"").replace("\\@", "@").replace("\\?", "?").replace("%%", "%")
+        }
     }
     filteringCharset = "UTF-8"
     // Ändert sich die Umwandlung, muss Gradle neu kopieren (sonst bleibt eine alte Kopie liegen)
-    inputs.property("placeholders", 3)
+    inputs.property("placeholders", 4)
     inputs.property("languages", stringFolders)
     // Zeichen von whirlybyte für den Hinweis ganz unten in den Einstellungen
     from(appRes) {

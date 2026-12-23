@@ -44,6 +44,9 @@ private val versionName: String
 /** Die zuletzt gewählte Datei war keine Sicherung von Since Us */
 private val importFailed = mutableStateOf(false)
 
+/** Die nächste gewählte Datei soll ein geschütztes Fotobuch oder eine geschützte Sicherung sein */
+private var expectLocked = false
+
 /** Legt eine automatische Sicherung im gewählten Ordner ab (Swift) */
 private var storeAutoBackup: (String) -> Unit = {}
 
@@ -67,10 +70,13 @@ fun MainViewController(
         val settings by data.settings.collectAsState(null)
         Box(Modifier.fillMaxSize()) {
             SinceUsApp(
-                data,
-                onPickBackup,
-                importFailed.value,
-                versionName,
+                data = data,
+                onPickBackup = {
+                    expectLocked = false
+                    onPickBackup()
+                },
+                importFailed = importFailed.value,
+                versionName = versionName,
                 onExportBackup = { exportBackup(onShareFile) },
                 appLock = AppLock.enabled.value,
                 onAppLock = AppLock::setEnabled,
@@ -80,8 +86,13 @@ fun MainViewController(
                     SyncPage(s, onSend = { IosSync.send(data, onShareFile) }, onOpen = onPickBackup)
                 },
                 syncPaired = IosSync.pairing.value != null,
+                onOpenLocked = {
+                    expectLocked = true
+                    onPickBackup()
+                },
             )
             SyncNoteLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
+            LockedFilesLayer(settings?.colors.orEmpty(), settings?.font.orEmpty(), data, onShareFile)
             // Liegt über allem, damit nichts von der App durchscheint
             AppLockLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
         }
@@ -124,6 +135,14 @@ private fun exportBackup(onShareFile: (String) -> Unit) {
  */
 @OptIn(ExperimentalForeignApi::class)
 fun importBackup(path: String) {
+    // Geschützte Datei: erst nach dem Passwort fragen (Sicherung oder Fotobuch)
+    val wantedLocked = expectLocked
+    expectLocked = false
+    if (LockedFiles.offer(path)) return
+    if (wantedLocked) {
+        LockedFiles.notLocked(path)
+        return
+    }
     scope.launch {
         if (IosSync.isSyncFile(path)) {
             importFailed.value = false
