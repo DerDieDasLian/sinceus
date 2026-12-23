@@ -30,10 +30,38 @@ Counts how long you have been together and reminds you of every special day.
 
 Since Us counts the days, weeks and months you have been together and reminds you of every anniversary, birthday and special day. It works for two people and for poly relationships, needs no account and keeps everything on your phone.
 
-- **Private by design:** no account, no server, no tracking. The F-Droid and Google Play versions have no internet access at all.
-- **Free forever:** no ads, no subscription, no premium version.
-- **For every kind of love:** queer at its core and built for poly relationships too.
-- **Open source:** licensed under the GPL, available in nine languages with more on the way.
+<table>
+<tr>
+<td width="25%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/private-dark.svg"><img src=".github/readme/icons/private-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Private by design</b><br>
+No account, no server, no tracking. The F-Droid and Google Play versions have no internet access at all.
+
+</td>
+<td width="25%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/free-dark.svg"><img src=".github/readme/icons/free-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Free forever</b><br>
+No ads, no subscription, no premium version.
+
+</td>
+<td width="25%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/love-dark.svg"><img src=".github/readme/icons/love-light.svg" width="28" height="28" alt=""></picture><br>
+<b>For every kind of love</b><br>
+Queer at its core and built for poly relationships too.
+
+</td>
+<td width="25%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/code-dark.svg"><img src=".github/readme/icons/code-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Open source</b><br>
+Licensed under the GPL, in nine languages with more on the way.
+
+</td>
+</tr>
+</table>
 
 ### Hi, I'm Lian
 
@@ -45,43 +73,140 @@ Every feature, fix and reply here comes from one person who really cares about t
 
 ## Features
 
-**Counting and reminders**
+<table>
+<tr>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/counter-dark.svg"><img src=".github/readme/icons/counter-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Live counter</b><br>
+Days, weeks, months and hours together, down to the second.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/bell-dark.svg"><img src=".github/readme/icons/bell-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Reminders</b><br>
+Anniversaries, birthdays, every 100 days and fun numbers like 222, at a time you choose.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/moments-dark.svg"><img src=".github/readme/icons/moments-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Moments</b><br>
+Notes, places, tags and photos, as a timeline or a calendar.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/book-dark.svg"><img src=".github/readme/icons/book-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Photo book</b><br>
+Your moments as a PDF, protected with a password if you like.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/calendar-dark.svg"><img src=".github/readme/icons/calendar-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Year in review</b><br>
+Swipe through your year on your anniversary.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/widgets-dark.svg"><img src=".github/readme/icons/widgets-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Widgets</b><br>
+Days together, a countdown, a daily memory and a compact counter.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/share-dark.svg"><img src=".github/readme/icons/share-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Share</b><br>
+Your days, the live counter or a moment as a picture for your story.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/poly-dark.svg"><img src=".github/readme/icons/poly-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Poly mode</b><br>
+Several people and relationships, each with its own date, color and reminders.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/distance-dark.svg"><img src=".github/readme/icons/distance-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Long distance</b><br>
+A countdown to your next meeting and the time at the other place.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/sync-dark.svg"><img src=".github/readme/icons/sync-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Sync without a server</b><br>
+Pair with a QR code and sync encrypted, by file or through a folder.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/backup-dark.svg"><img src=".github/readme/icons/backup-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Backup and app lock</b><br>
+Everything in one file, optional password, fingerprint or PIN lock.
+
+</td>
+<td width="33%" valign="top">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/palette-dark.svg"><img src=".github/readme/icons/palette-light.svg" width="28" height="28" alt=""></picture><br>
+<b>Make it yours</b><br>
+Light and dark mode, color themes, your own photo and several fonts.
+
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>All features in detail</b></summary>
+
 - Days, weeks, months and hours together, plus a live counter down to the second
+- Your own photo with adjustable framing, or one of several backgrounds, plus an optional slideshow with more photos
 - Notifications on monthly and yearly anniversaries, birthdays, every 100 days, fun numbers like 222 and every 50 weeks, at a time you choose
 - Upcoming special days with a countdown, and confetti on your anniversary
-
-**Moments**
-- Note, place, tags and as many photos as you like, for one day or several (a vacation, for example), as a timeline or a calendar, with a yearly reminder
-- A photo book (PDF) of your moments, protected with a password if you like
+- Moments: note, place, tags and as many photos as you like, for one day or several (a vacation, for example), as a timeline or a calendar, with a yearly reminder
+- Save your moments as a photo book (PDF), protected with a password if you like
 - A year in review to swipe through on your anniversary, for earlier years too (can be turned off)
-
-**Widgets and sharing**
-- Home screen widgets: a card with your names and days together, a countdown, a daily memory with a photo and a compact counter
+- Home screen widgets: a love card with your names and days together, a countdown, a daily memory with a photo and a compact counter
 - Share your days, the live counter or a single moment as a picture for your status or story
-
-**Poly and long distance**
-- Poly mode: more than two people and several relationships, each with its own date, color, photo, special days and reminders, plus a discreet mode with initials only
-- Long distance: a countdown to your next meeting and the time at the other place, with a built-in list of about 34,000 cities
-
-**Your data**
-- Everything stays on the device, with an optional app lock (fingerprint or PIN) and one-tap "delete all data"
-- Backup as a file with all data and photos, protected with a password if you like
-- Sync between phones without a server: pair once with a QR code, then exchange an encrypted file (AES-256-GCM) that only opens on your paired phones, or sync automatically through a folder that another app keeps in sync
-
-**Make it yours**
-- Your own photo with adjustable framing or one of several backgrounds, plus an optional slideshow
+- Long distance: counts down to your next meeting and shows the time at the other place, with a built-in list of about 34,000 cities
+- Guided setup, optional start time, one-tap "delete all data"
+- Backup as a file (all data and photos) to move to a new phone, without internet, protected with a password if you like
+- Sync between phones without a server: pair once with a QR code, then send each other an encrypted file (AES-256-GCM) that opens right in the app and only on your paired phones. Or let it happen by itself through a folder that another app keeps in sync, also with several devices per person, while Since Us itself stays offline
 - Light and dark mode, color themes, your own color or the colors of your wallpaper, several fonts
-- English, German, Spanish, Italian, Dutch, Russian, Belarusian, Japanese and Chinese, changeable right in the app
-- A little rainbow decoration in Pride Month (June)
+- English, German, Spanish, Italian, Dutch, Russian, Belarusian, Japanese and Chinese (more on the way), language can be changed right in the app
+- No account, no ads, no tracking, all data stays on the device, optional app lock with fingerprint or PIN
+- Poly mode: more than two people and several relationships, each with its own date, color, photo, special days and reminders, plus a discreet mode with initials only
+- For every kind of love, no matter who you are, whom you love or how many of you there are, with a little rainbow decoration in Pride Month (June)
+
+</details>
 
 ## Download
 
-| Where | What you get |
+<p align="center">
+<a href="https://f-droid.org/packages/app.sinceus/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/get-fdroid-dark.svg"><img src=".github/readme/get-fdroid-light.svg" width="200" height="56" alt="Get it on F-Droid"></picture></a>
+<a href="https://play.google.com/store/apps/details?id=app.sinceus"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/get-play-dark.svg"><img src=".github/readme/get-play-light.svg" width="200" height="56" alt="Get it on Google Play"></picture></a>
+<a href="https://github.com/DerDieDasLian/sinceus/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/get-github-dark.svg"><img src=".github/readme/get-github-light.svg" width="200" height="56" alt="Download from GitHub"></picture></a>
+<a href="https://testflight.apple.com/join/8ZsZjYTb"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/get-iphone-dark.svg"><img src=".github/readme/get-iphone-light.svg" width="200" height="56" alt="Open test for iPhone on TestFlight"></picture></a>
+</p>
+
+| Version | What you get |
 | --- | --- |
-| [**F-Droid**](https://f-droid.org/packages/app.sinceus/) | Built from source by F-Droid, no internet access |
-| [**Google Play**](https://play.google.com/store/apps/details?id=app.sinceus) | Updates through the Play Store, no internet access |
-| [**GitHub Releases**](https://github.com/DerDieDasLian/sinceus/releases/latest) | Checks for updates once a day and installs them with one tap (can be turned off), works with [Obtainium](https://github.com/ImranR98/Obtainium) |
-| [**iPhone (TestFlight)**](https://testflight.apple.com/join/8ZsZjYTb) | Open test, anyone can join ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)) |
+| F-Droid | Built from source by F-Droid, no internet access |
+| Google Play | Updates through the Play Store, no internet access |
+| GitHub | Checks for updates once a day and installs them with one tap (can be turned off), works with [Obtainium](https://github.com/ImranR98/Obtainium) |
+| iPhone | Open test on TestFlight, anyone can join ([#53](https://github.com/DerDieDasLian/sinceus/issues/53)) |
 
 The three Android versions are signed differently, so switching between them requires uninstalling first. If notifications arrive late, set *Settings → Apps → Since Us → Battery* to "Unrestricted".
 
