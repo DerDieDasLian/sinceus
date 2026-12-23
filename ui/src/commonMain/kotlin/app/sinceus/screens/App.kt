@@ -72,6 +72,9 @@ fun SinceUsApp(
     /** Automatische Sicherung: Stand (null = aus) und Schalter, onAutoBackup null = gibt es hier nicht */
     autoBackup: AutoBackupInfo? = null,
     onAutoBackup: ((Boolean) -> Unit)? = null,
+    /** Seite „Abgleich“ in den Einstellungen, null = gibt es hier nicht; syncPaired = schon gekoppelt */
+    syncPage: (@Composable (LoveSettings) -> Unit)? = null,
+    syncPaired: Boolean = false,
     /** Geschütztes Fotobuch oder geschützte Sicherung öffnen, null = gibt es hier nicht */
     onOpenLocked: (() -> Unit)? = null,
 ) {
@@ -163,6 +166,8 @@ fun SinceUsApp(
                             testNotification = true,
                             appLock = onAppLock != null,
                             autoBackup = onAutoBackup != null,
+                            syncPage = syncPage?.let { page -> { page(s) } },
+                            syncPaired = syncPaired,
                             lockedFiles = onOpenLocked != null,
                             fontLabel = if (fontsBundled) FontCatalog.find(s.font).label() else null,
                             fontPage = { onClose ->

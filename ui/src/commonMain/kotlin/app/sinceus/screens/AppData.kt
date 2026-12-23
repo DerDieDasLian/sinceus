@@ -16,6 +16,12 @@ import app.sinceus.data.StoreKeys
 import app.sinceus.data.ZipReader
 import app.sinceus.data.ZipWriter
 import app.sinceus.data.nowMillis
+import app.sinceus.data.sync.MergeResult
+import app.sinceus.data.sync.SyncCodec
+import app.sinceus.data.sync.SyncData
+import app.sinceus.data.sync.SyncMerge
+import app.sinceus.data.writeModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -213,6 +219,79 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
                 zip.finish()
             }
         }
+    }
+
+    /**
+     * Schreibt die Abgleich-Datei (noch unverschlüsselt) als ZIP nach [target]: sync.json mit
+     * Menschen, Beziehungen, Momenten und gelöschten Momenten plus die Fotos der Momente unter
+     * moments/, genau wie auf Android. [from] ist der Mensch, der dieses Gerät nutzt.
+     */
+    suspend fun exportSync(target: String, from: String?) {
+        val s = current()
+        val deleted = decodeDeleted(dataStore.data.first()[StoreKeys.deleted])
+        withContext(Dispatchers.IO) {
+            fs.write(target.toPath()) {
+                val zip = ZipWriter { write(it) }
+                zip.add(SyncCodec.JSON, SyncCodec.encode(SyncData(s.people, s.relationships, s.moments, deleted, from)).encodeToByteArray())
+                val written = mutableSetOf<String>()
+                s.moments.flatMap { it.photos }.forEach { path ->
+                    val file = path.toPath().takeIf { fs.exists(it) } ?: return@forEach
+                    if (written.add(file.name)) zip.add("${BackupReader.MOMENTS}/${file.name}", fs.read(file) { readByteArray() })
+                }
+                zip.finish()
+            }
+        }
+    }
+
+    /**
+     * Führt eine entschlüsselte Abgleich-Datei ([zip]) mit den eigenen Daten zusammen, wie auf
+     * Android. Wirft eine Exception, wenn sync.json fehlt oder nicht lesbar ist; dann bleibt alles, wie es war.
+     */
+    suspend fun mergeSync(zip: ZipReader): MergeResult {
+        val json = withContext(Dispatchers.IO) { zip.read(SyncCodec.JSON, BackupReader.MAX_JSON_BYTES.toLong()) }
+            ?: throw IllegalArgumentException("sync.json missing")
+        val remote = SyncCodec.decode(json.decodeToString())
+        val local = current()
+        val result = SyncMerge.merge(
+            local.people,
+            local.relationships,
+            local.moments,
+            decodeDeleted(dataStore.data.first()[StoreKeys.deleted]),
+            remote,
+            nowMillis(),
+        )
+        // Fotos der übernommenen Momente in den App-Speicher holen, alte Fotos aufräumen
+        val takenIds = result.taken.map { it.id }.toSet()
+        val moments = withContext(Dispatchers.IO) {
+            val done = mutableMapOf<String, String?>()
+            val merged = result.moments.map { m ->
+                if (m.id !in takenIds) return@map m
+                m.mapPhotos { name ->
+                    done.getOrPut(name) {
+                        val target = folder(BackupReader.MOMENTS) / name
+                        val bytes = runCatching { zip.read("${BackupReader.MOMENTS}/$name", BackupReader.MAX_PHOTO_BYTES) }.getOrNull()
+                        when {
+                            bytes != null -> {
+                                fs.write(target) { write(bytes) }
+                                target.toString()
+                            }
+                            // Foto fehlt in der Datei, liegt aber schon hier (gleicher Name)
+                            fs.exists(target) -> target.toString()
+                            else -> null
+                        }
+                    }
+                }
+            }
+            val keep = merged.flatMap { it.photos }.toSet()
+            local.moments.flatMap { it.photos }.filter { it !in keep }.forEach(::delete)
+            merged
+        }
+        dataStore.edit { prefs ->
+            prefs.writeModel(result.people, result.relationships, stamp = false)
+            prefs[StoreKeys.moments] = MomentCodec.encode(moments)
+            prefs[StoreKeys.deleted] = encodeDeleted(result.deleted)
+        }
+        return result
     }
 
     suspend fun deleteMoment(id: String) {
