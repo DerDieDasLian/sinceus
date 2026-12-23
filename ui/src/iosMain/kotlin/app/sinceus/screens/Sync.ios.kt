@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.FileOpen
+import androidx.compose.material.icons.rounded.FolderOff
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.QrCodeScanner
@@ -61,6 +63,7 @@ import app.sinceus.data.dateOfMillis
 import app.sinceus.data.mediumDate
 import app.sinceus.data.now
 import app.sinceus.data.nowMillis
+import app.sinceus.data.sync.MergeResult
 import app.sinceus.data.sync.PairingCode
 import app.sinceus.data.sync.SyncCodec
 import app.sinceus.data.sync.SyncCrypto
@@ -72,6 +75,20 @@ import app.sinceus.ui.res.sync_bad_qr
 import app.sinceus.ui.res.sync_code_message
 import app.sinceus.ui.res.sync_done
 import app.sinceus.ui.res.sync_failed
+import app.sinceus.ui.res.sync_folder
+import app.sinceus.ui.res.sync_folder_done
+import app.sinceus.ui.res.sync_folder_error
+import app.sinceus.ui.res.sync_folder_failed
+import app.sinceus.ui.res.sync_folder_hint
+import app.sinceus.ui.res.sync_folder_last
+import app.sinceus.ui.res.sync_folder_never
+import app.sinceus.ui.res.sync_folder_nothing_new
+import app.sinceus.ui.res.sync_folder_now
+import app.sinceus.ui.res.sync_folder_now_summary
+import app.sinceus.ui.res.sync_folder_off
+import app.sinceus.ui.res.sync_folder_off_summary
+import app.sinceus.ui.res.sync_folder_on
+import app.sinceus.ui.res.sync_folder_summary
 import app.sinceus.ui.res.sync_intro
 import app.sinceus.ui.res.sync_intro_paired
 import app.sinceus.ui.res.sync_last
@@ -114,7 +131,12 @@ import okio.FileSystem
 import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
+import platform.Foundation.NSDate
+import platform.Foundation.NSDateFormatter
+import platform.Foundation.NSDateFormatterNoStyle
+import platform.Foundation.NSDateFormatterShortStyle
 import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.NSUserDefaults
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
@@ -130,6 +152,9 @@ internal sealed interface SyncNote {
     data object Failed : SyncNote
     data object BadCode : SyncNote
     data object SendFailed : SyncNote
+    data object FolderNothingNew : SyncNote
+    data class FolderDone(val changes: Int) : SyncNote
+    data object FolderFailed : SyncNote
 }
 
 /**
@@ -145,7 +170,8 @@ internal object IosSync {
     private const val LAST = "sync_last"
 
     private val scope = MainScope()
-    private var services: IosServices? = null
+    var services: IosServices? = null
+        private set
     private var primitives: IosSyncPrimitives? = null
     private var crypto: SyncCrypto? = null
 
@@ -237,21 +263,54 @@ internal object IosSync {
     /** Abgleich-Datei schreiben, verschlüsseln und zum Teilen an Swift geben */
     fun send(data: AppData, onShareFile: (String) -> Unit) {
         val p = pairing.value ?: return
-        val c = crypto ?: return
         scope.launch {
-            val tmp = NSTemporaryDirectory().trimEnd('/')
-            val zip = "$tmp/sync-out.zip"
-            val target = "$tmp/" + SyncCodec.fileName(LocalDate.now())
-            val ok = runCatching {
-                data.exportSync(zip, p.me)
-                withContext(Dispatchers.IO) {
-                    FileSource(zip).use { source ->
-                        FileSystem.SYSTEM.write(target.toPath()) { c.encrypt(source, p.key) { write(it) } }
-                    }
-                }
-            }.isSuccess
-            runCatching { FileSystem.SYSTEM.delete(zip.toPath(), mustExist = false) }
+            val target = NSTemporaryDirectory().trimEnd('/') + "/" + SyncCodec.fileName(LocalDate.now())
+            val ok = runCatching { writeFile(data, p, target) }.isSuccess
             if (ok) onShareFile(target) else note.value = SyncNote.SendFailed
+        }
+    }
+
+    /** Schreibt die verschlüsselte Abgleich-Datei für [p] nach [target] */
+    suspend fun writeFile(data: AppData, p: IosPairing, target: String) {
+        val c = crypto ?: throw IllegalStateException("not started")
+        val zip = NSTemporaryDirectory().trimEnd('/') + "/sync-out-" + nowMillis() + ".zip"
+        try {
+            data.exportSync(zip, p.me)
+            withContext(Dispatchers.IO) {
+                FileSource(zip).use { source ->
+                    FileSystem.SYSTEM.write(target.toPath()) { c.encrypt(source, p.key) { write(it) } }
+                }
+            }
+        } finally {
+            runCatching { FileSystem.SYSTEM.delete(zip.toPath(), mustExist = false) }
+        }
+    }
+
+    /** true, wenn die Datei unter [path] zur Kopplung [p] gehört */
+    fun belongsTo(path: String, p: IosPairing): Boolean {
+        val c = crypto ?: return false
+        return runCatching { FileSource(path).use { c.belongsTo(it, p.key) } }.getOrDefault(false)
+    }
+
+    /**
+     * Entschlüsselt die Abgleich-Datei unter [path] und führt sie mit den eigenen Daten zusammen.
+     * Wirft eine Exception, wenn sie nicht passt oder beschädigt ist; dann bleibt alles, wie es war.
+     */
+    suspend fun merge(data: AppData, path: String, p: IosPairing): MergeResult {
+        val c = crypto ?: throw IllegalStateException("not started")
+        val zip = NSTemporaryDirectory().trimEnd('/') + "/sync-in-" + nowMillis() + ".zip"
+        try {
+            withContext(Dispatchers.IO) {
+                FileSource(path).use { source ->
+                    FileSystem.SYSTEM.write(zip.toPath()) { c.decrypt(source, p.key) { write(it) } }
+                }
+            }
+            val result = FileSource(zip).use { data.mergeSync(ZipReader(it)) }
+            pairing.value?.let { save(IosPairing(it.key, it.me, it.since, nowMillis())) }
+            return result
+        } finally {
+            // Auch nach einem Fehler nichts Entschlüsseltes liegen lassen
+            runCatching { FileSystem.SYSTEM.delete(zip.toPath(), mustExist = false) }
         }
     }
 
@@ -264,36 +323,31 @@ internal object IosSync {
     /** Abgleich-Datei unter [path] entschlüsseln und mit den eigenen Daten zusammenführen */
     suspend fun import(data: AppData, path: String) {
         val p = pairing.value
-        val c = crypto
-        if (p == null || c == null) {
+        if (p == null || crypto == null) {
             note.value = SyncNote.NotPaired
             return
         }
-        val zip = NSTemporaryDirectory().trimEnd('/') + "/sync-in.zip"
-        val result = runCatching {
-            withContext(Dispatchers.IO) {
-                FileSource(path).use { source ->
-                    FileSystem.SYSTEM.write(zip.toPath()) { c.decrypt(source, p.key) { write(it) } }
-                }
-            }
-            FileSource(zip).use { data.mergeSync(ZipReader(it)) }
-        }
-        // Auch nach einem Fehler nichts Entschlüsseltes liegen lassen
-        runCatching { FileSystem.SYSTEM.delete(zip.toPath(), mustExist = false) }
-        val merged = result.getOrNull()
-        if (merged == null) {
-            note.value = SyncNote.Failed
-            return
-        }
-        pairing.value?.let { save(IosPairing(it.key, it.me, it.since, nowMillis())) }
-        note.value = SyncNote.Done(merged.added, merged.changed, merged.removed)
+        val merged = runCatching { merge(data, path, p) }.getOrNull()
+        note.value = if (merged == null) SyncNote.Failed else SyncNote.Done(merged.added, merged.changed, merged.removed)
+    }
+
+    /** Hex-Prüfsumme der Daten, die in die Abgleich-Datei kämen (für den Ordner-Abgleich) */
+    suspend fun fingerprint(data: AppData, p: IosPairing): String? {
+        val prim = primitives ?: return null
+        return prim.sha256(data.syncJson(p.me).encodeToByteArray()).joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
     }
 }
 
 /** Seite „Abgleich“ in den Einstellungen, aufgebaut wie auf Android */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SyncPage(settings: LoveSettings, onSend: () -> Unit, onOpen: () -> Unit) {
+internal fun SyncPage(
+    settings: LoveSettings,
+    onSend: () -> Unit,
+    onOpen: () -> Unit,
+    onChooseFolder: () -> Unit,
+    onSyncNow: () -> Unit,
+) {
     val pairing = IosSync.pairing.value
     var me by remember(pairing) { mutableStateOf(pairing?.me) }
     var showQr by remember { mutableStateOf(false) }
@@ -360,6 +414,39 @@ internal fun SyncPage(settings: LoveSettings, onSend: () -> Unit, onOpen: () -> 
             Line()
             SyncRow(Icons.Rounded.FileOpen, stringResource(Res.string.sync_open), stringResource(Res.string.sync_open_summary), onClick = onOpen)
         }
+        val folder = IosFolderSync.state.value
+        SyncCard {
+            if (folder == null) {
+                SyncRow(Icons.Rounded.FolderOpen, stringResource(Res.string.sync_folder), stringResource(Res.string.sync_folder_summary), onClick = onChooseFolder)
+            } else {
+                SyncRow(
+                    Icons.Rounded.FolderOpen,
+                    stringResource(Res.string.sync_folder_on, folder.name.ifBlank { "?" }),
+                    when {
+                        folder.failed -> stringResource(Res.string.sync_folder_error)
+                        folder.last > 0 -> stringResource(
+                            Res.string.sync_folder_last,
+                            mediumDate(dateOfMillis(folder.last)),
+                            shortTime(folder.last),
+                        )
+                        else -> stringResource(Res.string.sync_folder_never)
+                    },
+                    onClick = onChooseFolder,
+                )
+                Line()
+                SyncRow(Icons.Rounded.Sync, stringResource(Res.string.sync_folder_now), stringResource(Res.string.sync_folder_now_summary), onClick = onSyncNow)
+                Line()
+                SyncRow(Icons.Rounded.FolderOff, stringResource(Res.string.sync_folder_off), stringResource(Res.string.sync_folder_off_summary)) {
+                    IosFolderSync.disable()
+                }
+            }
+        }
+        Text(
+            stringResource(Res.string.sync_folder_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
         SyncCard {
             SyncRow(Icons.Rounded.QrCode2, stringResource(Res.string.sync_show_qr_again), stringResource(Res.string.sync_show_qr_again_summary)) {
                 showQr = true
@@ -472,6 +559,9 @@ internal fun BoxScope.SyncNoteLayer(colors: String, font: String) {
         SyncNote.Failed -> stringResource(Res.string.sync_failed)
         SyncNote.BadCode -> stringResource(Res.string.sync_bad_qr)
         SyncNote.SendFailed -> stringResource(Res.string.sync_send_failed)
+        SyncNote.FolderNothingNew -> stringResource(Res.string.sync_folder_nothing_new)
+        is SyncNote.FolderDone -> stringResource(Res.string.sync_folder_done, note.changes)
+        SyncNote.FolderFailed -> stringResource(Res.string.sync_folder_failed)
     }
     SinceUsTheme(colors, font) {
         Surface(
@@ -535,3 +625,9 @@ private fun SyncRow(icon: ImageVector, title: String, summary: String, onClick: 
         modifier = if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier,
     )
 }
+
+/** Uhrzeit wie in den Einstellungen des iPhones (12 oder 24 Stunden) */
+private fun shortTime(millis: Long): String = NSDateFormatter().apply {
+    dateStyle = NSDateFormatterNoStyle
+    timeStyle = NSDateFormatterShortStyle
+}.stringFromDate(NSDate.dateWithTimeIntervalSince1970(millis / 1000.0))

@@ -42,6 +42,27 @@ interface IosServices {
 
     /** Legt ein Geheimnis im Schlüsselbund ab, null löscht es */
     fun saveSecret(name: String, value: NSData?)
+
+    /** Ordner für den Abgleich wählen; danach meldet Swift syncFolderChosen() */
+    fun chooseSyncFolder()
+
+    /** Name des gewählten Abgleich-Ordners, null = keiner gewählt */
+    fun syncFolderName(): String?
+
+    /** Abgleich-Ordner vergessen; die Dateien darin bleiben */
+    fun forgetSyncFolder()
+
+    /**
+     * Dateien im Abgleich-Ordner als "Name<Tab>Stand" (Änderungszeit und Größe), null = Ordner
+     * nicht erreichbar. Läuft nicht auf dem Hauptthread.
+     */
+    fun syncFolderList(): List<String>?
+
+    /** Kopiert die Datei [name] aus dem Ordner nach [target]; nicht auf dem Hauptthread */
+    fun syncFolderRead(name: String, target: String): Boolean
+
+    /** Legt [source] unter [name] im Ordner ab (ersetzt die alte Datei); nicht auf dem Hauptthread */
+    fun syncFolderWrite(source: String, name: String): Boolean
 }
 
 @OptIn(ExperimentalForeignApi::class)
