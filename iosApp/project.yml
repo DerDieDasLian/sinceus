@@ -29,6 +29,24 @@ targets:
         CADisableMinimumFrameDurationOnPhone: true
         # Für die App-Sperre (Übersetzungen in SinceUs/*.lproj/InfoPlist.strings)
         NSFaceIDUsageDescription: Since Us uses Face ID to unlock the app when the app lock is on.
+        # Zum Scannen des QR-Codes beim Koppeln (Abgleich)
+        NSCameraUsageDescription: Since Us uses the camera only to scan the pairing QR code of the other phone.
+        # Abgleich-Dateien (.sinceus) vom anderen Handy direkt in Since Us öffnen
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: app.sinceus.sync
+            UTTypeDescription: Since Us sync file
+            UTTypeConformsTo:
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - sinceus
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Since Us sync file
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes:
+              - app.sinceus.sync
+        LSSupportsOpeningDocumentsInPlace: false
         # Keine eigene Verschlüsselung, die Apple melden müsste (nur das System)
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations:

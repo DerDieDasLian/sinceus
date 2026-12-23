@@ -1,2 +1,6 @@
 /* Für die App-Sperre */
 "NSFaceIDUsageDescription" = "Since Us uses Face ID to unlock the app when the app lock is on.";
+/* Für das Koppeln beim Abgleich */
+"NSCameraUsageDescription" = "Since Us uses the camera only to scan the pairing QR code of the other phone.";
+/* Abgleich-Datei vom anderen Handy */
+"Since Us sync file" = "Since Us sync file";

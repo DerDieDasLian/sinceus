@@ -1,6 +1,10 @@
+import CoreImage
+import CryptoKit
+import Security
 import SwiftUI
 import UniformTypeIdentifiers
 import UserNotifications
+import VisionKit
 import SinceUsKit
 
 /*
@@ -71,6 +75,15 @@ struct ContentView: View {
                     BackupFiles.importBackup(from: url)
                 }
             }
+            // Abgleich-Datei (.sinceus) oder Sicherung in einer anderen App angetippt
+            .onOpenURL { url in
+                guard url.isFileURL else { return }
+                BackupFiles.importBackup(from: url)
+                // Kopien unter Documents/Inbox legt iOS selbst an, sie werden nicht mehr gebraucht
+                if url.path.contains("/Documents/Inbox/") {
+                    try? FileManager.default.removeItem(at: url)
+                }
+            }
             .onAppear {
                 BackupFiles.openSaved()
                 // Beim Start ändert sich scenePhase nicht unbedingt, darum hier einmal melden
@@ -104,7 +117,8 @@ struct ComposeView: UIViewControllerRepresentable {
             onPickBackup: onPickBackup,
             onShareFile: onShareFile,
             onChooseBackupFolder: onChooseBackupFolder,
-            onStoreAutoBackup: onStoreAutoBackup
+            onStoreAutoBackup: onStoreAutoBackup,
+            services: Services()
         )
     }
 
@@ -253,5 +267,145 @@ enum AutoBackupFolder {
 final class FolderPicker: NSObject, UIDocumentPickerDelegate {
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         if let url = urls.first { AutoBackupFolder.picked(url) }
+    }
+}
+
+/**
+ * Was Kotlin für den Abgleich von Swift braucht: AES-256-GCM aus CryptoKit (keine eigene
+ * Verschlüsselung), QR-Codes aus Core Image und VisionKit, Schlüsselbund und Teilen.
+ * Kamera und Teilen laufen auf dem Hauptthread, Verschlüsselung und Schlüsselbund auf jedem Thread.
+ */
+@MainActor
+final class Services: NSObject, @preconcurrency IosServices {
+    nonisolated func aesGcmSeal(key: Data, nonce: Data, aad: Data, plain: Data) -> Data? {
+        guard let nonce = try? AES.GCM.Nonce(data: nonce),
+              let box = try? AES.GCM.seal(plain, using: SymmetricKey(data: key), nonce: nonce, authenticating: aad)
+        else { return nil }
+        return box.ciphertext + box.tag
+    }
+
+    nonisolated func aesGcmOpen(key: Data, nonce: Data, aad: Data, sealed: Data) -> Data? {
+        guard sealed.count >= 16,
+              let nonce = try? AES.GCM.Nonce(data: nonce),
+              let box = try? AES.GCM.SealedBox(nonce: nonce, ciphertext: sealed.dropLast(16), tag: sealed.suffix(16))
+        else { return nil }
+        return try? AES.GCM.open(box, using: SymmetricKey(data: key), authenticating: aad)
+    }
+
+    /** Ein Bildpunkt pro Feld; Kotlin vergrößert ohne Weichzeichnen */
+    nonisolated func qrCode(text: String) -> Data? {
+        guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
+        filter.setValue(Data(text.utf8), forKey: "inputMessage")
+        filter.setValue("M", forKey: "inputCorrectionLevel")
+        guard let image = filter.outputImage, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        return CIContext().pngRepresentation(of: image, format: .RGBA8, colorSpace: space)
+    }
+
+    func canScanQr() -> Bool {
+        DataScannerViewController.isSupported && DataScannerViewController.isAvailable
+    }
+
+    func scanQr(prompt: String, onResult: @escaping (String?) -> Void) {
+        QrScanner.start(prompt: prompt, onResult: onResult)
+    }
+
+    func shareText(text: String) {
+        guard let top = topController() else { return }
+        let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = top.view
+            popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
+        top.present(sheet, animated: true)
+    }
+
+    nonisolated func loadSecret(name: String) -> Data? {
+        var query = Self.query(name)
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var result: AnyObject?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return nil }
+        return result as? Data
+    }
+
+    nonisolated func saveSecret(name: String, value: Data?) {
+        SecItemDelete(Self.query(name) as CFDictionary)
+        guard let value else { return }
+        var query = Self.query(name)
+        query[kSecValueData as String] = value
+        // Nur auf diesem Gerät; auf einem neuen iPhone wird einfach neu gekoppelt
+        query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(query as CFDictionary, nil)
+    }
+
+    nonisolated private static func query(_ name: String) -> [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "app.sinceus.ios",
+            kSecAttrAccount as String: name,
+        ]
+    }
+}
+
+/** Liest einen QR-Code mit der Kamera; Abbrechen oben links */
+final class QrScanner: NSObject, DataScannerViewControllerDelegate {
+    /** Das Kamerafenster hält seinen Delegate nicht selbst fest */
+    private static var current: QrScanner?
+
+    private let onResult: (String?) -> Void
+    private weak var scanner: DataScannerViewController?
+    private var finished = false
+
+    private init(onResult: @escaping (String?) -> Void) {
+        self.onResult = onResult
+    }
+
+    static func start(prompt: String, onResult: @escaping (String?) -> Void) {
+        guard let top = topController(), DataScannerViewController.isSupported, DataScannerViewController.isAvailable else {
+            onResult(nil)
+            return
+        }
+        let me = QrScanner(onResult: onResult)
+        current = me
+        let scanner = DataScannerViewController(
+            recognizedDataTypes: [.barcode(symbologies: [.qr])],
+            qualityLevel: .balanced,
+            isHighlightingEnabled: true
+        )
+        scanner.delegate = me
+        scanner.navigationItem.title = prompt
+        scanner.navigationItem.leftBarButtonItem = UIBarButtonItem(
+            systemItem: .cancel,
+            primaryAction: UIAction { _ in me.finish(nil) }
+        )
+        me.scanner = scanner
+        let nav = UINavigationController(rootViewController: scanner)
+        nav.modalPresentationStyle = .fullScreen
+        top.present(nav, animated: true) {
+            if (try? scanner.startScanning()) == nil { me.finish(nil) }
+        }
+    }
+
+    func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+        for item in addedItems {
+            if case .barcode(let code) = item, let text = code.payloadStringValue {
+                finish(text)
+                return
+            }
+        }
+    }
+
+    func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
+        finish(nil)
+    }
+
+    private func finish(_ text: String?) {
+        guard !finished else { return }
+        finished = true
+        scanner?.stopScanning()
+        scanner?.navigationController?.dismiss(animated: true)
+        onResult(text)
+        QrScanner.current = nil
     }
 }

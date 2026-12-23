@@ -55,14 +55,17 @@ private var storeAutoBackup: (String) -> Unit = {}
  * [onShareFile] bietet eine fertige Datei zum Speichern oder Teilen an.
  * [onChooseBackupFolder] lässt einen Ordner für die automatische Sicherung wählen,
  * [onStoreAutoBackup] legt eine fertige Sicherung dort ab.
+ * [services] bringt Verschlüsselung, QR-Codes und Schlüsselbund aus Swift mit (für den Abgleich).
  */
 fun MainViewController(
     onPickBackup: () -> Unit,
     onShareFile: (String) -> Unit,
     onChooseBackupFolder: () -> Unit,
     onStoreAutoBackup: (String) -> Unit,
+    services: IosServices,
 ): UIViewController {
     storeAutoBackup = onStoreAutoBackup
+    IosSync.start(services)
     return ComposeUIViewController {
         val settings by data.settings.collectAsState(null)
         Box(Modifier.fillMaxSize()) {
@@ -79,11 +82,16 @@ fun MainViewController(
                 onAppLock = AppLock::setEnabled,
                 autoBackup = AutoBackup.info.value,
                 onAutoBackup = { on -> if (on) onChooseBackupFolder() else AutoBackup.disable() },
+                syncPage = { s ->
+                    SyncPage(s, onSend = { IosSync.send(data, onShareFile) }, onOpen = onPickBackup)
+                },
+                syncPaired = IosSync.pairing.value != null,
                 onOpenLocked = {
                     expectLocked = true
                     onPickBackup()
                 },
             )
+            SyncNoteLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
             LockedFilesLayer(settings?.colors.orEmpty(), settings?.font.orEmpty(), data, onShareFile)
             // Liegt über allem, damit nichts von der App durchscheint
             AppLockLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
@@ -123,6 +131,7 @@ private fun exportBackup(onShareFile: (String) -> Unit) {
 /**
  * Übernimmt die Sicherung unter [path] in die App und löscht die Datei danach. Ist es keine
  * Sicherung von Since Us, bleibt alles, wie es war, und ein Hinweis erscheint.
+ * Eine Abgleich-Datei vom anderen Handy wird stattdessen mit den eigenen Daten zusammengeführt.
  */
 @OptIn(ExperimentalForeignApi::class)
 fun importBackup(path: String) {
@@ -135,6 +144,12 @@ fun importBackup(path: String) {
         return
     }
     scope.launch {
+        if (IosSync.isSyncFile(path)) {
+            importFailed.value = false
+            IosSync.import(data, path)
+            NSFileManager.defaultManager.removeItemAtPath(path, error = null)
+            return@launch
+        }
         val ok = runCatching {
             FileSource(path).use { source -> data.importBackup(ZipReader(source)) }
         }.isSuccess
