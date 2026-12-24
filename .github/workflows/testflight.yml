@@ -53,6 +53,17 @@ jobs:
           mkdir -p ~/.gradle
           echo "org.gradle.jvmargs=-Xmx5g -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
 
+      # Erst ab dem iOS-27.1-SDK füllt die App das iPhone Duo ganz aus und die Uhrzeit
+      # rückt in eine Spalte an der Seite (dort steht dann unsere Leiste senkrecht)
+      - name: iOS-SDK prüfen
+        run: |
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "Xcode: $(xcodebuild -version | head -1), iOS-SDK $sdk"
+          if [ "$(printf '%s\n' 27.1 "$sdk" | sort -V | head -1)" != "27.1" ]; then
+            echo "::error::iOS-SDK $sdk ist zu alt, für das iPhone Duo braucht es mindestens 27.1"
+            exit 1
+          fi
+
       - name: Xcode-Projekt erzeugen
         run: |
           brew install xcodegen

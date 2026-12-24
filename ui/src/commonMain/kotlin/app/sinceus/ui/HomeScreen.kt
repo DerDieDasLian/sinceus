@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -46,9 +47,11 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -166,7 +169,10 @@ fun HomeScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
+        // Steht die Uhrzeit in einer Spalte an der Seite (iPhone Duo), bleibt der Inhalt daneben
+        val side = LocalSideColumn.current
+        val beside = if (side == null) Modifier else Modifier.besideColumn()
+        HorizontalPager(pager, Modifier.fillMaxSize().then(beside)) { page ->
             when (pages[page]) {
                 HomePage.Overview -> if (settings.showAll) {
                     PolyOverview(settings, today, onSelect)
@@ -207,34 +213,39 @@ fun HomeScreen(
         // Schwebende Leiste unten, damit oben nichts das Foto verdeckt.
         // Alle Elemente sind gleich hoch und haben rundherum denselben Abstand,
         // so laufen die Rundungen von Leiste und Knöpfen parallel.
-        Row(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(bottom = 16.dp)
-                .shadow(8.dp, CircleShape)
-                .clip(CircleShape)
-                .background(LocalAccent.current.bar)
-                .padding(BarPadding),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            if (pages.size > 1) {
-                ModeSwitch(pager.currentPage, pages) { scope.launch { pager.animateScrollToPage(it) } }
-            }
-            Box(
+        // Mit Spalte an der Seite (iPhone Duo) steht die Leiste senkrecht darin.
+        if (side != null) {
+            SideBar(side, pager.currentPage, pages, onOpenSettings) { scope.launch { pager.animateScrollToPage(it) } }
+        } else {
+            Row(
                 Modifier
-                    .size(BarItemHeight)
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(bottom = 16.dp)
+                    .shadow(8.dp, CircleShape)
                     .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = onOpenSettings),
-                contentAlignment = Alignment.Center,
+                    .background(LocalAccent.current.bar)
+                    .padding(BarPadding),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Icon(
-                    Icons.Rounded.Settings,
-                    contentDescription = stringResource(Res.string.settings),
-                    tint = Color.White,
-                    modifier = Modifier.size(22.dp),
-                )
+                if (pages.size > 1) {
+                    ModeSwitch(pager.currentPage, pages) { scope.launch { pager.animateScrollToPage(it) } }
+                }
+                Box(
+                    Modifier
+                        .size(BarItemHeight)
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button, onClick = onOpenSettings),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Rounded.Settings,
+                        contentDescription = stringResource(Res.string.settings),
+                        tint = Color.White,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
             }
         }
         if (settings.showRecap && recapYear > 0) {
@@ -271,15 +282,83 @@ private fun celebrateOn(settings: LoveSettings, today: LocalDate): Boolean {
     return own || moments
 }
 
-private enum class HomePage(val label: StringResource) {
-    Overview(Res.string.tab_overview),
-    Live(Res.string.tab_live),
-    Moments(Res.string.tab_moments),
+/** Die Seiten der Startseite; das Symbol zeigt die senkrechte Leiste an der Seite */
+private enum class HomePage(val label: StringResource, val icon: ImageVector) {
+    Overview(Res.string.tab_overview, Icons.Rounded.Favorite),
+    Live(Res.string.tab_live, Icons.Rounded.Timer),
+    Moments(Res.string.tab_moments, Icons.Rounded.PhotoLibrary),
 }
 
 /** Mindestens 48 dp, damit jeder Knopf gut zu treffen ist */
 private val BarItemHeight = 48.dp
 private val BarPadding = 4.dp
+
+/**
+ * Die Leiste senkrecht in der Spalte an der Seite, unter Uhrzeit und Kamera, wie Apple es
+ * beim iPhone Duo vorsieht: oben die Seiten als Symbole, darunter das Zahnrad.
+ */
+@Composable
+private fun BoxScope.SideBar(side: SideColumn, selected: Int, pages: List<HomePage>, onOpenSettings: () -> Unit, onSelect: (Int) -> Unit) {
+    Column(
+        Modifier
+            .align(if (side.end) Alignment.TopEnd else Alignment.TopStart)
+            .width(side.width)
+            .padding(top = SideBarTop),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (pages.size > 1) {
+            Column(
+                Modifier
+                    .shadow(8.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(LocalAccent.current.bar)
+                    .padding(BarPadding),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                pages.forEachIndexed { i, page ->
+                    val active = i == selected
+                    Box(
+                        Modifier
+                            .size(BarItemHeight)
+                            .clip(CircleShape)
+                            .background(if (active) Color.White else Color.Transparent)
+                            .selectable(selected = active, role = Role.Tab) { onSelect(i) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            page.icon,
+                            contentDescription = stringResource(page.label),
+                            tint = if (active) LocalAccent.current.strong else Color.White,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+            }
+        }
+        Box(
+            Modifier
+                .shadow(8.dp, CircleShape)
+                .clip(CircleShape)
+                .background(LocalAccent.current.bar)
+                .padding(BarPadding)
+                .size(BarItemHeight)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onOpenSettings),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Rounded.Settings,
+                contentDescription = stringResource(Res.string.settings),
+                tint = Color.White,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}
+
+/** Abstand von oben, damit die senkrechte Leiste unter Kamera, Uhrzeit und Akku beginnt */
+private val SideBarTop = 156.dp
 
 @Composable
 private fun ModeSwitch(selected: Int, pages: List<HomePage>, onSelect: (Int) -> Unit) {

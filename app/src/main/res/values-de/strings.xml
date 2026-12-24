@@ -277,6 +277,9 @@
     <string name="delete_all_hold">Gedrückt halten zum Löschen</string>
     <string name="language">Sprache</string>
     <string name="language_system">Wie am Handy</string>
+    <string name="language_group_own">Von Lian</string>
+    <string name="language_group_community">Von der Community übersetzt</string>
+    <string name="language_community_note">Diese Sprachen übersetzen Freiwillige. Ich kann sie nicht selbst prüfen, deshalb können Fehler drin sein. Hilf gern auf Weblate mit.</string>
     <string name="name">Name</string>
     <string name="name_n">Name %1$d</string>
     <string name="add_person">Person hinzufügen</string>

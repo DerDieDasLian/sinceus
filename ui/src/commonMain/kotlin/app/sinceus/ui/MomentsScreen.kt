@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -28,6 +29,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -288,7 +290,7 @@ fun MomentsScreen(
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val showTimeline = !(calendar && moments.isNotEmpty())
     // Hintergrund (Issue #122): einfarbig wie bisher oder euer Foto verschwommen, dazu wahlweise Herzen
-    Box(
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
@@ -303,6 +305,9 @@ fun MomentsScreen(
             )
         }
         if (settings.momentsHearts) FloatingHearts(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+        // Auf breiten Bildschirmen (iPhone Duo aufgeklappt) stehen die Momente in zwei Spalten
+        val twoColumns = LocalTwoColumns.current
+        val columns = if (twoColumns && maxWidth >= TwoColumnWidth) 2 else 1
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = top),
@@ -532,7 +537,26 @@ fun MomentsScreen(
                 }
             }
 
-            if (showTimeline) {
+            if (showTimeline && columns > 1) {
+                // Breiter Bildschirm: je zwei Momente nebeneinander, ohne verbindende Linie
+                items(timeline.chunked(columns), contentType = { "row" }) { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        row.forEach { entry ->
+                            Box(Modifier.weight(1f)) {
+                                TimelineItem(
+                                    entry = entry,
+                                    today = today,
+                                    isFirst = true,
+                                    isLast = true,
+                                    onClick = (entry as? TimelineEntry.Saved)?.let { { onOpen(it.moment) } },
+                                    relative = relativeText(entry, today),
+                                )
+                            }
+                        }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            } else if (showTimeline) {
                 itemsIndexed(timeline, contentType = { _, entry -> entry::class }) { index, entry ->
                     TimelineItem(
                         entry = entry,

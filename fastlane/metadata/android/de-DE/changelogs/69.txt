@@ -1,0 +1,2 @@
+• Die Sprachauswahl zeigt jetzt, welche Sprachen von mir kommen (Deutsch, Englisch) und welche Freiwillige aus der Community übersetzen.
+• Unter der Haube: Vorbereitung für aufklappbare iPhones.
