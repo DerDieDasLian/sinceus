@@ -29,9 +29,9 @@ permissions:
 
 jobs:
   ios:
-    # macos-26 bringt Xcode 26 mit: Compose braucht das iOS-26-SDK zum Linken
+    # Xcode 27 (Standard 27.1): Compose braucht ein neues SDK zum Linken, das iPhone Duo mindestens 27.1
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
@@ -39,6 +39,17 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+
+      # Erst ab dem iOS-27.1-SDK füllt die App das iPhone Duo ganz aus und die Uhrzeit
+      # rückt in eine Spalte an der Seite (dort steht dann unsere Leiste senkrecht)
+      - name: iOS-SDK prüfen
+        run: |
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "Xcode: $(xcodebuild -version | head -1), iOS-SDK $sdk"
+          if [ "$(printf '%s\n' 27.1 "$sdk" | sort -V | head -1)" != "27.1" ]; then
+            echo "::error::iOS-SDK $sdk ist zu alt, für das iPhone Duo braucht es mindestens 27.1"
+            exit 1
+          fi
 
       # Die gemeinsamen Tests (z. B. Sicherung entpacken) einmal auf dem iPhone-Simulator
       - name: Tests im iPhone-Simulator
@@ -60,7 +71,7 @@ jobs:
       - name: App im Simulator starten
         run: |
           python3 .github/scripts/sample-backup.py sample.zip
-          udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Duo' not in x['name']))")
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" iosApp/build/Build/Products/Debug-iphonesimulator/SinceUs.app
@@ -75,6 +86,46 @@ jobs:
             xcrun simctl spawn "$udid" log show --last 2m --predicate 'process == "SinceUs"' | tail -50 || true
             exit 1
           fi
+
+      # Dasselbe auf dem aufklappbaren iPhone Duo: Bildschirmfotos vom Außen- und vom Innenbildschirm.
+      # Steht die Uhrzeit dort in einer Spalte an der Seite, muss die Leiste senkrecht darunter stehen.
+      - name: iPhone Duo im Simulator
+        continue-on-error: true
+        # Bootet der Duo-Simulator nicht, soll das nicht den ganzen Lauf aufhalten
+        timeout-minutes: 15
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next((x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone Duo')), ''))")
+          if [ -z "$udid" ]; then
+            echo "::warning::Kein iPhone-Duo-Simulator auf diesem Mac"
+            exit 0
+          fi
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" iosApp/build/Build/Products/Debug-iphonesimulator/SinceUs.app
+          data=$(xcrun simctl get_app_container "$udid" app.sinceus.ios data)
+          mkdir -p "$data/Documents"
+          cp sample.zip "$data/Documents/backup-sample.zip"
+          xcrun simctl launch "$udid" app.sinceus.ios
+          sleep 20
+          mkdir -p duo
+          xcrun simctl io "$udid" screenshot duo/standard.png || true
+          for display in 1 2 3; do
+            xcrun simctl io "$udid" screenshot --display="$display" "duo/bildschirm-$display.png" || true
+          done
+          ls -la duo
+          if ! xcrun simctl spawn "$udid" launchctl list | grep -q "UIKitApplication:app.sinceus.ios"; then
+            echo "::error::Die App läuft auf dem iPhone Duo nach dem Start nicht mehr (abgestürzt?)"
+            xcrun simctl spawn "$udid" log show --last 2m --predicate 'process == "SinceUs"' | tail -50 || true
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: iphone-duo-screenshots
+          path: duo/
+          if-no-files-found: ignore
+          retention-days: 14
 
       # Fertige App für den iPhone-Simulator zum Herunterladen, damit niemand selbst bauen muss.
       # ditto behält die Rechte der Dateien, ohne die der Simulator die App nicht startet.

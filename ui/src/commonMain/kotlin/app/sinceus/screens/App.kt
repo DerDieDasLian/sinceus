@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,6 +40,9 @@ import app.sinceus.ui.AutoBackupInfo
 import app.sinceus.ui.FontCatalog
 import app.sinceus.ui.FontsPage
 import app.sinceus.ui.HomeScreen
+import app.sinceus.ui.LocalSideColumn
+import app.sinceus.ui.LocalTwoColumns
+import app.sinceus.ui.besideColumn
 import app.sinceus.ui.MomentEditorScreen
 import app.sinceus.ui.OnboardingScreen
 import app.sinceus.ui.PhotoEditorScreen
@@ -49,6 +53,7 @@ import app.sinceus.ui.label
 import app.sinceus.ui.rememberPhotoPicker
 import app.sinceus.ui.res.Res
 import app.sinceus.ui.res.test_notification
+import app.sinceus.ui.sideColumnFromInsets
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
@@ -114,8 +119,8 @@ fun SinceUsApp(
             Screen {
                 Box(Modifier.fillMaxSize()) {
                     if (adjusting && s.photoPath != null) {
-                        PhotoEditor(s, null, data, pickPhoto) { adjusting = false }
-                    } else {
+                        Beside { PhotoEditor(s, null, data, pickPhoto) { adjusting = false } }
+                    } else Beside {
                         OnboardingScreen(
                             settings = s,
                             notificationsAllowed = allowed,
@@ -155,8 +160,8 @@ fun SinceUsApp(
             Box(Modifier.fillMaxSize()) {
                 val id = editing
                 if (adjusting && s.photoFor(photoTarget).photoPath != null) {
-                    PhotoEditor(s, photoTarget, data, pickPhoto) { adjusting = false }
-                } else if (showSettings) {
+                    Beside { PhotoEditor(s, photoTarget, data, pickPhoto) { adjusting = false } }
+                } else if (showSettings) Beside(narrow = true) {
                     SettingsScreen(
                         settings = s,
                         notificationsAllowed = allowed,
@@ -225,7 +230,7 @@ fun SinceUsApp(
                         onAutoBackup = { on -> onAutoBackup?.invoke(on) },
                         onOpenLocked = { onOpenLocked?.invoke() },
                     )
-                } else if (id != null) {
+                } else if (id != null) Beside(narrow = true) {
                     MomentEditorScreen(
                         existing = s.moments.firstOrNull { it.id == id },
                         suggestedTitle = suggestion,
@@ -309,10 +314,35 @@ private fun BoxScope.ImportFailedNote(texts: Texts) {
     }
 }
 
+/**
+ * Hintergrund für jeden Bildschirm. Steht die Uhrzeit in einer Spalte an der Seite
+ * (iPhone Duo zugeklappt oder aufgeklappt quer), erfährt der Inhalt das über [LocalSideColumn].
+ */
 @Composable
 private fun Screen(content: @Composable () -> Unit) {
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() }
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        CompositionLocalProvider(LocalSideColumn provides (sideColumnFromInsets() ?: LocalSideColumn.current), LocalTwoColumns provides true) { content() }
+    }
 }
+
+/**
+ * Hält Bildschirme ohne eigene senkrechte Leiste aus der Spalte an der Seite heraus. Auf großen
+ * Bildschirmen (iPhone Duo aufgeklappt, iPad, Mac) bleiben Listen und Formulare lesbar schmal.
+ */
+@Composable
+private fun Beside(narrow: Boolean = false, content: @Composable () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .besideColumn(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Box(if (narrow) Modifier.widthIn(max = ReadableWidth).fillMaxSize() else Modifier.fillMaxSize()) { content() }
+    }
+}
+
+/** Breiteste Spalte für Einstellungen und den Moment-Editor */
+private val ReadableWidth = 680.dp
 
 @Composable
 private fun BrokenNote(texts: Texts) {
