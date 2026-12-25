@@ -86,6 +86,9 @@ fun SinceUsApp(
     onAddWidget: (() -> Unit)? = null,
     /** Karte, Moment oder Jahresrückblick als Bild teilen, Fotobuch als PDF */
     onShare: (ShareRequest) -> Unit = {},
+    /** Name der App-Sprache und wie man sie ändert (iPhone: in den Einstellungen des Systems), null = gibt es hier nicht */
+    languageLabel: String? = null,
+    onLanguage: (() -> Unit)? = null,
 ) {
     val texts = remember { Texts.current() }
     val settings by data.settings.collectAsState(null)
@@ -183,6 +186,16 @@ fun SinceUsApp(
                             syncPaired = syncPaired,
                             lockedFiles = onOpenLocked != null,
                             widgets = onAddWidget != null,
+                            languageLabel = languageLabel?.takeIf { onLanguage != null },
+                            // Kein eigenes Fenster: gleich dorthin wechseln, wo das System die Sprache ändert
+                            languageDialog = onLanguage?.let { open ->
+                                { onDismiss ->
+                                    LaunchedEffect(Unit) {
+                                        open()
+                                        onDismiss()
+                                    }
+                                }
+                            },
                             fontLabel = if (fontsBundled) FontCatalog.find(s.font).label() else null,
                             fontPage = { onClose ->
                                 FontsPage(s.font, onSelect = { id -> scope.launch { data.setFont(id) } }, onClose = onClose)

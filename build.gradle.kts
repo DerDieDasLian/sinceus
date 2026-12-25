@@ -11,4 +11,5 @@ plugins {
 // vorher im Repo, eine neue Sprache wird hier erst eingetragen, wenn sie fast vollständig ist.
 // Die Sprachauswahl in der App und in den Android-Einstellungen richtet sich nach dieser Liste,
 // und nur diese Sprachen kommen in die gemeinsamen Texte (ui), sonst mischen sich Sprachen.
+// Neue Sprache auch in iosApp/project.yml (CFBundleLocalizations) eintragen, sonst fehlt sie beim iPhone.
 extra["appLanguages"] = listOf("be", "de", "en", "es", "it", "ja", "nl", "ru", "zh-CN")
