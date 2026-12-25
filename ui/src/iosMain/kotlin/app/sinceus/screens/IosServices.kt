@@ -77,8 +77,8 @@ interface IosServices {
      */
     fun shareCard(photos: List<String>, lines: List<String>, names: List<String>, symbol: String, text: String)
 
-    /** Zeichnet das Fotobuch aus [json] (Share.ios.kt) als PDF namens [fileName] und bietet es zum Speichern an */
-    fun savePhotobook(json: String, fileName: String)
+    /** Zeichnet das Fotobuch aus [json] (Share.ios.kt) als PDF namens [fileName] in den Zwischenspeicher; null = fehlgeschlagen */
+    fun writePhotobook(json: String, fileName: String): String?
 }
 
 @OptIn(ExperimentalForeignApi::class)

@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
 import app.sinceus.data.FileSource
 import app.sinceus.data.ZipReader
+import app.sinceus.data.locked.LockedFileReader
 import app.sinceus.data.now
 import kotlinx.datetime.LocalDate
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -110,7 +111,7 @@ fun MainViewController(
                 onAddWidget = { IosSync.note.value = SyncNote.WidgetHint },
                 onShare = { IosShare.pending.value = it },
             )
-            ShareLayer(settings, LocalDate.now())
+            ShareLayer(settings, LocalDate.now(), onShareFile)
             settings?.takeIf { it.onboardingDone }?.let { WidgetSync(it, LocalDate.now()) }
             SyncNoteLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
             LockedFilesLayer(settings?.colors.orEmpty(), settings?.font.orEmpty(), data, onShareFile)
@@ -151,11 +152,12 @@ fun autoBackupStored() = AutoBackup.refresh()
 /** Ob Swift die App in der App-Übersicht abdecken soll */
 fun appLockOn(): Boolean = AppLock.enabled.value
 
-/** Schreibt die Sicherung in den Zwischenspeicher und reicht sie an Swift weiter */
+/** Fragt wie auf Android nach dem Passwort, schreibt die Sicherung in den Zwischenspeicher und reicht sie an Swift weiter */
 private fun exportBackup(onShareFile: (String) -> Unit) {
-    scope.launch {
-        val path = NSTemporaryDirectory().trimEnd('/') + "/since-us-backup-" + LocalDate.now() + ".zip"
-        if (runCatching { data.exportBackup(path) }.isSuccess) onShareFile(path)
+    val name = "since-us-backup-" + LocalDate.now()
+    LockedFiles.protect(LockedFileReader.Kind.BACKUP, name, onShareFile) {
+        val path = NSTemporaryDirectory().trimEnd('/') + "/" + name + ".zip"
+        path.takeIf { runCatching { data.exportBackup(path) }.isSuccess }
     }
 }
 

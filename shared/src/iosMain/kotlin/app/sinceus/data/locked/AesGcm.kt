@@ -1,9 +1,9 @@
 package app.sinceus.data.locked
 
 /**
- * AES-256-GCM nach NIST SP 800-38D, nur Entschlüsseln mit 96-Bit-Nonce und 128-Bit-Prüfsiegel.
+ * AES-256-GCM nach NIST SP 800-38D mit 96-Bit-Nonce und 128-Bit-Prüfsiegel.
  * Apple bietet GCM nur in Swift (CryptoKit) an, das Kotlin nicht direkt aufrufen kann.
- * Da hier nur Dateien auf dem eigenen Gerät geöffnet werden, reicht eine einfache Umsetzung.
+ * Da hier nur Dateien auf dem eigenen Gerät geschützt und geöffnet werden, reicht eine einfache Umsetzung.
  */
 internal class AesGcm(key: ByteArray) {
     private val aes = Aes256(key)
@@ -50,6 +50,36 @@ internal class AesGcm(key: ByteArray) {
             pos += n
         }
         return plain
+    }
+
+    /** Verschlüsselt [plain] und hängt das 16 Bytes lange Prüfsiegel an */
+    fun seal(nonce: ByteArray, aad: ByteArray, plain: ByteArray): ByteArray {
+        require(nonce.size == 12)
+        val length = plain.size
+        val sealed = ByteArray(length + TAG)
+        val counter = ByteArray(16)
+        nonce.copyInto(counter)
+        counter[15] = 1
+        val mask = ByteArray(16)
+        aes.encrypt(counter, mask)
+        val stream = ByteArray(16)
+        var pos = 0
+        while (pos < length) {
+            increment(counter)
+            aes.encrypt(counter, stream)
+            val n = minOf(16, length - pos)
+            for (i in 0 until n) sealed[pos + i] = (plain[pos + i].toInt() xor stream[i].toInt()).toByte()
+            pos += n
+        }
+        val hash = Ghash()
+        hash.update(aad, 0, aad.size)
+        hash.update(sealed, 0, length)
+        hash.lengths(aad.size.toLong(), length.toLong())
+        val tag = ByteArray(16)
+        writeBe(tag, 0, hash.hi)
+        writeBe(tag, 8, hash.lo)
+        for (i in 0 until TAG) sealed[length + i] = (tag[i].toInt() xor mask[i].toInt()).toByte()
+        return sealed
     }
 
     private fun increment(counter: ByteArray) {

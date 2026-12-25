@@ -11,6 +11,7 @@ import app.sinceus.data.RelationKind
 import app.sinceus.data.daysBetween
 import app.sinceus.data.formatNumber
 import app.sinceus.data.isAfter
+import app.sinceus.data.locked.LockedFileReader
 import app.sinceus.data.longDate
 import app.sinceus.ui.countText
 import app.sinceus.ui.momentDateText
@@ -51,15 +52,18 @@ private fun line(kind: String, gap: Int, text: String) = "$kind\t$gap\t$text"
 
 /** Zeichnet das gewünschte Bild, sobald [IosShare.pending] gesetzt ist */
 @Composable
-internal fun ShareLayer(settings: LoveSettings?, today: LocalDate) {
+internal fun ShareLayer(settings: LoveSettings?, today: LocalDate, onShareFile: (String) -> Unit) {
     val request = IosShare.pending.value ?: return
     val s = settings ?: return
     if (request is ShareRequest.Photobook) {
         val json = photobookJson(s, request.moments, today)
-        val name = stringResource(Res.string.photobook_file) + " " + today + ".pdf"
+        val name = stringResource(Res.string.photobook_file) + " " + today
         LaunchedEffect(request) {
             IosShare.pending.value = null
-            IosSync.services?.savePhotobook(json, name)
+            // Wie auf Android erst fragen: normales PDF oder mit Passwort geschützt
+            LockedFiles.protect(LockedFileReader.Kind.PHOTOBOOK, name, onShareFile) {
+                IosSync.services?.writePhotobook(json, "$name.pdf")
+            }
         }
         return
     }

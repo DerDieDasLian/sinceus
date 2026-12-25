@@ -383,9 +383,8 @@ final class Services: NSObject, @preconcurrency IosServices {
         top.present(sheet, animated: true)
     }
 
-    func savePhotobook(json: String, fileName: String) {
-        guard let url = Photobook.write(json: json, fileName: fileName) else { return }
-        BackupFiles.share(path: url.path)
+    func writePhotobook(json: String, fileName: String) -> String? {
+        Photobook.write(json: json, fileName: fileName)?.path
     }
 
     nonisolated func updateWidgets(json: String, photos: [String]) {
