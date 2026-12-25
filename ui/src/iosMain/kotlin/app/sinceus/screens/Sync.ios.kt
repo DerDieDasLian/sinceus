@@ -120,6 +120,7 @@ import app.sinceus.ui.res.sync_unpair
 import app.sinceus.ui.res.sync_unpair_question
 import app.sinceus.ui.res.sync_unpair_text
 import app.sinceus.ui.res.sync_who
+import app.sinceus.ui.res.widget_manual_hint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.MainScope
@@ -155,6 +156,7 @@ internal sealed interface SyncNote {
     data object FolderNothingNew : SyncNote
     data class FolderDone(val changes: Int) : SyncNote
     data object FolderFailed : SyncNote
+    data object WidgetHint : SyncNote
 }
 
 /**
@@ -562,6 +564,7 @@ internal fun BoxScope.SyncNoteLayer(colors: String, font: String) {
         SyncNote.FolderNothingNew -> stringResource(Res.string.sync_folder_nothing_new)
         is SyncNote.FolderDone -> stringResource(Res.string.sync_folder_done, note.changes)
         SyncNote.FolderFailed -> stringResource(Res.string.sync_folder_failed)
+        SyncNote.WidgetHint -> stringResource(Res.string.widget_manual_hint)
     }
     SinceUsTheme(colors, font) {
         Surface(

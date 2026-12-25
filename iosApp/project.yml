@@ -18,6 +18,9 @@ targets:
     platform: iOS
     sources:
       - SinceUs
+    dependencies:
+      # Widgets für Startbildschirm und Sperrbildschirm (eigene Erweiterung, nur Swift)
+      - target: SinceUsWidgets
     info:
       path: SinceUs/Info.plist
       properties:
@@ -62,6 +65,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.sinceus.ios
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # App-Gruppe für die Widgets
+        CODE_SIGN_ENTITLEMENTS: SinceUs/SinceUs.entitlements
         CODE_SIGN_STYLE: Automatic
         # Das Kotlin-Skript unten braucht Zugriff auf den ganzen Ordner
         ENABLE_USER_SCRIPT_SANDBOXING: NO
@@ -82,3 +87,26 @@ targets:
           fi
           cd "$SRCROOT/.."
           ./gradlew :ui:embedAndSignAppleFrameworkForXcode
+  # Widgets: eigene kleine Erweiterung ohne Kotlin. Sie liest die Texte, die die App in den Ordner
+  # der App-Gruppe group.app.sinceus.ios legt (WidgetSync.ios.kt), und rechnet selbst nichts aus.
+  SinceUsWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Since Us
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_NAME: SinceUsWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: app.sinceus.ios.widgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: Widgets/Widgets.entitlements
+        SKIP_INSTALL: YES

@@ -63,6 +63,12 @@ interface IosServices {
 
     /** Legt [source] unter [name] im Ordner ab (ersetzt die alte Datei); nicht auf dem Hauptthread */
     fun syncFolderWrite(source: String, name: String): Boolean
+
+    /**
+     * Neue Daten für die Widgets: [json] kommt in den Ordner der App-Gruppe, [photos] sind
+     * "Pfad<Tab>Name" der Fotos, die verkleinert dazukommen. Danach zeichnet iOS die Widgets neu.
+     */
+    fun updateWidgets(json: String, photos: List<String>)
 }
 
 @OptIn(ExperimentalForeignApi::class)
