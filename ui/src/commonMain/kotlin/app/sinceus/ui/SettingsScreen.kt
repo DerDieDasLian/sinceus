@@ -389,6 +389,8 @@ class SettingsPlatform(
     val widgets: Boolean = false,
     /** Testmitteilung senden */
     val testNotification: Boolean = false,
+    /** Fenster mit Neuigkeiten nach Updates (Schalter dafür unter „Über die App“) */
+    val changelog: Boolean = true,
     /** Seite für den Abgleich, null = gibt es hier nicht */
     val syncPage: (@Composable () -> Unit)? = null,
     val syncPaired: Boolean = false,
@@ -977,15 +979,17 @@ fun SettingsScreen(
                     }
                     SettingsPage.About -> {
                         Section(null) {
-                            ListItem(
-                                headlineContent = { Text(stringResource(Res.string.changelog_setting)) },
-                                supportingContent = { Text(stringResource(Res.string.changelog_setting_summary)) },
-                                leadingContent = { Icon(Icons.Rounded.NewReleases, null) },
-                                trailingContent = { Switch(checked = settings.showChangelog, onCheckedChange = null) },
-                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                modifier = Modifier.toggleable(value = settings.showChangelog, role = Role.Switch, onValueChange = onShowChangelog),
-                            )
-                            Divider()
+                            if (platform.changelog) {
+                                ListItem(
+                                    headlineContent = { Text(stringResource(Res.string.changelog_setting)) },
+                                    supportingContent = { Text(stringResource(Res.string.changelog_setting_summary)) },
+                                    leadingContent = { Icon(Icons.Rounded.NewReleases, null) },
+                                    trailingContent = { Switch(checked = settings.showChangelog, onCheckedChange = null) },
+                                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                    modifier = Modifier.toggleable(value = settings.showChangelog, role = Role.Switch, onValueChange = onShowChangelog),
+                                )
+                                Divider()
+                            }
                             Row(Icons.Rounded.Public, stringResource(Res.string.website), null) { openWeb(Links.page("index", language)) }
                             Divider()
                             Row(Icons.Rounded.Shield, stringResource(Res.string.privacy), null) { dialog = "privacy" }
@@ -1440,6 +1444,7 @@ private fun Overview(
                 } &&
                 (e.title != Res.string.add_widget || platform.widgets) &&
                 (e.title != Res.string.send_test || platform.testNotification) &&
+                (e.title != Res.string.changelog_setting || platform.changelog) &&
                 (listOf(e.title) + e.words + listOfNotNull(e.page?.title)).any { names.getValue(it).contains(needle) }
         }
         if (hits.isEmpty()) {
