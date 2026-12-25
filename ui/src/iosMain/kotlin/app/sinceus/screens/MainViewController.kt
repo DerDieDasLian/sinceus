@@ -27,6 +27,7 @@ import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSTimeZone
 import platform.Foundation.NSUserDomainMask
+import platform.Foundation.resetSystemTimeZone
 import platform.UIKit.UIViewController
 
 /*
