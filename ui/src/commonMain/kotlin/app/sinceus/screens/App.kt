@@ -39,6 +39,7 @@ import app.sinceus.ui.AutoBackupInfo
 import app.sinceus.ui.FontCatalog
 import app.sinceus.ui.FontsPage
 import app.sinceus.ui.HomeScreen
+import app.sinceus.ui.HomeSharing
 import app.sinceus.ui.LocalSideColumn
 import app.sinceus.ui.LocalTwoColumns
 import app.sinceus.ui.besideColumn
@@ -83,6 +84,8 @@ fun SinceUsApp(
     onOpenLocked: (() -> Unit)? = null,
     /** Widget hinzufügen (Knopf in den Einstellungen), null = keine Widgets */
     onAddWidget: (() -> Unit)? = null,
+    /** Karte, Moment oder Jahresrückblick als Bild teilen */
+    onShare: (ShareRequest) -> Unit = {},
 ) {
     val texts = remember { Texts.current() }
     val settings by data.settings.collectAsState(null)
@@ -257,6 +260,7 @@ fun SinceUsApp(
                         tagIcons = s.tagIcons,
                         onEditTag = { from, to, icon -> scope.launch { data.editTag(from, to, icon) } },
                         onDeleteTag = { tag -> scope.launch { data.deleteTag(tag) } },
+                        onShare = { onShare(ShareRequest.OfMoment(it)) },
                     )
                 } else {
                     HomeScreen(
@@ -283,6 +287,11 @@ fun SinceUsApp(
                         onEditTag = { from, to, icon -> scope.launch { data.editTag(from, to, icon) } },
                         onDeleteTag = { tag -> scope.launch { data.deleteTag(tag) } },
                         onSaveRelationship = { r -> scope.launch { data.saveRelationship(r) } },
+                        sharing = HomeSharing(
+                            card = { _, _ -> onShare(ShareRequest.Card()) },
+                            live = { _, _, text -> onShare(ShareRequest.Card(text)) },
+                            year = { _, review -> onShare(ShareRequest.Year(review)) },
+                        ),
                     )
                 }
                 if (importFailed) ImportFailedNote(texts)

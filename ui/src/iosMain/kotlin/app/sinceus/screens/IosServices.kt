@@ -69,6 +69,13 @@ interface IosServices {
      * "Pfad<Tab>Name" der Fotos, die verkleinert dazukommen. Danach zeichnet iOS die Widgets neu.
      */
     fun updateWidgets(json: String, photos: List<String>)
+
+    /**
+     * Zeichnet ein Bild zum Teilen (1080 x 1350, wie auf Android) und öffnet das Teilen-Menü.
+     * [photos] = Hintergrund (keins: Weinrot, mehrere: Raster), [lines] von unten nach oben als
+     * "Art<Tab>Abstand<Tab>Text", [names] für die Namenszeile mit [symbol] dazwischen, [text] als Begleittext.
+     */
+    fun shareCard(photos: List<String>, lines: List<String>, names: List<String>, symbol: String, text: String)
 }
 
 @OptIn(ExperimentalForeignApi::class)

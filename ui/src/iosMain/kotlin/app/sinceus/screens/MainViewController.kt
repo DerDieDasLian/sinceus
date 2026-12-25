@@ -132,7 +132,9 @@ fun MainViewController(
                 },
                 // Widgets lassen sich auf dem iPhone nicht aus der App heraus anlegen: kurz erklären, wie es geht
                 onAddWidget = { IosSync.note.value = SyncNote.WidgetHint },
+                onShare = { IosShare.pending.value = it },
             )
+            ShareLayer(settings, Today.value)
             settings?.takeIf { it.onboardingDone }?.let { WidgetSync(it, Today.value) }
             SyncNoteLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
             LockedFilesLayer(settings?.colors.orEmpty(), settings?.font.orEmpty(), data, onShareFile)
