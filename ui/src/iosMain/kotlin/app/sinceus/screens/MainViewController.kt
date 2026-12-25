@@ -159,6 +159,22 @@ fun autoBackupStored() = AutoBackup.refresh()
 /** Ob Swift die App in der App-Übersicht abdecken soll */
 fun appLockOn(): Boolean = AppLock.enabled.value
 
+/** Name der Sprache, in der die App gerade läuft, in dieser Sprache (z. B. „Deutsch“) */
+private val languageLabel: String by lazy {
+    val code = NSBundle.mainBundle.preferredLocalizations.firstOrNull() as? String ?: "en"
+    val locale = NSLocale(localeIdentifier = code)
+    (locale.displayNameForKey(NSLocaleIdentifier, code) ?: code).replaceFirstChar { it.uppercase() }
+}
+
+/**
+ * Öffnet die Seite von Since Us in den iPhone-Einstellungen. Dort steht unter „Sprache“ jede
+ * Sprache aus CFBundleLocalizations (project.yml); nach dem Wechsel startet das System die App neu.
+ */
+private fun openAppSettings() {
+    val url = NSURL.URLWithString(UIApplicationOpenSettingsURLString) ?: return
+    UIApplication.sharedApplication.openURL(url, options = emptyMap<Any?, Any>(), completionHandler = null)
+}
+
 /** Fragt wie auf Android nach dem Passwort, schreibt die Sicherung in den Zwischenspeicher und reicht sie an Swift weiter */
 private fun exportBackup(onShareFile: (String) -> Unit) {
     val name = "since-us-backup-" + LocalDate.now()
