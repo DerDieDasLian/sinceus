@@ -11,19 +11,24 @@ import app.sinceus.data.FileSource
 import app.sinceus.data.ZipReader
 import app.sinceus.data.locked.LockedFileReader
 import app.sinceus.data.now
-import kotlinx.datetime.LocalDate
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import platform.Foundation.NSBundle
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSLocale
+import platform.Foundation.NSLocaleIdentifier
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
+import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UIKit.UIViewController
 
 /*
@@ -110,6 +115,8 @@ fun MainViewController(
                 // Widgets lassen sich auf dem iPhone nicht aus der App heraus anlegen: kurz erklären, wie es geht
                 onAddWidget = { IosSync.note.value = SyncNote.WidgetHint },
                 onShare = { IosShare.pending.value = it },
+                languageLabel = languageLabel,
+                onLanguage = ::openAppSettings,
             )
             ShareLayer(settings, LocalDate.now(), onShareFile)
             settings?.takeIf { it.onboardingDone }?.let { WidgetSync(it, LocalDate.now()) }

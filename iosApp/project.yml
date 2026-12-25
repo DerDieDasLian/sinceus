@@ -25,6 +25,18 @@ targets:
       path: SinceUs/Info.plist
       properties:
         CFBundleDisplayName: Since Us
+        # Sprachen der App, gleich wie appLanguages in build.gradle.kts (Hauptordner). Damit zeigen die
+        # iPhone-Einstellungen bei Since Us die Auswahl "Sprache"; zh-Hans ist dort der Name für zh-CN.
+        CFBundleLocalizations:
+          - en
+          - be
+          - de
+          - es
+          - it
+          - ja
+          - nl
+          - ru
+          - zh-Hans
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
