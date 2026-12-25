@@ -45,6 +45,14 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
+      # Der Release-Build der iPhone-App (Kotlin/Native) braucht mehr Speicher als die 3 GB aus
+      # gradle.properties, sonst bricht er mit "Java heap space" ab (so bei 4.0.0 am 23.12.2026).
+      # Der Mac von GitHub hat 7 GB. Die Einstellung gilt nur für diesen Lauf, Android bleibt gleich.
+      - name: Mehr Speicher für Gradle
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx5g -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+
       # Erst ab dem iOS-27.1-SDK füllt die App das iPhone Duo ganz aus und die Uhrzeit
       # rückt in eine Spalte an der Seite (dort steht dann unsere Leiste senkrecht)
       - name: iOS-SDK prüfen
