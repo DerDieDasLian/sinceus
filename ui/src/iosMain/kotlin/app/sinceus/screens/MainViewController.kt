@@ -10,9 +10,13 @@ import androidx.compose.ui.window.ComposeUIViewController
 import app.sinceus.data.FileSource
 import app.sinceus.data.ZipReader
 import app.sinceus.data.locked.LockedFileReader
+import app.sinceus.data.locked.LockedFileWriter
 import app.sinceus.data.now
+import app.sinceus.data.sync.SyncCodec
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -25,8 +29,10 @@ import platform.Foundation.NSLocale
 import platform.Foundation.NSLocaleIdentifier
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.NSTimeZone
 import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
+import platform.Foundation.resetSystemTimeZone
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UIKit.UIViewController
@@ -43,15 +49,33 @@ private val scope = MainScope()
 
 private val data by lazy {
     val documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, true).first() as String
-    AppData(documents, VERSION_CODE)
+    AppData(documents, VERSION_CODE).apply {
+        // Wie auf Android: neue Momente merken sich, wer sie auf diesem Gerät angelegt hat
+        me = { IosSync.pairing.value?.me }
+    }
 }
 
 /** Version aus Xcode (MARKETING_VERSION in iosApp/project.yml) */
 private val versionName: String
     get() = NSBundle.mainBundle.infoDictionary?.get("CFBundleShortVersionString") as? String ?: "?"
 
-/** Die zuletzt gewählte Datei war keine Sicherung von Since Us */
+/** Die zuletzt gewählte Datei war keine Sicherung von Since Us; der Hinweis verschwindet nach ein paar Sekunden */
 private val importFailed = mutableStateOf(false)
+private var hideImportNote: Job? = null
+
+/** So lange bleibt der Hinweis stehen, dass die Datei nicht geladen werden konnte */
+private const val IMPORT_NOTE_MS = 8_000L
+
+private fun setImportFailed(failed: Boolean) {
+    hideImportNote?.cancel()
+    importFailed.value = failed
+    if (failed) {
+        hideImportNote = scope.launch {
+            delay(IMPORT_NOTE_MS)
+            importFailed.value = false
+        }
+    }
+}
 
 /** Die nächste gewählte Datei soll ein geschütztes Fotobuch oder eine geschützte Sicherung sein */
 private var expectLocked = false
@@ -74,6 +98,7 @@ fun MainViewController(
     services: IosServices,
 ): UIViewController {
     storeAutoBackup = onStoreAutoBackup
+    cleanTemporaryFiles()
     IosSync.start(services)
     IosFolderSync.refresh()
     // Ordner-Abgleich: nach einer Änderung an gemeinsamen Daten kurz warten und dann abgleichen
@@ -118,8 +143,8 @@ fun MainViewController(
                 languageLabel = languageLabel,
                 onLanguage = ::openAppSettings,
             )
-            ShareLayer(settings, LocalDate.now(), onShareFile)
-            settings?.takeIf { it.onboardingDone }?.let { WidgetSync(it, LocalDate.now()) }
+            ShareLayer(settings, Today.value, onShareFile)
+            settings?.takeIf { it.onboardingDone }?.let { WidgetSync(it, Today.value) }
             SyncNoteLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
             LockedFilesLayer(settings?.colors.orEmpty(), settings?.font.orEmpty(), data, onShareFile)
             // Liegt über allem, damit nichts von der App durchscheint
@@ -139,6 +164,9 @@ fun appDidLeave() {
  * schauen, ob andere Geräte etwas Neues in den Abgleich-Ordner gelegt haben
  */
 fun appDidReturn() {
+    // Zeitzone und Tag neu lesen: Die App kann Tage im Hintergrund gelegen haben
+    NSTimeZone.resetSystemTimeZone()
+    Today.refresh()
     AppLock.returned()
     AutoBackup.runIfDue(data, storeAutoBackup)
     IosFolderSync.schedule(data)
@@ -201,7 +229,7 @@ fun importBackup(path: String) {
     }
     scope.launch {
         if (IosSync.isSyncFile(path)) {
-            importFailed.value = false
+            setImportFailed(false)
             IosSync.import(data, path)
             NSFileManager.defaultManager.removeItemAtPath(path, error = null)
             return@launch
@@ -209,12 +237,30 @@ fun importBackup(path: String) {
         val ok = runCatching {
             FileSource(path).use { source -> data.importBackup(ZipReader(source)) }
         }.isSuccess
-        importFailed.value = !ok
+        setImportFailed(!ok)
         NSFileManager.defaultManager.removeItemAtPath(path, error = null)
     }
 }
 
 /** Die gewählte Datei ließ sich nicht kopieren */
 fun showBackupError() {
-    importFailed.value = true
+    setImportFailed(true)
+}
+
+/**
+ * Räumt beim Start Kopien aus dem letzten Mal weg, die nichts mehr braucht: ausgewählte Fotos
+ * (sie liegen längst als eigene Kopie in der App) und Sicherungen oder Abgleich-Dateien, die
+ * zum Speichern oder Teilen angeboten wurden. Sonst blieben sie liegen, bis iOS selbst aufräumt.
+ */
+@OptIn(ExperimentalForeignApi::class)
+private fun cleanTemporaryFiles() {
+    val fm = NSFileManager.defaultManager
+    val tmp = NSTemporaryDirectory().trimEnd('/')
+    fm.removeItemAtPath("$tmp/picked", error = null)
+    val names = fm.contentsOfDirectoryAtPath(tmp, error = null).orEmpty().filterIsInstance<String>()
+    names.filter { it.startsWith("since-us-") && (it.endsWith(".zip") || it.endsWith(".${SyncCodec.EXTENSION}")) }
+        .forEach { fm.removeItemAtPath("$tmp/$it", error = null) }
+    // Fotobücher (PDF) und geschützte Dateien zum Teilen; Name hängt von der Sprache ab
+    names.filter { it.endsWith(".pdf") || it.endsWith(".${LockedFileWriter.EXTENSION}") }
+        .forEach { fm.removeItemAtPath("$tmp/$it", error = null) }
 }
