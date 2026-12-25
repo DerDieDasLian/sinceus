@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.MomentTags
 import app.sinceus.data.Names
-import app.sinceus.data.now
 import app.sinceus.ui.AutoBackupInfo
 import app.sinceus.ui.FontCatalog
 import app.sinceus.ui.FontsPage
@@ -91,7 +90,9 @@ fun SinceUsApp(
     val texts = remember { Texts.current() }
     val settings by data.settings.collectAsState(null)
     val scope = rememberCoroutineScope()
-    val today = remember { LocalDate.now() }
+    // Bleibt die App über Mitternacht offen oder kommt sie Tage später nach vorne, zählt sie weiter
+    TodayTicker()
+    val today = Today.value
     // Moment im Editor: "" = neuer Moment, sonst seine ID
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var newOn by remember { mutableStateOf<LocalDate?>(null) }
@@ -174,6 +175,8 @@ fun SinceUsApp(
                             versionName = versionName,
                             source = "ios",
                             testNotification = true,
+                            // Ein Fenster mit Neuigkeiten nach Updates gibt es hier (noch) nicht
+                            changelog = false,
                             appLock = onAppLock != null,
                             autoBackup = onAutoBackup != null,
                             syncPage = syncPage?.let { page -> { page(s) } },
