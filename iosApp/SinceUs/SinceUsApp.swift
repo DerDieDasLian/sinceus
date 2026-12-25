@@ -383,6 +383,11 @@ final class Services: NSObject, @preconcurrency IosServices {
         top.present(sheet, animated: true)
     }
 
+    func savePhotobook(json: String, fileName: String) {
+        guard let url = Photobook.write(json: json, fileName: fileName) else { return }
+        BackupFiles.share(path: url.path)
+    }
+
     nonisolated func updateWidgets(json: String, photos: [String]) {
         WidgetData.update(json: json, photos: photos)
     }
@@ -821,5 +826,181 @@ enum ShareCard {
         let scale = size / max(image.size.width, 1)
         let h = image.size.height * scale
         image.draw(in: CGRect(x: x, y: baseline - h - size * 0.05, width: size, height: h))
+    }
+}
+
+/**
+ * Fotobuch als PDF, wie Photobook.kt auf Android: A5, Titelblatt mit der Teilen-Karte, dann eine
+ * Seite pro Moment. Die Texte kommen fertig aus Share.ios.kt.
+ */
+enum Photobook {
+    struct Book: Decodable {
+        struct Cover: Decodable {
+            let photos: [String]
+            let lines: [String]
+            let names: [String]
+            let symbol: String
+        }
+        struct Page: Decodable {
+            let date: String
+            let title: String
+            let details: [String]
+            let note: String
+            let photos: [String]
+        }
+        let cover: Cover
+        let title: String
+        let range: String
+        let made: String
+        let pages: [Page]
+    }
+
+    // A5 in Punkt
+    private static let pageW: CGFloat = 420
+    private static let pageH: CGFloat = 595
+    private static let margin: CGFloat = 36
+    private static var contentW: CGFloat { pageW - 2 * margin }
+
+    private static let ink = UIColor(red: 0.13, green: 0.10, blue: 0.10, alpha: 1)
+    private static let softInk = UIColor(red: 0.42, green: 0.35, blue: 0.36, alpha: 1)
+    private static let accent = UIColor(red: 0.55, green: 0.12, blue: 0.19, alpha: 1)
+    private static let coverBg = UIColor(red: 0.23, green: 0.03, blue: 0.07, alpha: 1)
+    private static let coverSoft = UIColor(red: 1, green: 0.89, blue: 0.91, alpha: 0.9)
+
+    /** Schreibt das PDF in den Zwischenspeicher; nil, wenn es nicht geklappt hat */
+    static func write(json: String, fileName: String) -> URL? {
+        guard let book = try? JSONDecoder().decode(Book.self, from: Data(json.utf8)) else { return nil }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+        let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: pageW, height: pageH))
+        do {
+            try renderer.writePDF(to: url) { ctx in
+                ctx.beginPage()
+                cover(book)
+                for (i, page) in book.pages.enumerated() {
+                    ctx.beginPage()
+                    momentPage(page, number: i + 2)
+                }
+            }
+        } catch {
+            return nil
+        }
+        return url
+    }
+
+    private static func cover(_ book: Book) {
+        coverBg.setFill()
+        UIRectFill(CGRect(x: 0, y: 0, width: pageW, height: pageH))
+        let card = ShareCard.render(photos: book.cover.photos, lines: book.cover.lines, names: book.cover.names, symbol: book.cover.symbol)
+        let cardH = pageW * ShareCard.height / ShareCard.width
+        card.draw(in: CGRect(x: 0, y: 0, width: pageW, height: cardH))
+        var y = cardH + 30
+        let titleFont = fit(book.title, serif(22))
+        line(book.title, baseline: y, font: titleFont, color: .white)
+        y += 18
+        line(book.range, baseline: y, font: fit(book.range, UIFont.systemFont(ofSize: 10)), color: coverSoft)
+        line(book.made, baseline: pageH - 18, font: UIFont.systemFont(ofSize: 7), color: coverSoft)
+    }
+
+    private static func momentPage(_ page: Book.Page, number: Int) {
+        UIColor.white.setFill()
+        UIRectFill(CGRect(x: 0, y: 0, width: pageW, height: pageH))
+        var y = margin
+        if let first = page.photos.first {
+            let h = contentW * 0.66
+            photo(first, CGRect(x: margin, y: y, width: contentW, height: h))
+            y += h
+            let rest = Array(page.photos.dropFirst().prefix(3))
+            if !rest.isEmpty {
+                let gap: CGFloat = 8
+                let w = (contentW - gap * CGFloat(rest.count - 1)) / CGFloat(rest.count)
+                let th = min(w * 0.75, 110)
+                y += gap
+                for (i, p) in rest.enumerated() {
+                    photo(p, CGRect(x: margin + CGFloat(i) * (w + gap), y: y, width: w, height: th))
+                }
+                y += th
+            }
+            y += 22
+        } else {
+            y += 12
+        }
+
+        let dateFont = UIFont.systemFont(ofSize: 8.5, weight: .semibold)
+        (page.date as NSString).draw(
+            at: CGPoint(x: margin, y: y - dateFont.ascender),
+            withAttributes: [.font: dateFont, .foregroundColor: accent, .kern: 8.5 * 0.12]
+        )
+        y += 8
+        y = block(page.title, at: y, font: serif(22), color: ink, maxLines: 3, spacing: 1.1)
+        for detail in page.details {
+            y += 4
+            y = block(detail, at: y, font: UIFont.systemFont(ofSize: 10, weight: .medium), color: softInk, maxLines: 2)
+        }
+        if !page.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            y += 10
+            let font = UIFont.systemFont(ofSize: 11)
+            let lineHeight = font.lineHeight * 1.3
+            let lines = Int((pageH - 48 - y) / lineHeight)
+            if lines > 0 { _ = block(page.note, at: y, font: font, color: ink, maxLines: lines, spacing: 1.3) }
+        }
+
+        // Fußzeile mit Seitenzahl
+        let footer = UIFont.systemFont(ofSize: 7.5)
+        line("Since Us", baseline: pageH - 22, font: footer, color: softInk)
+        let n = String(number)
+        let nw = (n as NSString).size(withAttributes: [.font: footer]).width
+        line(n, baseline: pageH - 22, x: pageW - margin - nw, font: footer, color: softInk)
+    }
+
+    /** Foto mittig zugeschnitten mit runden Ecken; fehlt die Datei, bleibt eine helle Fläche */
+    private static func photo(_ path: String, _ rect: CGRect) {
+        guard let cg = UIGraphicsGetCurrentContext() else { return }
+        cg.saveGState()
+        UIBezierPath(roundedRect: rect, cornerRadius: 10).addClip()
+        if let image = UIImage(contentsOfFile: path) {
+            let scale = max(rect.width / image.size.width, rect.height / image.size.height)
+            let w = image.size.width * scale
+            let h = image.size.height * scale
+            // Etwa doppelte Auflösung der Seite reicht zum Drucken und hält die Datei klein
+            let target = CGSize(width: rect.width * 2, height: rect.height * 2)
+            let small = UIGraphicsImageRenderer(size: target).image { _ in
+                image.draw(in: CGRect(x: (target.width - w * 2) / 2, y: (target.height - h * 2) / 2, width: w * 2, height: h * 2))
+            }
+            small.draw(in: rect)
+        } else {
+            UIColor(red: 0.99, green: 0.92, blue: 0.92, alpha: 1).setFill()
+            UIRectFill(rect)
+        }
+        cg.restoreGState()
+    }
+
+    /** Text über die ganze Breite ab [y], höchstens [maxLines] Zeilen; gibt die Unterkante zurück */
+    private static func block(_ text: String, at y: CGFloat, font: UIFont, color: UIColor, maxLines: Int, spacing: CGFloat = 1.15) -> CGFloat {
+        let style = NSMutableParagraphStyle()
+        style.lineHeightMultiple = spacing
+        style.lineBreakMode = .byWordWrapping
+        let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color, .paragraphStyle: style]
+        let maxH = font.lineHeight * spacing * CGFloat(maxLines) + 1
+        let options: NSStringDrawingOptions = [.usesLineFragmentOrigin, .truncatesLastVisibleLine]
+        let bounds = (text as NSString).boundingRect(with: CGSize(width: contentW, height: maxH), options: options, attributes: attrs, context: nil)
+        let rect = CGRect(x: margin, y: y, width: contentW, height: min(ceil(bounds.height), maxH))
+        (text as NSString).draw(with: rect, options: options, attributes: attrs, context: nil)
+        return y + rect.height
+    }
+
+    private static func line(_ text: String, baseline: CGFloat, x: CGFloat = margin, font: UIFont, color: UIColor) {
+        (text as NSString).draw(at: CGPoint(x: x, y: baseline - font.ascender), withAttributes: [.font: font, .foregroundColor: color])
+    }
+
+    private static func serif(_ size: CGFloat) -> UIFont {
+        let base = UIFont.systemFont(ofSize: size, weight: .bold)
+        guard let descriptor = base.fontDescriptor.withDesign(.serif) else { return base }
+        return UIFont(descriptor: descriptor, size: size)
+    }
+
+    private static func fit(_ text: String, _ font: UIFont) -> UIFont {
+        var f = font
+        while (text as NSString).size(withAttributes: [.font: f]).width > contentW && f.pointSize > 6 { f = f.withSize(f.pointSize - 0.5) }
+        return f
     }
 }

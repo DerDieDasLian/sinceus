@@ -11,4 +11,7 @@ sealed interface ShareRequest {
     data class OfMoment(val moment: Moment) : ShareRequest
 
     data class Year(val review: YearReview) : ShareRequest
+
+    /** Fotobuch als PDF mit [moments] (schon sortiert), eine Seite pro Moment */
+    data class Photobook(val moments: List<Moment>) : ShareRequest
 }

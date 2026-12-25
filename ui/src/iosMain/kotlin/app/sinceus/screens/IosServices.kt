@@ -76,6 +76,9 @@ interface IosServices {
      * "Art<Tab>Abstand<Tab>Text", [names] für die Namenszeile mit [symbol] dazwischen, [text] als Begleittext.
      */
     fun shareCard(photos: List<String>, lines: List<String>, names: List<String>, symbol: String, text: String)
+
+    /** Zeichnet das Fotobuch aus [json] (Share.ios.kt) als PDF namens [fileName] und bietet es zum Speichern an */
+    fun savePhotobook(json: String, fileName: String)
 }
 
 @OptIn(ExperimentalForeignApi::class)
