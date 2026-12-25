@@ -299,7 +299,7 @@ class MainActivity : ComponentActivity() {
                     else -> "home"
                 }
                 // Im Juni (Pride Month) ist die App ein bisschen bunter
-                CompositionLocalProvider(LocalPrideMonth provides isPrideMonth(today), LocalExpressive provides s.expressive) {
+                CompositionLocalProvider(LocalPrideMonth provides isPrideMonth(today), LocalExpressive provides (s?.expressive == true)) {
                 Box(
                     Modifier
                         .fillMaxSize()
