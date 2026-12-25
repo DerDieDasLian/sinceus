@@ -9,6 +9,7 @@ name: Release
 # 2. Prüfen: Änderungsnotizen für die neue Version in Deutsch und Englisch vorhanden und kurz genug
 # 3. Tests und alle Varianten bauen, erst danach Version committen und Release mit Tag erstellen
 # 4. Bundle mit Versionshinweisen automatisch zu Google Play hochladen (eigener Job "play")
+# 5. iPhone-App mit derselben Version zu TestFlight schicken (Job "testflight" startet testflight.yml)
 on:
   workflow_dispatch:
     inputs:
@@ -23,6 +24,10 @@ on:
         default: false
       play:
         description: "Neue Version auch automatisch zu Google Play hochladen"
+        type: boolean
+        default: true
+      testflight:
+        description: "Neue Version auch zu Apple TestFlight hochladen (iPhone)"
         type: boolean
         default: true
 
@@ -236,3 +241,31 @@ jobs:
           track: ${{ vars.PLAY_TRACK || 'alpha' }}
           status: ${{ vars.PLAY_STATUS || 'completed' }}
           whatsNewDirectory: play/whatsnew
+
+  # Startet den Ablauf "TestFlight" für den neuen Tag, damit die iPhone-App dieselbe Version bekommt.
+  # Er läuft als eigener Lauf unter Actions > TestFlight: Ist bei GitHub gerade kein Mac frei oder
+  # lehnt Apple den Build ab, bleibt dieses Release trotzdem grün und Android ist schon fertig.
+  # Nachholen: Actions > TestFlight > Run workflow, bei "Use workflow from" den Tag wählen.
+  testflight:
+    needs: release
+    if: needs.release.outputs.release == 'true' && inputs.testflight
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      actions: write
+    steps:
+      - name: Start TestFlight
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+          APPLE_KEY: ${{ secrets.APP_STORE_KEY }}
+        run: |
+          if [ -z "$APPLE_KEY" ]; then
+            echo "::warning::Apple-Secrets fehlen, TestFlight wird übersprungen (siehe Kopf von testflight.yml)."
+            exit 0
+          fi
+          if gh api -X POST "repos/${{ github.repository }}/actions/workflows/testflight.yml/dispatches" -f ref="$TAG"; then
+            echo "TestFlight für $TAG gestartet, Fortschritt unter Actions > TestFlight." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::TestFlight konnte nicht gestartet werden. Von Hand nachholen: Actions > TestFlight > Run workflow, Tag $TAG wählen."
+          fi
