@@ -84,7 +84,7 @@ fun SinceUsApp(
     onOpenLocked: (() -> Unit)? = null,
     /** Widget hinzufügen (Knopf in den Einstellungen), null = keine Widgets */
     onAddWidget: (() -> Unit)? = null,
-    /** Karte, Moment oder Jahresrückblick als Bild teilen */
+    /** Karte, Moment oder Jahresrückblick als Bild teilen, Fotobuch als PDF */
     onShare: (ShareRequest) -> Unit = {},
 ) {
     val texts = remember { Texts.current() }
@@ -287,6 +287,7 @@ fun SinceUsApp(
                         onEditTag = { from, to, icon -> scope.launch { data.editTag(from, to, icon) } },
                         onDeleteTag = { tag -> scope.launch { data.deleteTag(tag) } },
                         onSaveRelationship = { r -> scope.launch { data.saveRelationship(r) } },
+                        onPhotobook = { moments -> onShare(ShareRequest.Photobook(moments)) },
                         sharing = HomeSharing(
                             card = { _, _ -> onShare(ShareRequest.Card()) },
                             live = { _, _, text -> onShare(ShareRequest.Card(text)) },

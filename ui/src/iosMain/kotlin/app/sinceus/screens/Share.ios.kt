@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import app.sinceus.data.LoveMath
 import app.sinceus.data.LoveSettings
+import app.sinceus.data.Moment
 import app.sinceus.data.Names
 import app.sinceus.data.RelationKind
 import app.sinceus.data.daysBetween
@@ -17,6 +18,9 @@ import app.sinceus.ui.periodText
 import app.sinceus.ui.res.Res
 import app.sinceus.ui.res.days_ago
 import app.sinceus.ui.res.in_days
+import app.sinceus.ui.res.photobook_file
+import app.sinceus.ui.res.photobook_made_with
+import app.sinceus.ui.res.photobook_moments_title
 import app.sinceus.ui.res.share_text
 import app.sinceus.ui.res.today_word
 import app.sinceus.ui.res.unit_days_together
@@ -50,14 +54,62 @@ private fun line(kind: String, gap: Int, text: String) = "$kind\t$gap\t$text"
 internal fun ShareLayer(settings: LoveSettings?, today: LocalDate) {
     val request = IosShare.pending.value ?: return
     val s = settings ?: return
+    if (request is ShareRequest.Photobook) {
+        val json = photobookJson(s, request.moments, today)
+        val name = stringResource(Res.string.photobook_file) + " " + today + ".pdf"
+        LaunchedEffect(request) {
+            IosShare.pending.value = null
+            IosSync.services?.savePhotobook(json, name)
+        }
+        return
+    }
     val card = when (request) {
         is ShareRequest.Card -> dayCard(s, today, request.text)
         is ShareRequest.OfMoment -> momentCard(s, request, today)
         is ShareRequest.Year -> yearCard(s, request)
+        is ShareRequest.Photobook -> return
     }
     LaunchedEffect(request) {
         IosShare.pending.value = null
         IosSync.services?.shareCard(card.photos, card.lines, card.names, card.symbol, card.text)
+    }
+}
+
+/**
+ * Fotobuch wie Photobook.kt auf Android: Titelblatt mit der Karte (gleiche Zeilen wie beim
+ * Teilen), Titel, Zeitraum, dann eine Seite pro Moment mit Fotos, Datum, Titel, Ort,
+ * Schlagwörtern und Notiz. Gezeichnet wird in Swift (Photobook in SinceUsApp.swift).
+ */
+@Composable
+private fun photobookJson(s: LoveSettings, moments: List<Moment>, today: LocalDate): String {
+    val cover = dayCard(s, today, null)
+    val first = moments.minOfOrNull { it.date }
+    val last = moments.maxOfOrNull { it.lastDay }
+    val range = when {
+        first == null || last == null -> Names.join(s.memberNames())
+        first == last -> longDate(first)
+        else -> stringResource(Res.string.year_review_range, longDate(first), longDate(last))
+    }
+    val pages = moments.map { m ->
+        val details = listOfNotNull(m.place.ifBlank { null }, m.tags.joinToString(" · ").ifBlank { null })
+        buildString {
+            append("{\"date\":").append(jsonText(momentDateText(m).uppercase()))
+            append(",\"title\":").append(jsonText(m.title))
+            append(",\"details\":[").append(details.joinToString(",") { jsonText(it) }).append(']')
+            append(",\"note\":").append(jsonText(m.note))
+            append(",\"photos\":[").append(m.photos.joinToString(",") { jsonText(it) }).append("]}")
+        }
+    }
+    return buildString {
+        append("{\"cover\":{")
+        append("\"photos\":[").append(cover.photos.joinToString(",") { jsonText(it) }).append("],")
+        append("\"lines\":[").append(cover.lines.joinToString(",") { jsonText(it) }).append("],")
+        append("\"names\":[").append(cover.names.joinToString(",") { jsonText(it) }).append("],")
+        append("\"symbol\":").append(jsonText(cover.symbol)).append("},")
+        append("\"title\":").append(jsonText(stringResource(Res.string.photobook_moments_title))).append(',')
+        append("\"range\":").append(jsonText(range)).append(',')
+        append("\"made\":").append(jsonText(stringResource(Res.string.photobook_made_with))).append(',')
+        append("\"pages\":[").append(pages.joinToString(",")).append("]}")
     }
 }
 

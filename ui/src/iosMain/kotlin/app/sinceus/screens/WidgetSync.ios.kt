@@ -162,9 +162,9 @@ private fun snapshotJson(s: LoveSettings, names: List<String>, texts: List<Pair<
     buildString {
         append('{')
         append("\"version\":1,")
-        append("\"start\":").append(str(s.startDate.toString())).append(',')
+        append("\"start\":").append(jsonText(s.startDate.toString())).append(',')
         append("\"kind\":").append(
-            str(
+            jsonText(
                 when (s.relationship.kind) {
                     RelationKind.LOVE -> "love"
                     RelationKind.FRIENDS -> "friends"
@@ -172,41 +172,24 @@ private fun snapshotJson(s: LoveSettings, names: List<String>, texts: List<Pair<
                 },
             ),
         ).append(',')
-        append("\"names\":[").append(names.joinToString(",") { str(it) }).append("],")
-        append("\"texts\":{").append(texts.joinToString(",") { (k, v) -> str(k) + ":" + str(v) }).append("},")
+        append("\"names\":[").append(names.joinToString(",") { jsonText(it) }).append("],")
+        append("\"texts\":{").append(texts.joinToString(",") { (k, v) -> jsonText(k) + ":" + jsonText(v) }).append("},")
         append("\"days\":[")
         days.forEachIndexed { i, d ->
             if (i > 0) append(',')
             append('{')
-            append("\"date\":").append(str(d.date.toString()))
-            append(",\"count\":").append(str(d.count))
-            append(",\"label\":").append(str(d.label))
-            d.next?.let { append(",\"next\":").append(str(it)) }
+            append("\"date\":").append(jsonText(d.date.toString()))
+            append(",\"count\":").append(jsonText(d.count))
+            append(",\"label\":").append(jsonText(d.label))
+            d.next?.let { append(",\"next\":").append(jsonText(it)) }
             d.progress?.let { append(",\"progress\":").append((it * 1000).toInt() / 1000.0) }
-            d.countdownTitle?.let { append(",\"countdownTitle\":").append(str(it)) }
-            d.countdownNumber?.let { append(",\"countdownNumber\":").append(str(it)) }
-            d.countdownLabel?.let { append(",\"countdownLabel\":").append(str(it)) }
-            d.memoryTitle?.let { append(",\"memoryTitle\":").append(str(it)) }
-            d.memoryWhen?.let { append(",\"memoryWhen\":").append(str(it)) }
-            d.memoryPhoto?.let { append(",\"memoryPhoto\":").append(str(photoName(it))) }
+            d.countdownTitle?.let { append(",\"countdownTitle\":").append(jsonText(it)) }
+            d.countdownNumber?.let { append(",\"countdownNumber\":").append(jsonText(it)) }
+            d.countdownLabel?.let { append(",\"countdownLabel\":").append(jsonText(it)) }
+            d.memoryTitle?.let { append(",\"memoryTitle\":").append(jsonText(it)) }
+            d.memoryWhen?.let { append(",\"memoryWhen\":").append(jsonText(it)) }
+            d.memoryPhoto?.let { append(",\"memoryPhoto\":").append(jsonText(photoName(it))) }
             append('}')
         }
         append("]}")
     }
-
-/** JSON-Text mit Anführungszeichen, Sonderzeichen maskiert */
-private fun str(v: String): String = buildString {
-    append('"')
-    for (c in v) {
-        when {
-            c == '"' -> append("\\\"")
-            c == '\\' -> append("\\\\")
-            c == '\n' -> append("\\n")
-            c == '\r' -> append("\\r")
-            c == '\t' -> append("\\t")
-            c < ' ' -> append("\\u").append(c.code.toString(16).padStart(4, '0'))
-            else -> append(c)
-        }
-    }
-    append('"')
-}
