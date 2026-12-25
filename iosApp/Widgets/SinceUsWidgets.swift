@@ -347,8 +347,8 @@ struct CountdownView: View {
                     }
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(s.texts["countdownEmpty"] ?? "").font(.system(size: 15, weight: .semibold)).foregroundStyle(family == .accessoryRectangular ? .primary : .white)
-                        Text(s.texts["countdownEmptyHint"] ?? "").font(.system(size: 12)).foregroundStyle(family == .accessoryRectangular ? .secondary : soft)
+                        Text(s.texts["countdownEmpty"] ?? "").font(.system(size: 15, weight: .semibold)).foregroundStyle(family == .accessoryRectangular ? Color.primary : Color.white)
+                        Text(s.texts["countdownEmptyHint"] ?? "").font(.system(size: 12)).foregroundStyle(family == .accessoryRectangular ? Color.secondary : soft)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 }
