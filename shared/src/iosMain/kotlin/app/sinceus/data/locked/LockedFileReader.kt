@@ -4,17 +4,18 @@ import app.sinceus.data.ByteSource
 
 /**
  * Öffnet mit Passwort geschützte Dateien (`.sinceuslock`) auf dem iPhone. Das Format beschreibt
- * LockedFile.kt in der Android-App; hier gibt es nur das Lesen, mit denselben Prüfungen.
+ * LockedFile.kt in der Android-App; hier gibt es das Lesen mit denselben Prüfungen.
+ * Geschützt gespeichert wird mit [LockedFileWriter].
  */
 object LockedFileReader {
-    private val MAGIC = "SINCEUS-LOCK".encodeToByteArray()
-    private const val VERSION = 1
-    private const val KDF_ARGON2ID = 1
-    private const val CIPHER_AES_GCM_64K = 1
-    private const val PREFIX_BYTES = 8
-    private const val KEY_BYTES = 32
+    internal val MAGIC = "SINCEUS-LOCK".encodeToByteArray()
+    internal const val VERSION = 1
+    internal const val KDF_ARGON2ID = 1
+    internal const val CIPHER_AES_GCM_64K = 1
+    internal const val PREFIX_BYTES = 8
+    internal const val KEY_BYTES = 32
     private const val TAG_BYTES = 16
-    private const val CHUNK = 64 * 1024
+    internal const val CHUNK = 64 * 1024
 
     // Obergrenzen wie auf Android, damit eine präparierte Datei das Gerät nicht lahmlegt
     private const val MAX_MEMORY_KIB = 256 * 1024
@@ -117,8 +118,8 @@ object LockedFileReader {
         }
     }
 
-    private fun nonce(header: Header, counter: Int): ByteArray =
+    internal fun nonce(header: Header, counter: Int): ByteArray =
         header.prefix + byteArrayOf((counter ushr 24).toByte(), (counter ushr 16).toByte(), (counter ushr 8).toByte(), counter.toByte())
 
-    private fun aad(header: Header, last: Boolean): ByteArray = header.raw + byteArrayOf(if (last) 1 else 0)
+    internal fun aad(header: Header, last: Boolean): ByteArray = header.raw + byteArrayOf(if (last) 1 else 0)
 }

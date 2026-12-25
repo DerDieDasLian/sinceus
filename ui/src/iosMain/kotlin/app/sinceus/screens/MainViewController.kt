@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
 import app.sinceus.data.FileSource
 import app.sinceus.data.ZipReader
+import app.sinceus.data.locked.LockedFileReader
+import app.sinceus.data.locked.LockedFileWriter
 import app.sinceus.data.now
 import app.sinceus.data.sync.SyncCodec
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -134,7 +136,7 @@ fun MainViewController(
                 onAddWidget = { IosSync.note.value = SyncNote.WidgetHint },
                 onShare = { IosShare.pending.value = it },
             )
-            ShareLayer(settings, Today.value)
+            ShareLayer(settings, Today.value, onShareFile)
             settings?.takeIf { it.onboardingDone }?.let { WidgetSync(it, Today.value) }
             SyncNoteLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
             LockedFilesLayer(settings?.colors.orEmpty(), settings?.font.orEmpty(), data, onShareFile)
@@ -178,11 +180,12 @@ fun autoBackupStored() = AutoBackup.refresh()
 /** Ob Swift die App in der App-Übersicht abdecken soll */
 fun appLockOn(): Boolean = AppLock.enabled.value
 
-/** Schreibt die Sicherung in den Zwischenspeicher und reicht sie an Swift weiter */
+/** Fragt wie auf Android nach dem Passwort, schreibt die Sicherung in den Zwischenspeicher und reicht sie an Swift weiter */
 private fun exportBackup(onShareFile: (String) -> Unit) {
-    scope.launch {
-        val path = NSTemporaryDirectory().trimEnd('/') + "/since-us-backup-" + LocalDate.now() + ".zip"
-        if (runCatching { data.exportBackup(path) }.isSuccess) onShareFile(path)
+    val name = "since-us-backup-" + LocalDate.now()
+    LockedFiles.protect(LockedFileReader.Kind.BACKUP, name, onShareFile) {
+        val path = NSTemporaryDirectory().trimEnd('/') + "/" + name + ".zip"
+        path.takeIf { runCatching { data.exportBackup(path) }.isSuccess }
     }
 }
 
@@ -233,5 +236,8 @@ private fun cleanTemporaryFiles() {
     fm.removeItemAtPath("$tmp/picked", error = null)
     val names = fm.contentsOfDirectoryAtPath(tmp, error = null).orEmpty().filterIsInstance<String>()
     names.filter { it.startsWith("since-us-") && (it.endsWith(".zip") || it.endsWith(".${SyncCodec.EXTENSION}")) }
+        .forEach { fm.removeItemAtPath("$tmp/$it", error = null) }
+    // Fotobücher (PDF) und geschützte Dateien zum Teilen; Name hängt von der Sprache ab
+    names.filter { it.endsWith(".pdf") || it.endsWith(".${LockedFileWriter.EXTENSION}") }
         .forEach { fm.removeItemAtPath("$tmp/$it", error = null) }
 }
