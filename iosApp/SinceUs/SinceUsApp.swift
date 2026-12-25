@@ -5,6 +5,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 import UserNotifications
 import VisionKit
+import WidgetKit
+import ImageIO
 import SinceUsKit
 
 /*
@@ -369,6 +371,10 @@ final class Services: NSObject, @preconcurrency IosServices {
         SyncFolder.write(URL(fileURLWithPath: source), as: name)
     }
 
+    nonisolated func updateWidgets(json: String, photos: [String]) {
+        WidgetData.update(json: json, photos: photos)
+    }
+
     nonisolated private static func query(_ name: String) -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
@@ -547,5 +553,52 @@ enum SyncFolder {
             }
             return ok
         } ?? false
+    }
+}
+
+/**
+ * Daten für die Widgets (iosApp/Widgets): Kotlin liefert die fertigen Texte (WidgetSync.ios.kt),
+ * hier landen sie im Ordner der App-Gruppe, die Fotos verkleinert. Danach zeichnet iOS die Widgets neu.
+ */
+enum WidgetData {
+    static let group = "group.app.sinceus.ios"
+    private static let queue = DispatchQueue(label: "widgets", qos: .utility)
+
+    static func update(json: String, photos: [String]) {
+        queue.async {
+            // Ohne App-Gruppe (z. B. unsignierter Build im Simulator) gibt es keinen Ordner
+            guard let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
+                .appendingPathComponent("widgets", isDirectory: true) else { return }
+            let fm = FileManager.default
+            try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            var keep: Set<String> = ["snapshot.json"]
+            for line in photos {
+                let parts = line.components(separatedBy: "\t")
+                guard parts.count == 2 else { continue }
+                let target = folder.appendingPathComponent(parts[1])
+                keep.insert(parts[1])
+                if fm.fileExists(atPath: target.path) { continue }
+                shrink(URL(fileURLWithPath: parts[0]), to: target)
+            }
+            // Fotos, die kein Widget mehr braucht, wegräumen
+            for name in (try? fm.contentsOfDirectory(atPath: folder.path)) ?? [] where !keep.contains(name) {
+                try? fm.removeItem(at: folder.appendingPathComponent(name))
+            }
+            try? Data(json.utf8).write(to: folder.appendingPathComponent("snapshot.json"), options: .atomic)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
+    /** Verkleinert das Foto auf höchstens 720 Pixel (wie WIDGET_PHOTO_PIXELS), Widgets haben wenig Speicher */
+    private static func shrink(_ source: URL, to target: URL) {
+        guard let image = CGImageSourceCreateWithURL(source as CFURL, nil) else { return }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 720,
+        ]
+        guard let thumb = CGImageSourceCreateThumbnailAtIndex(image, 0, options as CFDictionary),
+              let data = UIImage(cgImage: thumb).jpegData(compressionQuality: 0.8) else { return }
+        try? data.write(to: target, options: .atomic)
     }
 }

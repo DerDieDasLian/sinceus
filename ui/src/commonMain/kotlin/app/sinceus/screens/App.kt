@@ -81,6 +81,8 @@ fun SinceUsApp(
     syncPaired: Boolean = false,
     /** Geschütztes Fotobuch oder geschützte Sicherung öffnen, null = gibt es hier nicht */
     onOpenLocked: (() -> Unit)? = null,
+    /** Widget hinzufügen (Knopf in den Einstellungen), null = keine Widgets */
+    onAddWidget: (() -> Unit)? = null,
 ) {
     val texts = remember { Texts.current() }
     val settings by data.settings.collectAsState(null)
@@ -177,6 +179,7 @@ fun SinceUsApp(
                             syncPage = syncPage?.let { page -> { page(s) } },
                             syncPaired = syncPaired,
                             lockedFiles = onOpenLocked != null,
+                            widgets = onAddWidget != null,
                             fontLabel = if (fontsBundled) FontCatalog.find(s.font).label() else null,
                             fontPage = { onClose ->
                                 FontsPage(s.font, onSelect = { id -> scope.launch { data.setFont(id) } }, onClose = onClose)
@@ -232,6 +235,7 @@ fun SinceUsApp(
                         autoBackup = autoBackup,
                         onAutoBackup = { on -> onAutoBackup?.invoke(on) },
                         onOpenLocked = { onOpenLocked?.invoke() },
+                        onAddWidget = { onAddWidget?.invoke() },
                     )
                 } else if (id != null) Beside(narrow = true) {
                     MomentEditorScreen(

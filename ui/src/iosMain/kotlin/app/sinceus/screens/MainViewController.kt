@@ -130,7 +130,10 @@ fun MainViewController(
                     expectLocked = true
                     onPickBackup()
                 },
+                // Widgets lassen sich auf dem iPhone nicht aus der App heraus anlegen: kurz erklären, wie es geht
+                onAddWidget = { IosSync.note.value = SyncNote.WidgetHint },
             )
+            settings?.takeIf { it.onboardingDone }?.let { WidgetSync(it, Today.value) }
             SyncNoteLayer(settings?.colors.orEmpty(), settings?.font.orEmpty())
             LockedFilesLayer(settings?.colors.orEmpty(), settings?.font.orEmpty(), data, onShareFile)
             // Liegt über allem, damit nichts von der App durchscheint

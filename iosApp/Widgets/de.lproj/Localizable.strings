@@ -1,0 +1,18 @@
+/* Widgets in der Widget-Galerie */
+"days.name" = "Tage zusammen";
+"days.description" = "Zeigt, wie viele Tage ihr schon zusammen seid";
+"card.name" = "Liebeskarte";
+"card.description" = "Eure Namen, eure gemeinsamen Tage und der nächste besondere Tag";
+"countdown.name" = "Countdown";
+"countdown.description" = "Tage bis zu eurem nächsten geplanten Moment";
+"memory.name" = "Erinnerung";
+"memory.description" = "Jeden Tag ein anderer Moment aus eurer gemeinsamen Zeit";
+"empty.open" = "Öffne Since Us einmal, damit hier etwas steht";
+
+/* Beispiel in der Widget-Galerie (Alex & Sam) */
+"preview.label" = "Tage zusammen";
+"preview.next" = "Als Nächstes: 2 Jahre";
+"preview.countdown" = "Urlaub am Meer";
+"preview.countdownLabel" = "Tage bis dahin";
+"preview.memory" = "Erstes Date";
+"preview.memoryWhen" = "vor 2 Jahren";
