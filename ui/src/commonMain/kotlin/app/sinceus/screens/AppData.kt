@@ -1,6 +1,8 @@
 package app.sinceus.screens
 
+import androidx.datastore.core.DataMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import app.sinceus.data.BackupCodec
 import app.sinceus.data.BackupReader
@@ -11,6 +13,7 @@ import app.sinceus.data.Moment
 import app.sinceus.data.MomentCodec
 import app.sinceus.data.PathListCodec
 import app.sinceus.data.PhotoFrame
+import app.sinceus.data.PhotoPaths
 import app.sinceus.data.RelationPhoto
 import app.sinceus.data.StoreKeys
 import app.sinceus.data.ZipReader
@@ -21,11 +24,12 @@ import app.sinceus.data.sync.SyncCodec
 import app.sinceus.data.sync.SyncData
 import app.sinceus.data.sync.SyncMerge
 import app.sinceus.data.writeModel
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path
@@ -38,6 +42,7 @@ import okio.Path.Companion.toPath
  */
 class AppData(dir: String, versionCode: Int) : LoveStore(
     dataStore = PreferenceDataStoreFactory.createWithPath(
+        migrations = listOf(MovedPhotos(dir)),
         scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
         produceFile = { dir.toPath() / "sinceus.preferences_pb" },
     ),
@@ -47,6 +52,9 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
 ) {
     private val fs = FileSystem.SYSTEM
     private val root = dir.toPath()
+
+    /** Wer dieses Gerät nutzt (ID einer Person aus der Kopplung), für „Hinzugefügt von“ bei neuen Momenten */
+    var me: () -> String? = { null }
 
     private fun folder(name: String): Path = (root / name).also { fs.createDirectories(it) }
 
@@ -77,6 +85,7 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
                 moment.frames[item]?.clean()?.takeIf { it != PhotoFrame.CENTER }?.let { path to it }
             }.toMap(),
             updatedAt = nowMillis(),
+            addedBy = old?.addedBy ?: moment.addedBy ?: me(),
         )
         dataStore.edit { prefs ->
             val list = MomentCodec.decode(prefs[StoreKeys.moments]).filterNot { it.id == moment.id } + saved
@@ -313,38 +322,92 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
     /**
      * Ersetzt alle Daten durch die Sicherung in [zip]. Wirft eine Exception, wenn es keine
      * Sicherung von Since Us ist; dann bleibt alles, wie es war.
+     *
+     * Die Fotos landen erst in einem Zwischenordner. Erst wenn alle ausgepackt sind, werden die
+     * alten Fotos gelöscht und die neuen nur noch verschoben. So kann ein voller Speicher oder ein
+     * Abbruch mittendrin nie die alten Fotos kosten (wie auf Android).
      */
     suspend fun importBackup(zip: ZipReader) {
         val json = withContext(Dispatchers.IO) {
             zip.read(BackupReader.JSON, BackupReader.MAX_JSON_BYTES.toLong()) ?: throw IllegalArgumentException("no backup.json")
         }
         val data = BackupCodec.decode(json.decodeToString())
-        val restored = withContext(Dispatchers.IO) {
-            // Erst nach dem Lesen der Daten alte Fotos entfernen
-            listOf(BackupReader.PHOTOS, BackupReader.SLIDES, BackupReader.MOMENTS).forEach { name ->
-                runCatching { fs.deleteRecursively(root / name) }
-            }
-            val done = mutableMapOf<String, String?>()
-            fun extract(folderName: String, name: String?): String? {
-                if (name == null || !BackupReader.isSafeName(name)) return null
-                return done.getOrPut("$folderName/$name") {
-                    val bytes = runCatching { zip.read("$folderName/$name", BackupReader.MAX_PHOTO_BYTES) }.getOrNull()
-                        ?: return@getOrPut null
-                    val target = folder(folderName) / name
-                    fs.write(target) { write(bytes) }
-                    target.toString()
+        val restore = root / RESTORE
+        val restored = try {
+            withContext(Dispatchers.IO) {
+                runCatching { fs.deleteRecursively(restore) }
+                // Name im Zwischenordner (z. B. "moments/a.jpg") -> späterer Pfad im App-Ordner
+                val done = mutableMapOf<String, String?>()
+                fun extract(folderName: String, name: String?): String? {
+                    if (name == null || !BackupReader.isSafeName(name)) return null
+                    return done.getOrPut("$folderName/$name") {
+                        val bytes = runCatching { zip.read("$folderName/$name", BackupReader.MAX_PHOTO_BYTES) }.getOrNull()
+                            ?: return@getOrPut null
+                        val dir = (restore / folderName).also { fs.createDirectories(it) }
+                        // Schlägt das Schreiben fehl (Speicher voll), bricht alles ab, bevor etwas gelöscht ist
+                        fs.write(dir / name) { write(bytes) }
+                        (root / folderName / name).toString()
+                    }
                 }
+                val result = data.copy(
+                    photoPath = extract(BackupReader.PHOTOS, data.photoPath),
+                    slides = data.slides.mapNotNull { extract(BackupReader.SLIDES, it) },
+                    relationPhotos = data.relationPhotos.mapNotNull { (id, r) ->
+                        val path = extract(BackupReader.SLIDES, r.path) ?: return@mapNotNull null
+                        id to r.copy(path = path, slides = r.slides.mapNotNull { extract(BackupReader.SLIDES, it) })
+                    }.toMap(),
+                    moments = data.moments.map { m -> m.mapPhotos { extract(BackupReader.MOMENTS, it) } },
+                )
+                // Ab hier ist die Sicherung vollständig: alte Fotos weg, neue nur verschieben (braucht keinen Platz)
+                listOf(BackupReader.PHOTOS, BackupReader.SLIDES, BackupReader.MOMENTS).forEach { name ->
+                    runCatching { fs.deleteRecursively(root / name) }
+                    val from = restore / name
+                    if (fs.exists(from)) fs.atomicMove(from, root / name) else fs.createDirectories(root / name)
+                }
+                result
             }
-            data.copy(
-                photoPath = extract(BackupReader.PHOTOS, data.photoPath),
-                slides = data.slides.mapNotNull { extract(BackupReader.SLIDES, it) },
-                relationPhotos = data.relationPhotos.mapNotNull { (id, r) ->
-                    val path = extract(BackupReader.SLIDES, r.path) ?: return@mapNotNull null
-                    id to r.copy(path = path, slides = r.slides.mapNotNull { extract(BackupReader.SLIDES, it) })
-                }.toMap(),
-                moments = data.moments.map { m -> m.mapPhotos { extract(BackupReader.MOMENTS, it) } },
-            )
+        } finally {
+            // Auch nach einem Fehler nichts im Zwischenordner liegen lassen
+            withContext(NonCancellable + Dispatchers.IO) { runCatching { fs.deleteRecursively(restore) } }
         }
         replaceAll(restored)
     }
+
+    private companion object {
+        /** Zwischenordner beim Laden einer Sicherung, liegt neben photos/, slides/ und moments/ */
+        const val RESTORE = "restore"
+    }
+}
+
+/**
+ * Stellt beim Start Fotopfade um, wenn iOS den Ordner der App verschoben hat (nach Updates oder
+ * auf einem neuen iPhone). Läuft, bevor irgendetwas die Einstellungen liest. Fotos, die sich
+ * nicht im neuen Ordner finden, behalten ihren Eintrag unverändert.
+ */
+private class MovedPhotos(private val dir: String) : DataMigration<Preferences> {
+    private val fs = FileSystem.SYSTEM
+    private val exists = { p: String -> runCatching { fs.exists(p.toPath()) }.getOrDefault(false) }
+
+    private fun stored(p: Preferences) = PhotoPaths.Stored(
+        photo = p[StoreKeys.photo],
+        slides = p[StoreKeys.slides],
+        relationPhotos = p[StoreKeys.relationPhotos],
+        moments = p[StoreKeys.moments],
+    )
+
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+        PhotoPaths.rebaseAll(stored(currentData), dir, exists) != null
+
+    override suspend fun migrate(currentData: Preferences): Preferences {
+        val before = stored(currentData)
+        val after = PhotoPaths.rebaseAll(before, dir, exists) ?: return currentData
+        return currentData.toMutablePreferences().apply {
+            if (after.photo != before.photo) after.photo?.let { this[StoreKeys.photo] = it }
+            if (after.slides != before.slides) after.slides?.let { this[StoreKeys.slides] = it }
+            if (after.relationPhotos != before.relationPhotos) after.relationPhotos?.let { this[StoreKeys.relationPhotos] = it }
+            if (after.moments != before.moments) after.moments?.let { this[StoreKeys.moments] = it }
+        }
+    }
+
+    override suspend fun cleanUp() = Unit
 }
