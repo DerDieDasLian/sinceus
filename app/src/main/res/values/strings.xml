@@ -662,6 +662,8 @@
     <string name="moments_hearts">Floating hearts in moments</string>
     <string name="moments_hearts_summary">Like in the live counter</string>
     <string name="relation_cards">Moments in relationship colors</string>
+    <string name="design_expressive">Playful design (preview)</string>
+    <string name="design_expressive_summary">Photos and numbers in soft shapes, a big day counter and waves</string>
     <string name="relation_cards_summary">With \"All\" selected, tint each moment lightly in the color of its relationship</string>
     <string name="tag_date">Date</string>
     <string name="tag_trip">Trip</string>

@@ -92,6 +92,8 @@ data class LoveSettings(
     val momentsHearts: Boolean = false,
     /** Bei „Alle“ die Momente-Karten leicht in der Farbe ihrer Beziehung einfärben */
     val relationCards: Boolean = false,
+    /** Verspieltes Design (Vorschau): Fotos und Zahlen in weichen Formen, große Tageszahl, Wellen */
+    val expressive: Boolean = false,
 ) {
     /** Die gerade gezeigte Beziehung (bei „alle“ die erste) */
     val relationship: Relationship

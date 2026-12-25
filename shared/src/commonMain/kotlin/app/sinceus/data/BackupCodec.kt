@@ -62,6 +62,7 @@ object BackupCodec {
             put("momentsPhotoStrength", s.momentsPhotoStrength.toDouble())
             put("momentsHearts", s.momentsHearts)
             put("relationCards", s.relationCards)
+            put("expressive", s.expressive)
             put("showChangelog", s.showChangelog)
             put("slides", stringArray(s.slides.map { name(it) }))
             put("moments", parseArray(MomentCodec.encode(s.moments.map { m -> m.mapPhotos { name(it) } })))
@@ -114,6 +115,7 @@ object BackupCodec {
             momentsPhotoStrength = o.optDouble("momentsPhotoStrength", d.momentsPhotoStrength.toDouble()).toFloat().coerceIn(0.1f, 0.6f),
             momentsHearts = o.optBoolean("momentsHearts", d.momentsHearts),
             relationCards = o.optBoolean("relationCards", d.relationCards),
+            expressive = o.optBoolean("expressive", d.expressive),
             showChangelog = o.optBoolean("showChangelog", d.showChangelog),
             slides = (0 until (slides?.size ?: 0))
                 .mapNotNull { BackupReader.fileName(slides?.optString(it)) }

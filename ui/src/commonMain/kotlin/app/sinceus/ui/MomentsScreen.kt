@@ -384,26 +384,40 @@ fun MomentsScreen(
                     }
 
                     if (moments.isNotEmpty()) {
-                        SingleChoiceSegmentedButtonRow(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 16.dp),
-                        ) {
-                            listOf(false to Res.string.moments_view_list, true to Res.string.moments_view_calendar).forEachIndexed { i, (value, label) ->
-                                SegmentedButton(
-                                    selected = calendar == value,
-                                    onClick = { calendar = value },
-                                    shape = SegmentedButtonDefaults.itemShape(i, 2),
-                                    icon = {
-                                        SegmentedButtonDefaults.Icon(calendar == value) {
-                                            Icon(
-                                                if (value) Icons.Rounded.CalendarMonth else Icons.AutoMirrored.Rounded.ViewList,
-                                                null,
-                                                modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
-                                            )
-                                        }
-                                    },
-                                ) { Text(stringResource(label)) }
+                        if (LocalExpressive.current) {
+                            PillToggle(
+                                listOf(
+                                    Icons.AutoMirrored.Rounded.ViewList to stringResource(Res.string.moments_view_list),
+                                    Icons.Rounded.CalendarMonth to stringResource(Res.string.moments_view_calendar),
+                                ),
+                                selected = if (calendar) 1 else 0,
+                                onSelect = { calendar = it == 1 },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 16.dp),
+                            )
+                        } else {
+                            SingleChoiceSegmentedButtonRow(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 16.dp),
+                            ) {
+                                listOf(false to Res.string.moments_view_list, true to Res.string.moments_view_calendar).forEachIndexed { i, (value, label) ->
+                                    SegmentedButton(
+                                        selected = calendar == value,
+                                        onClick = { calendar = value },
+                                        shape = SegmentedButtonDefaults.itemShape(i, 2),
+                                        icon = {
+                                            SegmentedButtonDefaults.Icon(calendar == value) {
+                                                Icon(
+                                                    if (value) Icons.Rounded.CalendarMonth else Icons.AutoMirrored.Rounded.ViewList,
+                                                    null,
+                                                    modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
+                                                )
+                                            }
+                                        },
+                                    ) { Text(stringResource(label)) }
+                                }
                             }
                         }
                     }
@@ -896,12 +910,19 @@ private fun TimelineItem(
                         .background(line),
                 )
             }
+            val expressive = LocalExpressive.current
             Box(
                 Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 16.dp)
-                    .size(14.dp)
-                    .clip(CircleShape)
+                    .padding(top = if (expressive) 12.dp else 16.dp)
+                    .size(if (expressive) 22.dp else 14.dp)
+                    .clip(
+                        when {
+                            !expressive -> CircleShape
+                            entry is TimelineEntry.Start -> HeartShape
+                            else -> BlobShape(blobFor(entry.date.toEpochDays().toInt()))
+                        },
+                    )
                     .background(
                         entry.color ?: if (entry is TimelineEntry.Start) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
                     ),

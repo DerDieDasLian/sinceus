@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import app.sinceus.ui.AppColorThemes
 import app.sinceus.ui.LocalAccent
+import app.sinceus.ui.LocalExpressive
 import app.sinceus.ui.fontTypography
 
 /**
@@ -15,7 +16,7 @@ import app.sinceus.ui.fontTypography
  * gibt es dort nicht, [colors] fällt dann auf das Weinrot zurück.
  */
 @Composable
-fun SinceUsTheme(colors: String = "", font: String = "", content: @Composable () -> Unit) {
+fun SinceUsTheme(colors: String = "", font: String = "", expressive: Boolean = false, content: @Composable () -> Unit) {
     val theme = AppColorThemes.find(colors)
     val scheme = if (isSystemInDarkTheme()) theme.dark else theme.light
     MaterialTheme(colorScheme = scheme, typography = fontTypography(font) ?: Typography()) {
@@ -23,6 +24,7 @@ fun SinceUsTheme(colors: String = "", font: String = "", content: @Composable ()
         CompositionLocalProvider(
             LocalContentColor provides scheme.onBackground,
             LocalAccent provides theme.accent,
+            LocalExpressive provides expressive,
             content = content,
         )
     }

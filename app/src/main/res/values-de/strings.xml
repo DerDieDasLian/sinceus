@@ -653,6 +653,8 @@
     <string name="moments_hearts">Schwebende Herzen bei den Momenten</string>
     <string name="moments_hearts_summary">Wie beim Live-Zähler</string>
     <string name="relation_cards">Momente in Beziehungsfarben</string>
+    <string name="design_expressive">Verspieltes Design (Vorschau)</string>
+    <string name="design_expressive_summary">Fotos und Zahlen in weichen Formen, große Tageszahl und Wellen</string>
     <string name="relation_cards_summary">Bei „Alle“ jeden Moment leicht in der Farbe seiner Beziehung einfärben</string>
     <string name="tag_date">Date</string>
     <string name="tag_trip">Urlaub</string>

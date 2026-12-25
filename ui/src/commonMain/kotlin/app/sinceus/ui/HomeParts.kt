@@ -175,11 +175,12 @@ fun NamesRow(
     modifier: Modifier = Modifier,
     kind: RelationKind = RelationKind.LOVE,
     tint: Color? = null,
+    color: Color = Color.White,
 ) {
     FlowRow(modifier, itemVerticalAlignment = Alignment.CenterVertically) {
         names.forEachIndexed { i, name ->
             if (i > 0) BeatingHeart(Modifier.padding(horizontal = heart * 0.4f), size = heart, icon = kind.icon, tint = tint)
-            Text(name, style = style, color = Color.White, maxLines = 1)
+            Text(name, style = style, color = color, maxLines = 1)
         }
     }
 }

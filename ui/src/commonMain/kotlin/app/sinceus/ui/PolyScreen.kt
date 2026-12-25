@@ -185,8 +185,15 @@ private fun PolyculeCard(settings: LoveSettings) {
                     }
                 }
             }
-            people.forEach { p ->
+            val expressive = LocalExpressive.current
+            people.forEachIndexed { index, p ->
                 val pos = positions.getValue(p.id)
+                val c = MaterialTheme.colorScheme
+                val (nodeBg, nodeFg) = if (expressive) {
+                    listOf(c.primaryContainer to c.onPrimaryContainer, c.tertiaryContainer to c.onTertiaryContainer, c.secondaryContainer to c.onSecondaryContainer)[index % 3]
+                } else {
+                    c.primaryContainer to c.onPrimaryContainer
+                }
                 Column(
                     Modifier
                         .offset { IntOffset((pos.x - columnWidth / 2).roundToInt(), (pos.y - node / 2).roundToInt()) }
@@ -196,15 +203,15 @@ private fun PolyculeCard(settings: LoveSettings) {
                     Box(
                         Modifier
                             .size(nodeSize)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
+                            .clip(if (expressive) BlobShape(blobFor(index)) else CircleShape)
+                            .background(nodeBg),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             Names.initial(p.name).dropLast(1),
                             style = if (crowded) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            color = nodeFg,
                         )
                     }
                     Text(

@@ -53,6 +53,7 @@ import app.sinceus.ui.ChangelogDialog
 import app.sinceus.ui.HomeScreen
 import app.sinceus.ui.HomeSharing
 import app.sinceus.ui.LicensesScreen
+import app.sinceus.ui.LocalExpressive
 import app.sinceus.ui.LocalPrideMonth
 import app.sinceus.ui.LockScreen
 import app.sinceus.ui.LoveTheme
@@ -298,7 +299,7 @@ class MainActivity : ComponentActivity() {
                     else -> "home"
                 }
                 // Im Juni (Pride Month) ist die App ein bisschen bunter
-                CompositionLocalProvider(LocalPrideMonth provides isPrideMonth(today)) {
+                CompositionLocalProvider(LocalPrideMonth provides isPrideMonth(today), LocalExpressive provides s.expressive) {
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -456,6 +457,7 @@ class MainActivity : ComponentActivity() {
                                     onMomentsPhotoStrength = vm::setMomentsPhotoStrength,
                                     onMomentsHearts = vm::setMomentsHearts,
                                     onRelationCards = vm::setRelationCards,
+                                    onExpressive = vm::setExpressive,
                                     onExportBackup = ::saveBackup,
                                     onImportBackup = ::loadBackup,
                                     onOpenLocked = { lockedOpener.launch(arrayOf("*/*")) },

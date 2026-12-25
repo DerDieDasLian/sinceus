@@ -119,37 +119,46 @@ fun Overview(
     // Rückblick am Jahrestag und in der Woche danach, lässt sich in den Einstellungen abschalten
     val review = if (settings.showRecap) YearReviewMath.reviewFor(start, today, moments) else null
 
+    val expressive = LocalExpressive.current
     Column(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
     ) {
-        Hero(settings, onSelect)
+        if (expressive) ExpressiveHero(settings, onSelect, special = todays.isNotEmpty()) else Hero(settings, onSelect)
 
         // Karten als Liste: schmal untereinander, auf breiten Bildschirmen (iPhone Duo aufgeklappt,
         // iPad, Mac) abwechselnd auf zwei Spalten verteilt
         val cards = mutableListOf<@Composable () -> Unit>()
         if (together.totalDays == 0L) {
             cards += @Composable {
-                CounterCard(
-                    stringResource(kind.forLabel),
-                    stringResource(Res.string.today_word),
-                    "",
-                    stringResource(Res.string.beginning),
-                    onShare = share,
-                )
+                if (expressive) {
+                    BigCounter(stringResource(kind.forLabel), stringResource(Res.string.today_word), "", stringResource(Res.string.beginning), onShare = share)
+                } else {
+                    CounterCard(
+                        stringResource(kind.forLabel),
+                        stringResource(Res.string.today_word),
+                        "",
+                        stringResource(Res.string.beginning),
+                        onShare = share,
+                    )
+                }
             }
         } else {
             cards += @Composable {
-                CounterCard(
-                    label = stringResource(if (future) Res.string.starts_in else kind.forLabel),
-                    big = formatNumber(together.totalDays),
-                    unit = pluralStringResource(Res.plurals.unit_days_dative, together.totalDays.toInt()),
-                    sub = periodText(together.period, dative = true),
-                    onShare = share,
-                )
+                val label = stringResource(if (future) Res.string.starts_in else kind.forLabel)
+                val big = formatNumber(together.totalDays)
+                val unit = pluralStringResource(Res.plurals.unit_days_dative, together.totalDays.toInt())
+                val sub = periodText(together.period, dative = true)
+                if (expressive) {
+                    BigCounter(label, big, unit, sub, onShare = share)
+                } else {
+                    CounterCard(label = label, big = big, unit = unit, sub = sub, onShare = share)
+                }
             }
         }
+        // Im verspielten Design: Welle bis zum nächsten besonderen Tag direkt unter der Zahl
+        if (expressive && upcoming.isNotEmpty()) cards += @Composable { NextWaveCard(upcoming.first().first, today) }
         if (todays.isNotEmpty()) cards += @Composable { TodayBanner(todays.map { milestoneMessageText(it) }) }
         if (settings.relationship.distance) cards += @Composable { DistanceCard(settings.relationship, today, onSaveRelationship) }
         review?.let {
@@ -162,10 +171,20 @@ fun Overview(
         if (LocalPrideMonth.current) cards += @Composable { RainbowCard(stringResource(Res.string.pride_title), stringResource(Res.string.all_couples_text)) }
         if (!future) {
             cards += @Composable {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile(Modifier.weight(1f), formatNumber(together.totalMonths), stringResource(Res.string.stat_months))
-                    StatTile(Modifier.weight(1f), formatNumber(together.totalWeeks), stringResource(Res.string.stat_weeks))
-                    StatTile(Modifier.weight(1f), formatNumber(together.totalDays * 24), stringResource(Res.string.stat_hours))
+                if (expressive) {
+                    ExpressiveStats(
+                        listOf(
+                            formatNumber(together.totalMonths) to stringResource(Res.string.stat_months),
+                            formatNumber(together.totalWeeks) to stringResource(Res.string.stat_weeks),
+                            formatNumber(together.totalDays * 24) to stringResource(Res.string.stat_hours),
+                        ),
+                    )
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        StatTile(Modifier.weight(1f), formatNumber(together.totalMonths), stringResource(Res.string.stat_months))
+                        StatTile(Modifier.weight(1f), formatNumber(together.totalWeeks), stringResource(Res.string.stat_weeks))
+                        StatTile(Modifier.weight(1f), formatNumber(together.totalDays * 24), stringResource(Res.string.stat_hours))
+                    }
                 }
             }
             if (settings.showFacts) {
@@ -186,7 +205,7 @@ fun Overview(
             val columns = if (LocalTwoColumns.current && maxWidth >= TwoColumnWidth) 2 else 1
             Column(
                 Modifier
-                    .offset(y = (-28).dp)
+                    .offset(y = if (expressive) 8.dp else (-28).dp)
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {

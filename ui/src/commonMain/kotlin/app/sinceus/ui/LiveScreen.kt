@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.sp
 import app.sinceus.data.LiveSpan
 import app.sinceus.data.LoveSettings
 import app.sinceus.data.RelationKind
+import app.sinceus.data.formatNumber
 import app.sinceus.data.isAfter
 import app.sinceus.data.liveSpan
 import app.sinceus.data.now
@@ -188,47 +189,51 @@ fun LiveScreen(
             )
             val showTotal = stringResource(Res.string.live_show_total)
             val shareLabel = stringResource(Res.string.share)
-            span.rows().forEach { row ->
-                val total = focused == row.key
-                val dimmed = focused != null && !total
-                // Weichzeichnen: die Schrift wird unsichtbar, nur ihr weicher Schatten bleibt stehen.
-                // Funktioniert auf allen Android-Versionen (Modifier.blur erst ab Android 12).
-                val soft by animateFloatAsState(if (dimmed) 1f else 0f, tween(350), label = "soft")
-                val text = countText(row.unit, if (total) row.total else row.value)
-                AnimatedContent(
-                    targetState = text,
-                    transitionSpec = {
-                        (slideInVertically { it / 2 } + fadeIn()) togetherWith
-                            (slideOutVertically { -it / 2 } + fadeOut())
-                    },
-                    label = row.key,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .combinedClickable(
-                            onClickLabel = showTotal,
-                            onClick = { focused = if (total) null else row.key },
-                            onLongClickLabel = shareLabel,
-                            onLongClick = shareLive,
-                        ),
-                ) { t ->
-                    val base = if (total) LocalAccent.current.soft else Color.White
-                    Text(
-                        t,
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            fontSize = 40.sp,
-                            shadow = if (soft > 0f) {
-                                Shadow(base.copy(alpha = 0.85f * soft), Offset.Zero, blurRadius = 42f * soft)
-                            } else {
-                                null
-                            },
-                        ),
-                        fontWeight = FontWeight.SemiBold,
-                        color = base.copy(alpha = 1f - soft),
-                        textAlign = TextAlign.Center,
+            if (LocalExpressive.current) {
+                ExpressiveLive(span.rows(), focused, onFocus = { focused = it }, onShare = shareLive)
+            } else {
+                span.rows().forEach { row ->
+                    val total = focused == row.key
+                    val dimmed = focused != null && !total
+                    // Weichzeichnen: die Schrift wird unsichtbar, nur ihr weicher Schatten bleibt stehen.
+                    // Funktioniert auf allen Android-Versionen (Modifier.blur erst ab Android 12).
+                    val soft by animateFloatAsState(if (dimmed) 1f else 0f, tween(350), label = "soft")
+                    val text = countText(row.unit, if (total) row.total else row.value)
+                    AnimatedContent(
+                        targetState = text,
+                        transitionSpec = {
+                            (slideInVertically { it / 2 } + fadeIn()) togetherWith
+                                (slideOutVertically { -it / 2 } + fadeOut())
+                        },
+                        label = row.key,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                    )
+                            .combinedClickable(
+                                onClickLabel = showTotal,
+                                onClick = { focused = if (total) null else row.key },
+                                onLongClickLabel = shareLabel,
+                                onLongClick = shareLive,
+                            ),
+                    ) { t ->
+                        val base = if (total) LocalAccent.current.soft else Color.White
+                        Text(
+                            t,
+                            style = MaterialTheme.typography.displaySmall.copy(
+                                fontSize = 40.sp,
+                                shadow = if (soft > 0f) {
+                                    Shadow(base.copy(alpha = 0.85f * soft), Offset.Zero, blurRadius = 42f * soft)
+                                } else {
+                                    null
+                                },
+                            ),
+                            fontWeight = FontWeight.SemiBold,
+                            color = base.copy(alpha = 1f - soft),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                        )
+                    }
                 }
             }
             OutlinedButton(
@@ -321,6 +326,86 @@ private fun RelationshipPicker(all: LoveSettings, current: String, onPick: (Stri
                         .clickable { onPick(r.id) }
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Live-Zähler im verspielten Design: jede Zahl in einer eigenen Form, die Sekunden als Wellenring.
+ * Antippen zeigt wie gewohnt kurz die Gesamtzahl.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ExpressiveLive(rows: List<LiveRow>, focused: String?, onFocus: (String?) -> Unit, onShare: () -> Unit) {
+    val accent = LocalAccent.current
+    val tiles = rows.filter { it.key != "s" }
+    val seconds = rows.firstOrNull { it.key == "s" }
+    val showTotal = stringResource(Res.string.live_show_total)
+    val shareLabel = stringResource(Res.string.share)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = if (tiles.size >= 5) 3 else 2
+        val gap = 12.dp
+        val tile = minOf(if (columns == 3) 108.dp else 140.dp, (maxWidth - gap * (columns - 1)) / columns)
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(gap)) {
+            tiles.chunked(columns).forEachIndexed { r, line ->
+                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    line.forEachIndexed { c, row ->
+                        val i = r * columns + c
+                        val total = focused == row.key
+                        val value = if (total) row.total else row.value
+                        val text = countText(row.unit, value)
+                        val number = formatNumber(value)
+                        val word = if (text.startsWith(number)) text.removePrefix(number).trim() else ""
+                        val strong = i % 3 == 0 || total
+                        BlobBox(
+                            blobFor(i),
+                            color = if (strong) accent.soft else Color.White.copy(alpha = 0.14f),
+                            active = total,
+                            modifier = Modifier
+                                .size(tile)
+                                .combinedClickable(
+                                    onClickLabel = showTotal,
+                                    onClick = { onFocus(if (total) null else row.key) },
+                                    onLongClickLabel = shareLabel,
+                                    onLongClick = onShare,
+                                ),
+                        ) {
+                            val ink = if (strong) accent.night else Color.White
+                            val big = if (word.isEmpty()) text else number
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    big,
+                                    style = MaterialTheme.typography.displaySmall.copy(
+                                        fontSize = (tile.value * if (big.length > 4) 0.2f else 0.36f).sp,
+                                        fontWeight = FontWeight.Bold,
+                                    ),
+                                    color = ink,
+                                    maxLines = 1,
+                                )
+                                if (word.isNotEmpty()) {
+                                    Text(word, style = MaterialTheme.typography.labelLarge, color = ink.copy(alpha = 0.85f), maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (seconds != null) {
+                val text = countText(seconds.unit, seconds.value)
+                val number = formatNumber(seconds.value)
+                Box(Modifier.padding(top = 8.dp).size(150.dp), contentAlignment = Alignment.Center) {
+                    WavyRing(
+                        seconds.value / 60f,
+                        color = accent.soft,
+                        track = Color.White.copy(alpha = 0.15f),
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(number, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold), color = accent.soft)
+                        Text(text.removePrefix(number).trim(), style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.85f))
+                    }
+                }
             }
         }
     }

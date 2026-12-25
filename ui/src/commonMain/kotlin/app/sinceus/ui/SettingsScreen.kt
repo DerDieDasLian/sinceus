@@ -186,6 +186,8 @@ import app.sinceus.ui.res.changelog_setting_summary
 import app.sinceus.ui.res.close
 import app.sinceus.ui.res.colors_search
 import app.sinceus.ui.res.colors_title
+import app.sinceus.ui.res.design_expressive
+import app.sinceus.ui.res.design_expressive_summary
 import app.sinceus.ui.res.count_of_max
 import app.sinceus.ui.res.credit_after
 import app.sinceus.ui.res.credit_before
@@ -448,6 +450,8 @@ fun SettingsScreen(
     onMomentsPhotoStrength: (Float) -> Unit = {},
     onMomentsHearts: (Boolean) -> Unit = {},
     onRelationCards: (Boolean) -> Unit = {},
+    /** Verspieltes Design ein- und ausschalten (Vorschau) */
+    onExpressive: (Boolean) -> Unit = {},
     onExportBackup: () -> Unit = {},
     onImportBackup: () -> Unit = {},
     /** Geschütztes Fotobuch (oder geschützte Sicherung) öffnen */
@@ -554,6 +558,7 @@ fun SettingsScreen(
                         onQuery = { query = it },
                         onDialog = { dialog = it },
                         onOpen = { page = it },
+                        onExpressive = onExpressive,
                     )
                     SettingsPage.Couple -> {
                         if (!settings.isPoly) {
@@ -1408,6 +1413,7 @@ private fun Overview(
     onQuery: (String) -> Unit,
     onDialog: (String) -> Unit,
     onOpen: (SettingsPage) -> Unit,
+    onExpressive: (Boolean) -> Unit = {},
 ) {
     OutlinedTextField(
         query,
@@ -1607,6 +1613,15 @@ private fun Overview(
                     leadingContent = { Icon(Icons.Rounded.Palette, null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable(role = Role.Button) { onDialog("colors") },
+                )
+                Divider()
+                ListItem(
+                    headlineContent = { Text(stringResource(Res.string.design_expressive)) },
+                    supportingContent = { Text(stringResource(Res.string.design_expressive_summary), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    leadingContent = { Icon(Icons.Rounded.AutoAwesome, null) },
+                    trailingContent = { Switch(checked = settings.expressive, onCheckedChange = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.toggleable(value = settings.expressive, role = Role.Switch, onValueChange = onExpressive),
                 )
             }
         }

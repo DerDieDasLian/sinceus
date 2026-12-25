@@ -1,5 +1,6 @@
 package app.sinceus.ui
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -7,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -62,6 +64,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -362,22 +365,32 @@ private val SideBarTop = 156.dp
 
 @Composable
 private fun ModeSwitch(selected: Int, pages: List<HomePage>, onSelect: (Int) -> Unit) {
+    val expressive = LocalExpressive.current
     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        pages.map { stringResource(it.label) }.forEachIndexed { i, label ->
+        pages.forEachIndexed { i, page ->
+            val label = stringResource(page.label)
             val active = i == selected
-            // Als Reiter vorgelesen, mit "ausgewählt"; bei großer Schrift wächst der Knopf mit
-            Box(
+            val source = remember { MutableInteractionSource() }
+            // Als Reiter vorgelesen, mit "ausgewählt"; bei großer Schrift wächst der Knopf mit.
+            // Im verspielten Design zeigt der gewählte Knopf ein Symbol und federt beim Antippen.
+            Row(
                 Modifier
                     .heightIn(min = BarItemHeight)
+                    .springPress(source)
                     .clip(CircleShape)
                     .background(if (active) Color.White else Color.Transparent)
-                    .selectable(selected = active, role = Role.Tab) { onSelect(i) }
-                    .padding(horizontal = 18.dp),
-                contentAlignment = Alignment.Center,
+                    .selectable(selected = active, interactionSource = source, indication = ripple(), role = Role.Tab) { onSelect(i) }
+                    .then(if (expressive) Modifier.animateContentSize(bouncy()) else Modifier)
+                    .padding(horizontal = if (expressive && active) 16.dp else 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (expressive && active) {
+                    Icon(page.icon, null, tint = LocalAccent.current.strong, modifier = Modifier.padding(end = 6.dp).size(18.dp))
+                }
                 Text(
                     label,
                     style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (expressive && active) FontWeight.Bold else null,
                     color = if (active) LocalAccent.current.strong else Color.White,
                 )
             }

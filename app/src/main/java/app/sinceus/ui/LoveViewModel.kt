@@ -130,6 +130,7 @@ class LoveViewModel(app: Application) : AndroidViewModel(app) {
     fun setShowFacts(show: Boolean) = viewModelScope.launch { repo.setShowFacts(show) }
     fun setHiddenFacts(hidden: Set<FunFacts.Kind>) = viewModelScope.launch { repo.setHiddenFacts(hidden) }
     fun setCelebrate(on: Boolean) = viewModelScope.launch { repo.setCelebrate(on) }
+    fun setExpressive(on: Boolean) = viewModelScope.launch { repo.setExpressive(on) }
 
     fun setShowRecap(show: Boolean) = viewModelScope.launch { repo.setShowRecap(show) }
     fun addSlides(uris: List<Uri>, target: String? = null) =

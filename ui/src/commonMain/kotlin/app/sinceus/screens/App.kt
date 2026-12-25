@@ -161,7 +161,7 @@ fun SinceUsApp(
         return
     }
     NotificationSync(s, today)
-    SinceUsTheme(s.colors, s.font) {
+    SinceUsTheme(s.colors, s.font, s.expressive) {
         Screen {
             Box(Modifier.fillMaxSize()) {
                 val id = editing
@@ -224,6 +224,7 @@ fun SinceUsApp(
                         onMomentsPhotoStrength = { scope.launch { data.setMomentsPhotoStrength(it) } },
                         onMomentsHearts = { scope.launch { data.setMomentsHearts(it) } },
                         onRelationCards = { scope.launch { data.setRelationCards(it) } },
+                        onExpressive = { scope.launch { data.setExpressive(it) } },
                         onImportBackup = onPickBackup,
                         onExportBackup = onExportBackup,
                         onShowChangelog = { scope.launch { data.setShowChangelog(it) } },

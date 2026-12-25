@@ -44,6 +44,7 @@ object StoreKeys {
     val momentsPhotoStrength = floatPreferencesKey("moments_photo_strength")
     val momentsHearts = booleanPreferencesKey("moments_hearts")
     val relationCards = booleanPreferencesKey("relation_cards")
+    val expressive = booleanPreferencesKey("expressive")
     val lastNotified = longPreferencesKey("last_notified_epoch_day")
     val focusX = floatPreferencesKey("focus_x")
     val focusY = floatPreferencesKey("focus_y")
@@ -175,6 +176,7 @@ open class LoveStore(
             momentsPhotoStrength = this[StoreKeys.momentsPhotoStrength] ?: d.momentsPhotoStrength,
             momentsHearts = this[StoreKeys.momentsHearts] ?: d.momentsHearts,
             relationCards = this[StoreKeys.relationCards] ?: d.relationCards,
+            expressive = this[StoreKeys.expressive] ?: d.expressive,
         )
     }
 
@@ -324,6 +326,7 @@ open class LoveStore(
     suspend fun setMomentsHearts(on: Boolean) = dataStore.edit { it[StoreKeys.momentsHearts] = on }
 
     suspend fun setRelationCards(on: Boolean) = dataStore.edit { it[StoreKeys.relationCards] = on }
+    suspend fun setExpressive(on: Boolean) = dataStore.edit { it[StoreKeys.expressive] = on }
 
     suspend fun setNotifications(enabled: Boolean) = dataStore.edit {
         it[StoreKeys.notify] = enabled
@@ -389,6 +392,7 @@ open class LoveStore(
         p[StoreKeys.momentsPhotoStrength] = restored.momentsPhotoStrength
         p[StoreKeys.momentsHearts] = restored.momentsHearts
         p[StoreKeys.relationCards] = restored.relationCards
+        p[StoreKeys.expressive] = restored.expressive
         p[StoreKeys.showChangelog] = restored.showChangelog
     }
 
