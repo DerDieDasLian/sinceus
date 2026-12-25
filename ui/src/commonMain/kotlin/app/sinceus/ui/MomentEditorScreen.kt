@@ -310,7 +310,7 @@ fun MomentEditorScreen(
                 leadingContent = { Icon(Icons.Rounded.CalendarMonth, null) },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(pickShape(RoundedCornerShape(16.dp), RoundedCornerShape(28.dp)))
                     .clickable { dateDialog = true },
             )
             // Optional ein letzter Tag, z. B. für einen Urlaub (Issue #77)
@@ -342,7 +342,7 @@ fun MomentEditorScreen(
                     },
                     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(pickShape(RoundedCornerShape(16.dp), RoundedCornerShape(28.dp)))
                         .clickable { endDialog = true },
                 )
             }

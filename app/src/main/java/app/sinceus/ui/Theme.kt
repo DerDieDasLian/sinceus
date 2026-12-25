@@ -15,7 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 // Farbthemen, Standardmotive und Pride-Farben liegen im gemeinsamen Modul ui (Colors.kt)
 
 @Composable
-fun LoveTheme(font: String = "", colors: String = "", content: @Composable () -> Unit) {
+fun LoveTheme(font: String = "", colors: String = "", expressive: Boolean = false, content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val context = LocalContext.current
     val (scheme, accent) = remember(colors, dark) {
@@ -42,8 +42,7 @@ fun LoveTheme(font: String = "", colors: String = "", content: @Composable () ->
         CompositionLocalProvider(
             LocalContentColor provides scheme.onBackground,
             LocalAccent provides accent,
-            content = content,
-        )
+        ) { ExpressiveTheme(expressive, content) }
     }
 }
 

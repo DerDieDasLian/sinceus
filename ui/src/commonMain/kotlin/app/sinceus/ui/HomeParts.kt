@@ -219,7 +219,7 @@ fun BeatingHeart(modifier: Modifier = Modifier, size: Dp = 30.dp, icon: ImageVec
 @Composable
 fun RainbowCard(title: String, text: String) {
     Card(
-        shape = RoundedCornerShape(24.dp),
+        shape = cardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -320,7 +320,7 @@ fun StatTile(modifier: Modifier, value: String, label: String) {
 @Composable
 fun TodayBanner(lines: List<String>) {
     Card(
-        shape = RoundedCornerShape(24.dp),
+        shape = cardShape(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -328,7 +328,19 @@ fun TodayBanner(lines: List<String>) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Celebration, contentDescription = null, modifier = Modifier.size(36.dp))
+            if (LocalExpressive.current) {
+                Box(
+                    Modifier
+                        .size(52.dp)
+                        .clip(BlobShape(Blob.Burst))
+                        .background(MaterialTheme.colorScheme.primary),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Celebration, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(26.dp))
+                }
+            } else {
+                Icon(Icons.Rounded.Celebration, contentDescription = null, modifier = Modifier.size(36.dp))
+            }
             Spacer(Modifier.width(16.dp))
             Column {
                 Text(stringResource(Res.string.special_today), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -342,7 +354,7 @@ fun TodayBanner(lines: List<String>) {
 @Composable
 fun UpcomingCard(upcoming: List<Pair<Milestone, String?>>, today: LocalDate) {
     Card(
-        shape = RoundedCornerShape(24.dp),
+        shape = cardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -353,7 +365,8 @@ fun UpcomingCard(upcoming: List<Pair<Milestone, String?>>, today: LocalDate) {
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             )
-            upcoming.forEach { (m, who) ->
+            val expressive = LocalExpressive.current
+            upcoming.forEachIndexed { index, (m, who) ->
                 val inDays = daysBetween(today, m.date)
                 // Bildschirmleser lesen Anlass, Datum und Abstand als eine Zeile vor
                 Row(
@@ -365,8 +378,8 @@ fun UpcomingCard(upcoming: List<Pair<Milestone, String?>>, today: LocalDate) {
                 ) {
                     Box(
                         Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
+                            .size(if (expressive) 44.dp else 40.dp)
+                            .clip(if (expressive) BlobShape(blobFor(index)) else CircleShape)
                             .background(MaterialTheme.colorScheme.secondaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {

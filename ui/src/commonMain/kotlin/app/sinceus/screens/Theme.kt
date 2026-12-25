@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import app.sinceus.ui.AppColorThemes
 import app.sinceus.ui.LocalAccent
-import app.sinceus.ui.LocalExpressive
+import app.sinceus.ui.ExpressiveTheme
 import app.sinceus.ui.fontTypography
 
 /**
@@ -24,8 +24,6 @@ fun SinceUsTheme(colors: String = "", font: String = "", expressive: Boolean = f
         CompositionLocalProvider(
             LocalContentColor provides scheme.onBackground,
             LocalAccent provides theme.accent,
-            LocalExpressive provides expressive,
-            content = content,
-        )
+        ) { ExpressiveTheme(expressive, content) }
     }
 }

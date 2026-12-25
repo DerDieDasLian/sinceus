@@ -1570,7 +1570,7 @@ private fun Overview(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
-                leadingContent = { Icon(p.icon, null) },
+                leadingContent = { ShapedIcon(p.icon, p.ordinal) },
                 trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 modifier = Modifier.clickable(role = Role.Button) { onOpen(p) },

@@ -111,9 +111,10 @@ fun HolidayChecks(hidden: Set<FunFacts.Kind>, onHidden: (Set<FunFacts.Kind>) -> 
 @Composable
 fun Section(title: String?, content: @Composable () -> Unit) {
     if (title != null) {
+        val expressive = LocalExpressive.current
         Text(
-            title.uppercase(),
-            style = LabelCaps,
+            if (expressive) title else title.uppercase(),
+            style = if (expressive) MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold) else LabelCaps,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .padding(start = 16.dp, top = 16.dp, bottom = 4.dp)
@@ -127,7 +128,7 @@ fun Section(title: String?, content: @Composable () -> Unit) {
         Spacer(Modifier.height(8.dp))
     }
     Card(
-        shape = RoundedCornerShape(24.dp),
+        shape = cardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth(),
     ) { Column { content() } }

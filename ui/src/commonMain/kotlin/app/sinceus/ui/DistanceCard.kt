@@ -88,7 +88,7 @@ fun DistanceCard(r: Relationship, today: LocalDate, onSave: (Relationship) -> Un
     if (days == null && !hint && far == null) return
     Card(
         onClick = { picking = true },
-        shape = RoundedCornerShape(24.dp),
+        shape = cardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {

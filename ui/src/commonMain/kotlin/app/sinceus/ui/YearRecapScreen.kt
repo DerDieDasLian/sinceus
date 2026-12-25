@@ -362,7 +362,7 @@ private fun PhotosPage(w: YearRecap) {
                         modifier = Modifier
                             .weight(1f)
                             .aspectRatio(if (photos.size <= 2) 0.8f else 1.3f)
-                            .clip(RoundedCornerShape(16.dp)),
+                            .clip(pickShape(RoundedCornerShape(16.dp), RoundedCornerShape(32.dp))),
                     )
                 }
                 if (row.size == 1 && photos.size > 1) Spacer(Modifier.weight(1f))
@@ -391,7 +391,7 @@ private fun MomentLine(label: String, m: Moment) {
                 frame = m.frameOf(path),
                 modifier = Modifier
                     .size(84.dp)
-                    .clip(RoundedCornerShape(16.dp)),
+                    .clip(pickShape(RoundedCornerShape(16.dp), BlobShape(Blob.Cookie))),
             )
             Spacer(Modifier.width(16.dp))
         }

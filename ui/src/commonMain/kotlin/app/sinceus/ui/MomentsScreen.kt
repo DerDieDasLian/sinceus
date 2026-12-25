@@ -729,10 +729,18 @@ private fun CalendarView(
                                     },
                                     if (day == today) todayLabel else null,
                                 ).joinToString(", ")
+                                // Im verspielten Design: Tage mit Momenten als Keks, der Jahrestag als Herz, der gewählte Tag als Blüte
+                                val dayShape = when {
+                                    !LocalExpressive.current -> CircleShape
+                                    isSelected -> BlobShape(Blob.Flower)
+                                    saved.any { it is TimelineEntry.Start } -> HeartShape
+                                    filled -> BlobShape(Blob.Cookie)
+                                    else -> CircleShape
+                                }
                                 Box(
                                     Modifier
                                         .size(40.dp)
-                                        .clip(CircleShape)
+                                        .clip(dayShape)
                                         .background(
                                             when {
                                                 saved.any { it is TimelineEntry.Start } -> colors.primary
@@ -742,8 +750,8 @@ private fun CalendarView(
                                         )
                                         .then(
                                             when {
-                                                isSelected -> Modifier.border(3.dp, colors.onSurface, CircleShape)
-                                                day == today -> Modifier.border(2.dp, colors.primary, CircleShape)
+                                                isSelected -> Modifier.border(3.dp, colors.onSurface, dayShape)
+                                                day == today -> Modifier.border(2.dp, colors.primary, dayShape)
                                                 else -> Modifier
                                             },
                                         )
@@ -933,12 +941,12 @@ private fun TimelineItem(
         val tint = entry.color?.takeIf { entry.tinted }
         val cardColor = tint?.copy(alpha = 0.18f)?.compositeOver(base) ?: base
         Card(
-            shape = RoundedCornerShape(24.dp),
+            shape = cardShape(),
             colors = CardDefaults.cardColors(containerColor = cardColor),
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 8.dp, bottom = 14.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(cardShape())
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         ) {
             val moment = (entry as? TimelineEntry.Saved)?.moment

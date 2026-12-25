@@ -103,10 +103,11 @@ fun PolyOverview(settings: LoveSettings, today: LocalDate, onSelect: (String) ->
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
     ) {
-        Hero(settings, onSelect)
+        val expressive = LocalExpressive.current
+        if (expressive) ExpressiveHero(settings, onSelect, special = todays.isNotEmpty()) else Hero(settings, onSelect)
         Column(
             Modifier
-                .offset(y = (-28).dp)
+                .offset(y = if (expressive) 16.dp else (-28).dp)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -249,7 +250,7 @@ private const val CROWDED = 8
 private fun RelationshipCard(settings: LoveSettings, r: Relationship, color: Color, today: LocalDate, onClick: () -> Unit) {
     val days = LoveMath.together(r.startDate, today).totalDays
     Card(
-        shape = RoundedCornerShape(24.dp),
+        shape = cardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier
             .fillMaxWidth()
@@ -257,10 +258,11 @@ private fun RelationshipCard(settings: LoveSettings, r: Relationship, color: Col
             .clickable(onClick = onClick),
     ) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            val expressive = LocalExpressive.current
             Box(
                 Modifier
-                    .size(14.dp)
-                    .clip(CircleShape)
+                    .size(if (expressive) 22.dp else 14.dp)
+                    .clip(if (expressive) BlobShape(Blob.Cookie) else CircleShape)
                     .background(color),
             )
             Column(

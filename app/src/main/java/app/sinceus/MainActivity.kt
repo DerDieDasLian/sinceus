@@ -105,7 +105,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
-            LoveTheme(font = settings?.font.orEmpty(), colors = settings?.colors.orEmpty()) {
+            LoveTheme(font = settings?.font.orEmpty(), colors = settings?.colors.orEmpty(), expressive = settings?.expressive == true) {
                 val today by vm.today.collectAsStateWithLifecycle()
                 val updateProgress by vm.updateProgress.collectAsStateWithLifecycle()
                 val pairing by vm.pairing.collectAsStateWithLifecycle()

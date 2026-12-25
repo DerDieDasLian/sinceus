@@ -539,12 +539,12 @@ private fun ColorDot(color: Color, selected: Boolean, description: String, showA
     Box(
         Modifier
             .size(40.dp)
-            .clip(CircleShape)
+            .clip(pickShape(CircleShape, BlobShape(if (selected) Blob.Flower else Blob.Cookie)))
             .background(color)
             .border(
                 if (selected) 3.dp else 1.dp,
                 if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant,
-                CircleShape,
+                pickShape(CircleShape, BlobShape(if (selected) Blob.Flower else Blob.Cookie)),
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = description },

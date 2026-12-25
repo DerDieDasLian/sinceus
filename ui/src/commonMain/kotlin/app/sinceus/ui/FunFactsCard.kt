@@ -89,7 +89,7 @@ fun FunFactsCard(facts: List<FunFacts.Fact>) {
     val threshold = with(LocalDensity.current) { 48.dp.toPx() }
     val previousLabel = stringResource(Res.string.facts_previous)
     Card(
-        shape = RoundedCornerShape(24.dp),
+        shape = cardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         modifier = Modifier
             .fillMaxWidth()

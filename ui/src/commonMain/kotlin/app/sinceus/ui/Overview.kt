@@ -265,7 +265,7 @@ fun Hero(settings: LoveSettings, onSelect: (String) -> Unit) {
 fun YearReviewCard(review: YearReview, withMoments: Boolean, onOpen: () -> Unit, onShare: () -> Unit) {
     val photos = review.moments.mapNotNull { m -> m.photoPath?.let { it to m.frameOf(it) } }.take(3)
     Card(
-        shape = RoundedCornerShape(24.dp),
+        shape = cardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -338,7 +338,7 @@ fun YearReviewCard(review: YearReview, withMoments: Boolean, onOpen: () -> Unit,
 fun MomentCounterCard(m: Moment, today: LocalDate) {
     val counted = LoveMath.together(m.date, today)
     Card(
-        shape = RoundedCornerShape(24.dp),
+        shape = cardShape(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier
             .fillMaxWidth()

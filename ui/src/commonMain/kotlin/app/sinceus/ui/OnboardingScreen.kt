@@ -367,7 +367,7 @@ fun OnboardingScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Card(
-                            shape = RoundedCornerShape(24.dp),
+                            shape = cardShape(),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -378,8 +378,8 @@ fun OnboardingScreen(
                         Box(
                             Modifier
                                 .fillMaxWidth(0.75f)
-                                .aspectRatio(0.8f)
-                                .clip(RoundedCornerShape(28.dp)),
+                                .aspectRatio(if (LocalExpressive.current) 1f else 0.8f)
+                                .clip(pickShape(RoundedCornerShape(28.dp), BlobShape(Blob.Cookie))),
                         ) {
                             CouplePhoto(settings, Modifier.fillMaxSize())
                             Box(
@@ -563,7 +563,7 @@ private fun Welcome() {
     Box(
         Modifier
             .size(160.dp)
-            .clip(RoundedCornerShape(48.dp))
+            .clip(pickShape(RoundedCornerShape(48.dp), BlobShape(Blob.Cookie)))
             .background(Presets[0].brush),
         contentAlignment = Alignment.Center,
     ) {
@@ -588,7 +588,7 @@ private fun Welcome() {
 private fun Choice(selected: Boolean, icon: ImageVector, text: String, onClick: () -> Unit) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = cardShape(),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
         ),

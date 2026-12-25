@@ -1,17 +1,30 @@
 package app.sinceus.ui
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,17 +36,27 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DelegatingNode
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlinx.coroutines.launch
 
 // Verspieltes Design (Vorschau), angelehnt an Material 3 Expressive: weiche Formen statt Kreis und
 // Rechteck, eine große Tageszahl, Wellen als Fortschritt und Knöpfe, die beim Antippen federn.
@@ -193,5 +216,131 @@ fun WavyRing(progress: Float, color: Color, track: Color, modifier: Modifier = M
             }
             drawPath(path, color, style = Stroke(sw, cap = StrokeCap.Round))
         }
+    }
+}
+
+/** Rundere Ecken für Karten, Dialoge und Felder im verspielten Design */
+val ExpressiveShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(36.dp),
+)
+
+/** Überschriften fetter und etwas größer, wie bei Material 3 Expressive */
+fun expressiveTypography(base: Typography): Typography {
+    fun TextStyle.loud(weight: FontWeight, grow: Float = 1.08f) = copy(
+        fontWeight = weight,
+        fontSize = fontSize * grow,
+        lineHeight = lineHeight * grow,
+        letterSpacing = (-0.02f * (fontSize.value * grow)).sp,
+    )
+    return base.copy(
+        displayLarge = base.displayLarge.loud(FontWeight.Bold),
+        displayMedium = base.displayMedium.loud(FontWeight.Bold),
+        displaySmall = base.displaySmall.loud(FontWeight.Bold),
+        headlineLarge = base.headlineLarge.loud(FontWeight.Bold),
+        headlineMedium = base.headlineMedium.loud(FontWeight.Bold),
+        headlineSmall = base.headlineSmall.loud(FontWeight.Bold),
+        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.Bold),
+        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+    )
+}
+
+/**
+ * Hülle für das verspielte Design: rundere Formen, fettere Überschriften und alles, was sich antippen lässt,
+ * drückt sich kurz zusammen und federt zurück. Ausgeschaltet bleibt alles wie gewohnt.
+ */
+@Composable
+fun ExpressiveTheme(enabled: Boolean, content: @Composable () -> Unit) {
+    if (!enabled) {
+        CompositionLocalProvider(LocalExpressive provides false, content = content)
+        return
+    }
+    val base = MaterialTheme.typography
+    val typography = remember(base) { expressiveTypography(base) }
+    val moving = animationsEnabled()
+    MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = typography, shapes = ExpressiveShapes) {
+        CompositionLocalProvider(
+            LocalExpressive provides true,
+            LocalIndication provides if (moving) SpringIndication else ripple(),
+            content = content,
+        )
+    }
+}
+
+/** Welle beim Antippen wie gewohnt, dazu drückt sich die Fläche kurz zusammen und federt zurück */
+private object SpringIndication : IndicationNodeFactory {
+    private val rippleFactory = ripple()
+    override fun create(interactionSource: InteractionSource): DelegatableNode = SpringNode(interactionSource, rippleFactory)
+    override fun equals(other: Any?): Boolean = other === this
+    override fun hashCode(): Int = 7
+}
+
+private class SpringNode(private val source: InteractionSource, rippleFactory: IndicationNodeFactory) :
+    DelegatingNode(),
+    DrawModifierNode {
+    private val squash = Animatable(1f)
+
+    init {
+        delegate(rippleFactory.create(source))
+    }
+
+    override fun onAttach() {
+        coroutineScope.launch {
+            source.interactions.collect { i ->
+                val target = when (i) {
+                    is PressInteraction.Press -> 0.96f
+                    is PressInteraction.Release, is PressInteraction.Cancel -> 1f
+                    else -> null
+                }
+                if (target != null) {
+                    launch { squash.animateTo(target, bouncy()) { invalidateDraw() } }
+                }
+            }
+        }
+    }
+
+    override fun ContentDrawScope.draw() {
+        val s = squash.value
+        if (s == 1f) {
+            drawContent()
+        } else {
+            scale(s) { this@draw.drawContent() }
+        }
+    }
+}
+
+/** Ecken der Karten: im verspielten Design runder */
+@Composable
+fun cardShape(): Shape = if (LocalExpressive.current) RoundedCornerShape(32.dp) else RoundedCornerShape(24.dp)
+
+/** Wählt im verspielten Design die weiche Form, sonst die gewohnte */
+@Composable
+fun pickShape(classic: Shape, expressive: Shape): Shape = if (LocalExpressive.current) expressive else classic
+
+/** Symbol in einer bunten Form (verspieltes Design), sonst ein schlichtes Symbol wie bisher */
+@Composable
+fun ShapedIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, index: Int) {
+    if (!LocalExpressive.current) {
+        androidx.compose.material3.Icon(icon, null)
+        return
+    }
+    val c = MaterialTheme.colorScheme
+    val (bg, fg) = listOf(
+        c.primaryContainer to c.onPrimaryContainer,
+        c.tertiaryContainer to c.onTertiaryContainer,
+        c.secondaryContainer to c.onSecondaryContainer,
+    )[((index % 3) + 3) % 3]
+    Box(
+        Modifier
+            .size(40.dp)
+            .clip(BlobShape(blobFor(index)))
+            .background(bg),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.material3.Icon(icon, null, tint = fg, modifier = Modifier.size(22.dp))
     }
 }
