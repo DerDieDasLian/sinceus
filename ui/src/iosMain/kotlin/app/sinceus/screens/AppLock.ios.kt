@@ -41,8 +41,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import platform.Foundation.NSProcessInfo
+import platform.Foundation.NSDate
 import platform.Foundation.NSUserDefaults
+import platform.Foundation.timeIntervalSince1970
 import platform.LocalAuthentication.LAContext
 import platform.LocalAuthentication.LAPolicyDeviceOwnerAuthentication
 import platform.UIKit.UIApplication
@@ -73,12 +74,14 @@ internal object AppLock {
     /** Hinweis, dass am iPhone erst ein Code eingerichtet werden muss */
     val noPasscode = mutableStateOf(false)
 
-    // Zeitpunkt (Sekunden seit Gerätestart), zu dem die App in den Hintergrund ging; 0 = noch nie
+    // Zeitpunkt (Sekunden seit 1970), zu dem die App in den Hintergrund ging; 0 = noch nie
     private var leftAt = 0.0
     private var asking = false
     private var autoPrompted = false
 
-    private val uptime get() = NSProcessInfo.processInfo.systemUptime
+    // Echte Uhrzeit statt Zeit seit Gerätestart: Die bleibt stehen, solange das iPhone schläft,
+    // dann käme die App nach Stunden im gesperrten iPhone noch ohne Face ID auf
+    private val clock get() = NSDate().timeIntervalSince1970
 
     /** Ohne Code am iPhone gibt es nichts, womit man entsperren könnte */
     @OptIn(ExperimentalForeignApi::class)
@@ -86,12 +89,14 @@ internal object AppLock {
 
     /** Die App geht in den Hintergrund */
     fun left() {
-        leftAt = uptime
+        leftAt = clock
     }
 
     /** Die App ist wieder vorne: nach mehr als einer Minute neu sperren und einmal von selbst fragen */
     fun returned() {
-        if (enabled.value && leftAt != 0.0 && uptime - leftAt >= GRACE_SECONDS) {
+        // Wurde die Uhr zurückgestellt, lieber sperren
+        val away = clock - leftAt
+        if (enabled.value && leftAt != 0.0 && (away >= GRACE_SECONDS || away < 0)) {
             locked.value = true
             autoPrompted = false
         }
