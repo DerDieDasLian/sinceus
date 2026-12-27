@@ -1,11 +1,13 @@
 package app.sinceus.data.locked
 
 import app.sinceus.data.ByteSource
+import app.sinceus.data.sync.SyncPrimitives
 
 /**
  * Öffnet mit Passwort geschützte Dateien (`.sinceuslock`) auf dem iPhone. Das Format beschreibt
  * LockedFile.kt in der Android-App; hier gibt es das Lesen mit denselben Prüfungen.
- * Geschützt gespeichert wird mit [LockedFileWriter].
+ * Geschützt gespeichert wird mit [LockedFileWriter]. AES-256-GCM kommt aus CryptoKit von Apple
+ * ([SyncPrimitives], wie beim Abgleich); nur Argon2id ist eigener Code, weil es das im System nicht gibt.
  */
 object LockedFileReader {
     internal val MAGIC = "SINCEUS-LOCK".encodeToByteArray()
@@ -89,8 +91,7 @@ object LockedFileReader {
      * [LockedFileException] bei später veränderten, vertauschten oder abgeschnittenen Blöcken.
      * Erst wenn die Funktion ohne Fehler endet, ist die ganze Datei geprüft.
      */
-    fun decrypt(source: ByteSource, header: Header, key: ByteArray, write: (ByteArray) -> Unit) {
-        val gcm = AesGcm(key)
+    fun decrypt(source: ByteSource, header: Header, key: ByteArray, crypto: SyncPrimitives, write: (ByteArray) -> Unit) {
         var pos = header.raw.size.toLong()
         var counter = 0
         while (true) {
@@ -103,14 +104,14 @@ object LockedFileReader {
             pos += length
             // Volle Blöcke erst als „nicht letzter Block“ prüfen, alles andere als letzter
             if (length == CHUNK + TAG_BYTES) {
-                val plain = gcm.open(nonce(header, counter), aad(header, last = false), block)
+                val plain = crypto.open(key, nonce(header, counter), aad(header, last = false), block)
                 if (plain != null) {
                     write(plain)
                     counter++
                     continue
                 }
             }
-            val plain = gcm.open(nonce(header, counter), aad(header, last = true), block)
+            val plain = crypto.open(key, nonce(header, counter), aad(header, last = true), block)
                 ?: throw if (counter == 0) WrongPasswordException() else LockedFileException("damaged block")
             if (pos != source.size) throw LockedFileException("data after last block")
             write(plain)

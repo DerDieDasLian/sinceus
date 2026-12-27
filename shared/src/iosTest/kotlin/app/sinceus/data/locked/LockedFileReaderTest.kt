@@ -1,6 +1,8 @@
 package app.sinceus.data.locked
 
 import app.sinceus.data.ArraySource
+import app.sinceus.data.sync.SyncPrimitives
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -57,7 +59,7 @@ class LockedFileReaderTest {
         assertEquals(LockedFileReader.Kind.PHOTOBOOK, header.kind)
         val key = LockedFileReader.deriveKey(header, "Alex & Sam 2025".encodeToByteArray())
         val out = ArrayList<Byte>()
-        LockedFileReader.decrypt(file, header, key) { block -> block.forEach(out::add) }
+        LockedFileReader.decrypt(file, header, key, TestCrypto) { block -> block.forEach(out::add) }
         assertEquals("Since Us, seit dem 15.03.2025", out.toByteArray().decodeToString())
     }
 
@@ -67,12 +69,38 @@ class LockedFileReaderTest {
         val file = ArraySource(bytes)
         val header = LockedFileReader.readHeader(file)
         val wrong = LockedFileReader.deriveKey(header, "Sam & Alex".encodeToByteArray())
-        assertFailsWith<LockedFileReader.WrongPasswordException> { LockedFileReader.decrypt(file, header, wrong) {} }
+        assertFailsWith<LockedFileReader.WrongPasswordException> { LockedFileReader.decrypt(file, header, wrong, TestCrypto) {} }
         val key = LockedFileReader.deriveKey(header, "Alex & Sam 2025".encodeToByteArray())
         assertFailsWith<LockedFileReader.LockedFileException> {
-            LockedFileReader.decrypt(ArraySource(bytes.copyOf(bytes.size - 3)), header, key) {}
+            LockedFileReader.decrypt(ArraySource(bytes.copyOf(bytes.size - 3)), header, key, TestCrypto) {}
         }
         assertFalse(LockedFileReader.isLocked(ArraySource("PK hallo".encodeToByteArray())))
+    }
+
+    @Test
+    fun writerRoundTrip() {
+        // Leer, genau ein Block, ein Byte mehr, mehrere Blöcke
+        for (size in listOf(0, 5, 65536, 65537, 200000)) {
+            val plain = Random(size).nextBytes(size)
+            val header = LockedFileWriter.newHeader(LockedFileReader.Kind.BACKUP, TestCrypto)
+            val key = Random(1).nextBytes(32)
+            val file = ArrayList<Byte>()
+            LockedFileWriter.encrypt(ArraySource(plain), header, key, TestCrypto) { block -> block.forEach(file::add) }
+            val source = ArraySource(file.toByteArray())
+            val read = LockedFileReader.readHeader(source)
+            assertEquals(LockedFileReader.Kind.BACKUP, read.kind)
+            val out = ArrayList<Byte>()
+            LockedFileReader.decrypt(source, read, key, TestCrypto) { block -> block.forEach(out::add) }
+            assertContentEquals(plain, out.toByteArray(), "size $size")
+        }
+    }
+
+    /** AES-GCM aus AesGcm.kt statt CryptoKit (das gibt es im Test ohne Swift-Hülle nicht) */
+    private object TestCrypto : SyncPrimitives {
+        override fun seal(key: ByteArray, nonce: ByteArray, aad: ByteArray, plain: ByteArray) = AesGcm(key).seal(nonce, aad, plain)
+        override fun open(key: ByteArray, nonce: ByteArray, aad: ByteArray, sealed: ByteArray) = AesGcm(key).open(nonce, aad, sealed)
+        override fun sha256(data: ByteArray): ByteArray = throw UnsupportedOperationException()
+        override fun random(size: Int): ByteArray = Random.nextBytes(size)
     }
 
     private companion object {

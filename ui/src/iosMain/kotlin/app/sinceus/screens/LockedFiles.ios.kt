@@ -50,6 +50,7 @@ import app.sinceus.data.ZipReader
 import app.sinceus.data.locked.LockedFileReader
 import app.sinceus.data.locked.LockedFileWriter
 import app.sinceus.data.now
+import app.sinceus.data.sync.SyncPrimitives
 import app.sinceus.ui.res.Res
 import app.sinceus.ui.res.backup_export
 import app.sinceus.ui.res.backup_restored
@@ -84,8 +85,6 @@ import app.sinceus.ui.res.photobook_failed
 import app.sinceus.ui.res.photobook_file
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.addressOf
-import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
@@ -102,14 +101,12 @@ import platform.Foundation.NSString
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.create
 import platform.Foundation.precomposedStringWithCanonicalMapping
-import platform.Security.SecRandomCopyBytes
-import platform.Security.errSecSuccess
-import platform.Security.kSecRandomDefault
 
 /**
  * Mit Passwort geschützte Fotobücher und Sicherungen (`.sinceuslock`) auf dem iPhone öffnen.
  * Eine Sicherung wird eingespielt, ein Fotobuch als normales PDF zum Speichern oder Teilen
  * angeboten. Beim Speichern fragt [protect] wie auf Android, ob die Datei ein Passwort bekommt.
+ * Das Dateiformat ist dasselbe wie auf Android, die Verschlüsselung selbst kommt von CryptoKit.
  */
 internal object LockedFiles {
     /** Geöffnete geschützte Datei im Zwischenspeicher, null = kein Dialog */
@@ -164,7 +161,8 @@ internal object LockedFiles {
                     s.onShareFile(plain)
                 } else {
                     withContext(Dispatchers.Default) {
-                        val header = LockedFileWriter.newHeader(s.kind) { randomBytes(it) }
+                        val crypto = systemCrypto()
+                        val header = LockedFileWriter.newHeader(s.kind, crypto)
                         // Wie auf Android: Unicode NFC, damit Umlaute auf jedem Gerät dieselben Bytes ergeben
                         val bytes = NSString.create(string = password).precomposedStringWithCanonicalMapping.encodeToByteArray()
                         val key = LockedFileReader.deriveKey(header, bytes)
@@ -173,7 +171,7 @@ internal object LockedFiles {
                             delete(locked)
                             FileSource(plain).use { source ->
                                 fs.write(locked.toPath()) {
-                                    LockedFileWriter.encrypt(source, header, key) { block -> write(block) }
+                                    LockedFileWriter.encrypt(source, header, key, crypto) { block -> write(block) }
                                 }
                             }
                         } finally {
@@ -194,14 +192,9 @@ internal object LockedFiles {
         }
     }
 
-    /** Sichere Zufallsbytes vom System für Salt und Nonce */
-    @OptIn(ExperimentalForeignApi::class)
-    private fun randomBytes(count: Int): ByteArray {
-        val bytes = ByteArray(count)
-        val ok = bytes.usePinned { SecRandomCopyBytes(kSecRandomDefault, count.toULong(), it.addressOf(0)) }
-        check(ok == errSecSuccess) { "no random bytes" }
-        return bytes
-    }
+    /** AES-GCM aus CryptoKit und Zufall vom System, wie beim Abgleich (Swift-Seite: Services) */
+    private fun systemCrypto(): SyncPrimitives =
+        IosSyncPrimitives(IosSync.services ?: throw IllegalStateException("no system crypto"))
 
     /** Ist die Datei unter [path] geschützt, fragt die App nach dem Passwort. false = keine geschützte Datei */
     fun offer(path: String): Boolean {
@@ -248,6 +241,7 @@ internal object LockedFiles {
             val plain = NSTemporaryDirectory().trimEnd('/') + "/unlocked-" + LocalDate.now() + "-" + r.path.hashCode().toUInt()
             try {
                 withContext(Dispatchers.Default) {
+                    val crypto = systemCrypto()
                     FileSource(r.path).use { source ->
                         val header = LockedFileReader.readHeader(source)
                         // Wie auf Android: Unicode NFC, damit Umlaute auf jedem Gerät dieselben Bytes ergeben
@@ -256,7 +250,7 @@ internal object LockedFiles {
                         bytes.fill(0)
                         try {
                             fs.write(plain.toPath()) {
-                                LockedFileReader.decrypt(source, header, key) { block -> write(block) }
+                                LockedFileReader.decrypt(source, header, key, crypto) { block -> write(block) }
                             }
                         } finally {
                             key.fill(0)

@@ -1,9 +1,9 @@
 package app.sinceus.data.locked
 
 /**
- * AES-256-GCM nach NIST SP 800-38D mit 96-Bit-Nonce und 128-Bit-Prüfsiegel.
- * Apple bietet GCM nur in Swift (CryptoKit) an, das Kotlin nicht direkt aufrufen kann.
- * Da hier nur Dateien auf dem eigenen Gerät geschützt und geöffnet werden, reicht eine einfache Umsetzung.
+ * AES-256-GCM nach NIST SP 800-38D, nur für die Tests. Die App selbst nutzt CryptoKit von Apple
+ * (über Swift, siehe aesGcmSeal/aesGcmOpen in SinceUsApp.swift), das im Test-Simulator ohne die
+ * Swift-Hülle nicht bereitsteht. So lassen sich Dateien von Android hier trotzdem prüfen.
  */
 internal class AesGcm(key: ByteArray) {
     private val aes = Aes256(key)

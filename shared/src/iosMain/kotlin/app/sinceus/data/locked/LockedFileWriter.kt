@@ -1,10 +1,12 @@
 package app.sinceus.data.locked
 
 import app.sinceus.data.ByteSource
+import app.sinceus.data.sync.SyncPrimitives
 
 /**
  * Speichert Fotobücher und Sicherungen mit Passwort geschützt (`.sinceuslock`), im selben
  * Format wie LockedFile.kt in der Android-App. Beide Seiten öffnen die Dateien der anderen.
+ * AES-256-GCM und die Zufallsbytes kommen vom System ([SyncPrimitives], CryptoKit).
  */
 object LockedFileWriter {
     // Wie auf Android: zweite Empfehlung aus RFC 9106, 64 MiB Speicher, 3 Durchläufe, 4 Spuren
@@ -18,10 +20,10 @@ object LockedFileWriter {
 
     const val EXTENSION = "sinceuslock"
 
-    /** Neuer Kopf; [random] liefert sichere Zufallsbytes (Salt und Nonce-Anfang) */
-    fun newHeader(kind: LockedFileReader.Kind, random: (Int) -> ByteArray): LockedFileReader.Header {
-        val salt = random(SALT_BYTES)
-        val prefix = random(LockedFileReader.PREFIX_BYTES)
+    /** Neuer Kopf mit frischem Salt und Nonce-Anfang vom System */
+    fun newHeader(kind: LockedFileReader.Kind, crypto: SyncPrimitives): LockedFileReader.Header {
+        val salt = crypto.random(SALT_BYTES)
+        val prefix = crypto.random(LockedFileReader.PREFIX_BYTES)
         require(salt.size == SALT_BYTES && prefix.size == LockedFileReader.PREFIX_BYTES)
         val raw = LockedFileReader.MAGIC +
             byteArrayOf(LockedFileReader.VERSION.toByte(), kind.id.toByte(), LockedFileReader.KDF_ARGON2ID.toByte()) +
@@ -36,8 +38,7 @@ object LockedFileWriter {
      * dann Blöcke zu 64 KiB, jeweils mit Länge davor. Der letzte Block ist eigens markiert,
      * damit sich eine abgeschnittene Datei erkennen lässt (auch bei leerem Inhalt gibt es einen).
      */
-    fun encrypt(source: ByteSource, header: LockedFileReader.Header, key: ByteArray, write: (ByteArray) -> Unit) {
-        val gcm = AesGcm(key)
+    fun encrypt(source: ByteSource, header: LockedFileReader.Header, key: ByteArray, crypto: SyncPrimitives, write: (ByteArray) -> Unit) {
         write(header.raw)
         var pos = 0L
         var counter = 0
@@ -46,7 +47,7 @@ object LockedFileWriter {
             val plain = source.read(pos, n)
             pos += n
             val last = pos >= source.size
-            val sealed = gcm.seal(LockedFileReader.nonce(header, counter), LockedFileReader.aad(header, last), plain)
+            val sealed = crypto.seal(key, LockedFileReader.nonce(header, counter), LockedFileReader.aad(header, last), plain)
             plain.fill(0)
             write(be32(sealed.size))
             write(sealed)
