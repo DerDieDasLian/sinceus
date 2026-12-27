@@ -3,8 +3,10 @@ name: iPhone
 # Baut die iPhone-Vorschau auf einem Mac von GitHub, ohne Signatur (nur Simulator).
 # Prüft, dass der gemeinsame Code auf dem iPhone läuft und die App startet.
 on:
+  # Branches prüft schon der PR-Lauf. Ein zweiter Lauf beim Push braucht nur einen weiteren
+  # der wenigen Macs, deshalb beim Push nur main.
   push:
-    branches: ["**"]
+    branches: [main]
     paths:
       - "shared/**"
       - "ui/**"
@@ -26,6 +28,11 @@ on:
 
 permissions:
   contents: read
+
+# Ein neuer Push ersetzt den alten Lauf desselben Branches, statt sich hinten anzustellen
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   ios:
@@ -68,16 +75,24 @@ jobs:
             -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
 
       # Startet die App mit einer Beispiel-Sicherung (Alex & Sam) und macht ein Bildschirmfoto
+      # Auf den Macs von GitHub dauert das Installieren manchmal sehr lange. Die Zeitstempel
+      # zeigen dann, welcher Schritt hängt.
       - name: App im Simulator starten
+        timeout-minutes: 50
         run: |
+          step() { echo "[$(date -u +%H:%M:%S)] $*"; }
           python3 .github/scripts/sample-backup.py sample.zip
           udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Duo' not in x['name']))")
+          step "Simulator starten"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
+          step "App installieren"
           xcrun simctl install "$udid" iosApp/build/Build/Products/Debug-iphonesimulator/SinceUs.app
+          step "Beispiel-Sicherung ablegen"
           data=$(xcrun simctl get_app_container "$udid" app.sinceus.ios data)
           mkdir -p "$data/Documents"
           cp sample.zip "$data/Documents/backup-sample.zip"
+          step "App öffnen"
           xcrun simctl launch "$udid" app.sinceus.ios
           sleep 20
           xcrun simctl io "$udid" screenshot iphone.png
@@ -86,10 +101,17 @@ jobs:
             xcrun simctl spawn "$udid" log show --last 2m --predicate 'process == "SinceUs"' | tail -50 || true
             exit 1
           fi
+          # Simulator wieder beenden: Er braucht viel Speicher und Rechenzeit, und ohne ihn
+          # verliert der Mac beim Hochladen danach nicht mehr die Verbindung
+          step "Simulator beenden"
+          xcrun simctl shutdown all || true
 
       # Dasselbe auf dem aufklappbaren iPhone Duo: Bildschirmfotos vom Außen- und vom Innenbildschirm.
       # Steht die Uhrzeit dort in einer Spalte an der Seite, muss die Leiste senkrecht darunter stehen.
+      # Nur bei einem Start von Hand: Der zweite Simulator braucht auf GitHubs Macs oft länger
+      # als 15 Minuten und machte den normalen Lauf zu lang.
       - name: iPhone Duo im Simulator
+        if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
         # Bootet der Duo-Simulator nicht, soll das nicht den ganzen Lauf aufhalten
         timeout-minutes: 15
@@ -120,7 +142,8 @@ jobs:
           fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
+        timeout-minutes: 10
         with:
           name: iphone-duo-screenshots
           path: duo/
@@ -132,6 +155,7 @@ jobs:
       - name: Simulator-App packen
         run: ditto -c -k --keepParent iosApp/build/Build/Products/Debug-iphonesimulator/SinceUs.app SinceUs-Simulator.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        timeout-minutes: 10
         with:
           name: SinceUs-Simulator
           path: SinceUs-Simulator.zip
@@ -139,6 +163,7 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
+        timeout-minutes: 10
         with:
           name: iphone-screenshot
           path: iphone.png
