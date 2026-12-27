@@ -62,8 +62,14 @@ targets:
             LSItemContentTypes:
               - app.sinceus.sync
         LSSupportsOpeningDocumentsInPlace: false
-        # Keine eigene Verschlüsselung, die Apple melden müsste (nur das System)
-        ITSAppUsesNonExemptEncryption: false
+        # Die App verschlüsselt selbst (AES-256-GCM und Argon2id für .sinceuslock-Dateien, nicht nur
+        # über das System). Das ist für Apple "nicht ausgenommen", dafür gibt es die französische
+        # Krypto-Meldung (ANSSI). Hier nichts an der Verschlüsselung ändern, ohne neu zu melden.
+        # Den Code ITSEncryptionExportComplianceCode gibt Apple erst nach Prüfung der Meldung in
+        # App Store Connect heraus, er kommt dann hier dazu. Bis dahin fragt App Store Connect bei
+        # jedem Build nach (Status "Missing Compliance"). Die Widgets verschlüsseln nichts und
+        # brauchen den Eintrag nicht, Apple liest ihn aus der App.
+        ITSAppUsesNonExemptEncryption: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UISupportedInterfaceOrientations~ipad:
