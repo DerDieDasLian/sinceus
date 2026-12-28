@@ -886,4 +886,7 @@
     <string name="locked_open_failed">Не ўдаецца адкрыць файл. Ён можа быць няпоўны або пашкоджаны.</string>
     <string name="support_banner_text">Since Us будзе бясплатнай. Калі жадаеце, вы можаце дапамагчы закрыць траты.</string>
     <string name="support_banner_more">Як выкарыстоўваюцца грошы</string>
+    <string name="live_show_total">Паказаць суму</string>
+    <string name="licenses_origin">Since Us — распрацоўка Ліана. Копіі і змененыя версіі павінны захоўваць пазнаку «Заснавана на Since Us ад Lian», са спасылкай на арыгінальны зыходны код (дадатковая ўмова паводле секцыі 7(b) ліцэнзіі):</string>
+    <string name="moment_counter">Поўны лічыльнік</string>
 </resources>
