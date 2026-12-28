@@ -88,6 +88,10 @@
     <string name="share_text">%1$s sind schon %2$s zusammen</string>
     <string name="live_hint">Tippe auf einen Wert für die Gesamtzahl.</string>
     <string name="live_show_total">Gesamtzahl zeigen</string>
+    <string name="live_style_cookie">Keks</string>
+    <string name="live_style_clock">Uhr</string>
+    <string name="live_style_waves">Wellen</string>
+    <string name="live_next">bis %1$s</string>
     <string name="your_photo">Euer Foto</string>
     <string name="editor_hint">Mit einem Finger verschieben, mit zwei Fingern zoomen.</string>
     <string name="other_photo">Anderes Foto</string>

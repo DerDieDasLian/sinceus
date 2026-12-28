@@ -90,6 +90,10 @@
     <string name="share_text">%1$s have been together for %2$s</string>
     <string name="live_hint">Tap a value to see the total.</string>
     <string name="live_show_total">Show total</string>
+    <string name="live_style_cookie">Cookie</string>
+    <string name="live_style_clock">Clock</string>
+    <string name="live_style_waves">Waves</string>
+    <string name="live_next">to %1$s</string>
     <string name="your_photo">Your photo</string>
     <string name="editor_hint">Drag with one finger, pinch with two to zoom.</string>
     <string name="other_photo">Other photo</string>
