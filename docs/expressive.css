@@ -1,0 +1,368 @@
+/* Neues Design (zum Ausprobieren). Gilt nur mit html.expr, eingeschaltet über den Knopf "Neues Design" oben */
+.expr { --spring: cubic-bezier(.34, 1.56, .64, 1); --butter-x: #ffe08a; }
+@media (prefers-color-scheme: dark) {
+  :root.expr { --rose: #ffb2b9; --peach: #ffc9a8; --lilac: #d9c2ff; --butter: #ffe08a; --sage: #b8e0b4; --sky: #b3d1ff; }
+}
+@media (prefers-color-scheme: light) {
+  :root.expr { --rose: #ffc2c9; --peach: #ffd3b5; --lilac: #e3d0ff; --butter: #ffe597; --sage: #c8eac4; --sky: #c6dcff; }
+}
+
+/* Überschriften größer und fetter */
+.expr .hero h1 { font-size: clamp(3.2rem, 9vw, 7.6rem); line-height: .92; letter-spacing: -.05em; }
+.expr .hero-text { max-width: 1040px; }
+.expr .hero h1 .sticker-wrap { position: relative; display: inline-block; }
+.expr .head h2, .expr .split h2, .expr .privacy h2 { font-size: clamp(2.4rem, 5.6vw, 4.4rem); letter-spacing: -.04em; line-height: .98; }
+.expr .love-card h2, .expr .about h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: -.04em; }
+.expr .hero::after, .expr .glow { display: none; }
+
+/* Sticker wie das "New" im Video */
+.sticker { display: none; }
+.expr .sticker { display: grid; place-items: center; position: absolute; left: calc(100% + .08em); top: -.15em; width: clamp(84px, 10vw, 136px); aspect-ratio: 1;
+  clip-path: var(--s-burst); background: var(--butter-x); color: #3a0712; font: 700 clamp(.8rem, 1.3vw, 1.15rem)/1.05 var(--serif); letter-spacing: 0;
+  text-align: center; rotate: 14deg; transition: rotate .5s var(--spring), scale .5s var(--spring); }
+.expr .sticker:hover { rotate: -6deg; scale: 1.08; }
+@media (max-width: 760px) { .expr .sticker { left: auto; right: -14px; top: -104px; width: 76px; font-size: .72rem; } }
+
+/* Knöpfe: rund, beim Drüberfahren eckiger, beim Drücken federn */
+.expr .btn { padding: 18px 30px; font-weight: 700; font-size: 1.05rem;
+  transition: border-radius .35s var(--spring), transform .35s var(--spring), background .2s ease, color .2s ease; }
+.expr .btn:hover { border-radius: 16px; }
+.expr .btn:active { transform: scale(.94); border-radius: 12px; }
+.expr .btn-ghost { background: var(--surface-2); box-shadow: none; }
+.expr .nav-links a { transition: border-radius .35s var(--spring), background .2s ease; }
+.expr .nav-links a:hover { border-radius: 12px; }
+.expr .nav-links .lang { border-radius: 12px; }
+.expr .brand img { clip-path: var(--s-cookie); border-radius: 0; transition: clip-path .6s var(--spring), rotate .6s var(--spring); }
+.expr .brand:hover img { clip-path: var(--s-flower); rotate: 30deg; }
+
+/* Symbole in Formen, jede Kachel eine andere */
+.expr .tiles .icon { width: 72px; height: 72px; border-radius: 0; background: #3a0712; clip-path: var(--s-cookie);
+  transition: clip-path .6s var(--spring), rotate .6s var(--spring); }
+.expr .tiles .icon svg { width: 34px; height: 34px; }
+.expr .tiles .card:nth-child(6n+1) .icon { clip-path: var(--s-cookie); }
+.expr .tiles .card:nth-child(6n+2) .icon { clip-path: var(--s-flower); }
+.expr .tiles .card:nth-child(6n+3) .icon { clip-path: var(--s-clover); }
+.expr .tiles .card:nth-child(6n+4) .icon { clip-path: var(--s-square); }
+.expr .tiles .card:nth-child(6n+5) .icon { clip-path: var(--s-gem); }
+.expr .tiles .card:nth-child(6n+6) .icon { clip-path: var(--s-cookie4); }
+.expr .tiles .card:nth-child(6n+1) .icon svg { fill: var(--rose); }
+.expr .tiles .card:nth-child(6n+2) .icon svg { fill: var(--peach); }
+.expr .tiles .card:nth-child(6n+3) .icon svg { fill: var(--lilac); }
+.expr .tiles .card:nth-child(6n+4) .icon svg { fill: var(--butter); }
+.expr .tiles .card:nth-child(6n+5) .icon svg { fill: var(--sage); }
+.expr .tiles .card:nth-child(6n+6) .icon svg { fill: var(--sky); }
+.expr .tiles .card:hover .icon { clip-path: var(--s-burst); rotate: 25deg; }
+.expr .tiles .card:hover .icon svg { rotate: -25deg; }
+.expr .tiles .icon svg { transition: rotate .6s var(--spring); }
+
+/* Kräftige, einfarbige Kacheln mit dunkler Schrift, auch im Dunkelmodus */
+.expr .tiles .card { color: #2a0a10; border-radius: 36px; padding: 32px;
+  transition: border-radius .45s var(--spring), transform .45s var(--spring), box-shadow .3s ease; }
+.expr .tiles .card h3 { font-size: 1.45rem; letter-spacing: -.02em; margin-top: 6px; }
+.expr .tiles .card p { color: rgba(42, 10, 16, .8); font-size: 1.02rem; }
+.expr .tiles .card:hover { border-radius: 64px 18px 64px 18px; transform: rotate(-1.2deg) scale(1.025); box-shadow: 0 18px 40px rgba(0, 0, 0, .28); }
+
+/* Große Karten bekommen weichere, wechselnde Ecken */
+.expr .love-card, .expr .about, .expr .privacy .box { border-radius: 48px; }
+.expr .love-card { padding: 64px 32px 56px; }
+.expr .about-avatar { border-radius: 0; clip-path: var(--s-cookie); width: 140px; height: 140px;
+  transition: clip-path .7s var(--spring), rotate .7s var(--spring); }
+.expr .about:hover .about-avatar { clip-path: var(--s-flower); rotate: 20deg; }
+.expr .about-chips li { border-radius: 12px; }
+
+/* Handys oben: neue App-Bilder, schwebende Formen daneben */
+.expr .fan .phone img { aspect-ratio: 1140 / 2540; object-fit: cover; }
+.fan-shape { display: none; }
+.expr .fan-shape { display: grid; place-items: center; position: absolute; z-index: 3; text-align: center; color: #3a0712; font-weight: 700;
+  transition: rotate .6s var(--spring), scale .6s var(--spring), clip-path .7s var(--spring); }
+.expr .fan-shape.days { left: -4%; top: 70px; width: 150px; aspect-ratio: 1; clip-path: var(--s-cookie); background: var(--rose); rotate: -8deg; line-height: 1; }
+.expr .fan-shape.days b { display: block; font-size: 2.9rem; letter-spacing: -.04em; }
+.expr .fan-shape.days:hover { clip-path: var(--s-flower); rotate: 10deg; scale: 1.06; }
+.expr .fan-shape.mem { right: -6%; top: 120px; display: flex; gap: 12px; align-items: center; padding: 10px 20px 10px 10px; border-radius: 40px; background: var(--lilac); rotate: 5deg; text-align: left; }
+.expr .fan-shape.mem i { width: 52px; height: 52px; flex: none; clip-path: var(--s-flower); background: #3a0712; display: grid; place-items: center; }
+.expr .fan-shape.mem i svg { width: 26px; height: 26px; fill: var(--lilac); }
+.expr .fan-shape.mem small { display: block; font-size: .8rem; font-weight: 600; }
+.expr .fan-shape.mem:hover { rotate: -3deg; scale: 1.05; }
+.expr .fan .chip { display: none; }
+@media (max-width: 900px) { .expr .fan-shape { display: none; } }
+
+/* Momente-Liste: Haken in Formen */
+.expr .checks svg { clip-path: var(--s-cookie); }
+
+/* Download-Band und Karten */
+.expr #download .dl-band { border-radius: 56px; }
+.expr .store { border-radius: 32px; transition: border-radius .45s var(--spring), transform .45s var(--spring); }
+.expr .store:hover { border-radius: 56px 16px 56px 16px; transform: translateY(-4px); }
+.expr .store .badge { border-radius: 10px; }
+.expr .faq .card { border-radius: 28px; transition: border-radius .4s var(--spring); }
+.expr .faq .card[open] { border-radius: 40px 14px 40px 14px; }
+.expr .involve .card { transition: border-radius .4s var(--spring), transform .4s var(--spring); }
+.expr .involve .card:hover { border-radius: 48px 14px; transform: scale(1.02); }
+.expr .involve .icon { clip-path: var(--s-clover); border-radius: 0; }
+.expr footer { border-radius: 56px 56px 0 0; }
+
+@media (prefers-reduced-motion: reduce) { .expr * { transition: none !important; } }
+
+/* Kachelfarben in beiden Modi kräftig */
+.expr .tiles .card:nth-child(6n+1) { background: var(--rose); }
+.expr .tiles .card:nth-child(6n+2) { background: var(--peach); }
+.expr .tiles .card:nth-child(6n+3) { background: var(--lilac); }
+.expr .tiles .card:nth-child(6n+4) { background: var(--butter); }
+.expr .tiles .card:nth-child(6n+5) { background: var(--sage); }
+.expr .tiles .card:nth-child(6n+6) { background: var(--sky); }
+.expr .tiles .card h3 { color: #2a0a10; }
+
+/* ===== Ausgearbeitete Abschnitte (Runde 2) ===== */
+/* Welle unter jeder Abschnitts-Kennzeile, wie der Fortschritt in der App */
+.expr .eyebrow { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 8px; border-radius: 999px; background: var(--surface-2); color: var(--fg); letter-spacing: .08em; }
+.expr .eyebrow::before { content: ""; width: 20px; height: 20px; clip-path: var(--s-flower); background: var(--rose); flex: none; }
+.expr #features .eyebrow::before { background: var(--peach); clip-path: var(--s-cookie); }
+.expr #moments .eyebrow::before { background: var(--lilac); }
+.expr #faq .eyebrow::before { background: var(--sky); clip-path: var(--s-clover); }
+.expr #help .eyebrow::before { background: var(--sage); clip-path: var(--s-gem); }
+.expr .privacy .eyebrow::before { background: var(--butter); clip-path: var(--s-cookie); }
+.expr .dl-band .eyebrow { background: rgba(255, 255, 255, .14); color: #fff; }
+.expr .dl-band .eyebrow::before { background: var(--butter-x); clip-path: var(--s-burst); }
+.expr .head h2::after, .expr .split h2::after, .expr .privacy h2::after { content: ""; display: block; width: 132px; height: 14px; margin-top: 18px; background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 14'%3E%3Cpath d='M4 7q8-8 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 14'%3E%3Cpath d='M4 7q8-8 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat; }
+.expr .dl-band .head h2::after { margin: 18px auto 0; background: var(--butter-x); }
+.expr .head[style*="center"] h2::after, .expr .dl-band .head h2::after { margin-left: auto; margin-right: auto; }
+
+/* Momente: Handy steht auf einer großen Blüte, Haken in bunten Formen */
+.expr #moments .split { background: var(--surface); border-radius: 56px; }
+.expr #moments .solo-wrap { position: relative; }
+.expr #moments .solo-wrap::before { content: ""; position: absolute; inset: 4% 2%; clip-path: var(--s-flower); background: var(--lilac); opacity: .9; z-index: 0;
+  transition: clip-path .8s var(--spring), rotate .8s var(--spring); }
+.expr #moments .solo-wrap:hover::before { clip-path: var(--s-cookie); rotate: 30deg; }
+.expr #moments .phone.solo { position: relative; z-index: 1; rotate: 0deg; transform: none; }
+.expr .checks li { align-items: center; }
+.expr .checks svg { width: 30px; height: 30px; padding: 6px; box-sizing: border-box; fill: #3a0712; background: var(--rose); flex: none; }
+.expr .checks li:nth-child(5n+2) svg { background: var(--peach); clip-path: var(--s-flower); }
+.expr .checks li:nth-child(5n+3) svg { background: var(--lilac); clip-path: var(--s-clover); }
+.expr .checks li:nth-child(5n+4) svg { background: var(--sage); clip-path: var(--s-gem); }
+.expr .checks li:nth-child(5n+5) svg { background: var(--sky); clip-path: var(--s-burst); }
+
+/* Widget und Teilen: kräftige Farbflächen, Bilder im neuen Stil */
+.expr .extras .card { border-radius: 48px; padding: 20px 20px 32px; transition: border-radius .45s var(--spring), transform .45s var(--spring); }
+.expr .extras .card h3, .expr .extras .card p { padding: 0 16px; }
+.expr .extras .card h3 { font-size: 1.6rem; letter-spacing: -.02em; }
+.expr .extras .card:hover { border-radius: 64px 20px 64px 20px; transform: translateY(-4px); }
+.expr .demo { border-radius: 36px; min-height: 360px; background: var(--peach); }
+.expr .demo.share { background: var(--sky); }
+.expr .demo img { filter: drop-shadow(0 18px 30px rgba(40, 0, 10, .35)); }
+.expr .demo.share img { width: min(250px, 100%); border-radius: 0; }
+
+/* Datenschutz: Schloss in Form mit drehendem Ring, Punkte als Pillen */
+.expr .privacy .box { background: var(--butter); color: #2a0a10; }
+.expr .privacy .box h2, .expr .privacy .box p, .expr .privacy .box li, .expr .privacy .box .eyebrow { color: #2a0a10; }
+.expr .privacy .box a { color: #3a0712; font-weight: 700; }
+.expr .privacy .box .eyebrow { background: rgba(58, 7, 18, .1); }
+.expr .privacy .box .eyebrow::before { background: #3a0712; }
+.expr .privacy h2::after { background: #3a0712; }
+.expr .privacy .privacy-note { color: rgba(42, 10, 16, .78); border-top: 2px dashed rgba(58, 7, 18, .25); }
+.expr .privacy .checks { display: grid; gap: 10px; }
+.expr .privacy .checks li { background: rgba(255, 255, 255, .55); border-radius: 999px; padding: 10px 22px 10px 10px; margin: 0; transition: border-radius .4s var(--spring), background .2s ease; }
+.expr .privacy .checks li:hover { border-radius: 16px; background: rgba(255, 255, 255, .8); }
+.expr .privacy .checks svg { background: #3a0712; fill: var(--butter); width: 36px; height: 36px; padding: 8px; }
+.lock-art { display: none; }
+.expr .lock-art { display: block; position: relative; width: 150px; height: 150px; margin-top: 28px; }
+.expr .lock-art i { position: absolute; display: grid; place-items: center; }
+.expr .lock-art .ring { inset: 0; clip-path: var(--s-burst); background: #3a0712; animation: xspin 24s linear infinite; }
+.expr .lock-art .core { inset: 22px; clip-path: var(--s-cookie); background: var(--rose); }
+.expr .lock-art .core svg { width: 46px; height: 46px; fill: #3a0712; }
+@keyframes xspin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .expr .lock-art .ring { animation: none; } }
+@media (prefers-color-scheme: dark) { .expr .privacy .checks li { background: rgba(255, 255, 255, .42); } }
+
+.expr .store .badge { order: -1; border-radius: 999px; padding: 5px 12px; }
+.expr .store h3 { font-size: 1.5rem; letter-spacing: -.02em; }
+.expr .store .btn { padding: 14px 22px; }
+
+/* FAQ: Plus in einer Form, offene Frage wird rosa */
+.expr .faq { max-width: none; grid-template-columns: 1fr 1fr; align-items: start; gap: 14px; }
+.expr .faq .card { background: var(--surface-2); box-shadow: none; }
+.expr .faq summary { padding: 20px 20px 20px 28px; }
+.expr .faq summary h3 { font-size: 1.08rem; }
+.expr .faq summary::after { content: "+"; display: grid; place-items: center; width: 40px; height: 40px; font-weight: 700; color: #3a0712; background: var(--rose);
+  clip-path: var(--s-cookie); transition: clip-path .5s var(--spring), rotate .5s var(--spring), background .2s ease; transform: none; }
+.expr .faq details[open] { background: var(--rose); color: #2a0a10; }
+.expr .faq details[open] h3, .expr .faq details[open] p { color: #2a0a10; }
+.expr .faq details[open] summary::after { clip-path: var(--s-flower); rotate: 135deg; transform: none; background: #3a0712; color: var(--rose); }
+.expr .faq summary:hover::after { rotate: 45deg; }
+@media (max-width: 900px) { .expr .faq { grid-template-columns: 1fr; } }
+
+/* Mitmachen: bunte Kacheln wie bei den Funktionen */
+.expr .involve .card { border-radius: 36px; padding: 28px; color: #2a0a10; box-shadow: none; }
+.expr .involve li:nth-child(1) .card { background: var(--rose); }
+.expr .involve li:nth-child(2) .card { background: var(--butter); }
+.expr .involve li:nth-child(3) .card { background: var(--sky); }
+.expr .involve li:nth-child(4) .card { background: var(--sage); }
+.expr .involve .card h3 { color: #2a0a10; font-size: 1.3rem; }
+.expr .involve .card small { color: rgba(42, 10, 16, .78); }
+.expr .involve .icon { width: 58px; height: 58px; background: #3a0712 !important; transition: clip-path .6s var(--spring), rotate .6s var(--spring); }
+.expr .involve .icon svg { width: 28px; height: 28px; fill: var(--rose); }
+.expr .involve li:nth-child(2) .icon { clip-path: var(--s-cookie); } .expr .involve li:nth-child(2) .icon svg { fill: var(--butter); }
+.expr .involve li:nth-child(3) .icon { clip-path: var(--s-flower); } .expr .involve li:nth-child(3) .icon svg { fill: var(--sky); }
+.expr .involve li:nth-child(4) .icon { clip-path: var(--s-gem); } .expr .involve li:nth-child(4) .icon svg { fill: var(--sage); }
+.expr .involve a:hover { box-shadow: none; }
+.expr .involve .card:hover .icon { clip-path: var(--s-burst); rotate: 20deg; }
+
+/* Fußzeile: Welle oben, Logo in Keksform */
+.expr footer { position: relative; }
+.expr footer .brand img { clip-path: var(--s-cookie); }
+.expr footer h3 { color: #fff; letter-spacing: .08em; }
+.expr footer .foot-col a { display: inline-block; transition: translate .3s var(--spring), color .2s ease; }
+.expr footer .foot-col a:hover { translate: 4px 0; color: var(--rose); }
+.expr #moments .solo-wrap { display: grid; place-items: center; }
+.expr #moments .solo-wrap::before { inset: auto; width: min(520px, 112%); aspect-ratio: 1; left: 50%; top: 50%; translate: -50% -50%; }
+.expr .privacy .checks li:nth-child(n) svg { background: #3a0712; fill: var(--butter); }
+.expr .store .badge, .expr .store .badge.later { color: #2a0a10; }
+.expr .store:nth-child(4) .badge { background: var(--butter); }
+.expr #moments .solo-wrap::before { width: 500px; height: 500px; max-width: 115%; max-height: 115%; aspect-ratio: auto; right: auto; bottom: auto; filter: none; border-radius: 0; }
+@media (max-width: 600px) { .expr #moments .solo-wrap::before { width: 340px; height: 340px; } }
+.expr #moments .solo-wrap::before { max-height: none; }
+
+/* ===== Runde 3: Bewegung nur dort, wo man etwas anklickt ===== */
+/* Nicht anklickbare Dinge bewegen sich nicht mehr */
+.expr .tiles .card:hover { border-radius: 36px; transform: none; box-shadow: none; }
+.expr .tiles .card:hover .icon { clip-path: inherit; rotate: 0deg; }
+.expr .tiles .card:nth-child(6n+1):hover .icon { clip-path: var(--s-cookie); }
+.expr .tiles .card:nth-child(6n+2):hover .icon { clip-path: var(--s-flower); }
+.expr .tiles .card:nth-child(6n+3):hover .icon { clip-path: var(--s-clover); }
+.expr .tiles .card:nth-child(6n+4):hover .icon { clip-path: var(--s-square); }
+.expr .tiles .card:nth-child(6n+5):hover .icon { clip-path: var(--s-gem); }
+.expr .tiles .card:nth-child(6n+6):hover .icon { clip-path: var(--s-cookie4); }
+.expr .tiles .card:hover .icon svg { rotate: 0deg; }
+.expr .sticker:hover { rotate: 14deg; scale: 1; }
+.expr .fan-shape.days:hover { clip-path: var(--s-cookie); rotate: -8deg; scale: 1; }
+.expr .fan-shape.mem:hover { rotate: 5deg; scale: 1; }
+.expr .about:hover .about-avatar { clip-path: var(--s-cookie); rotate: 0deg; }
+.expr #moments .solo-wrap:hover::before { clip-path: var(--s-flower); rotate: 0deg; }
+.expr .extras .card:hover { border-radius: 48px; transform: none; }
+.expr .privacy .checks li:hover { border-radius: 999px; background: rgba(255, 255, 255, .55); }
+.expr .lock-art .ring { animation: none; }
+.expr .brand:hover img { clip-path: var(--s-cookie); rotate: 0deg; }
+.expr .nav-links a:hover { border-radius: 999px; }
+/* Knöpfe: nur beim Drücken kurz kleiner und eckiger, wie in Android */
+.expr .btn:hover { border-radius: 999px; }
+.expr .btn:active { transform: scale(.95); border-radius: 14px; }
+
+/* Download: ruhige, gleich große Karten ohne Formen-Symbole */
+.expr .store, .expr .store:hover { border-radius: 32px; transform: none; background: rgba(255, 255, 255, .07); box-shadow: none; padding: 28px; }
+.expr .store .badge { order: 0; }
+.expr .store h3 { font-size: 1.35rem; margin-top: 4px; }
+
+/* Mitmachen sind Links: leichte Rückmeldung beim Drüberfahren bleibt */
+.expr .involve .card:hover { border-radius: 36px; transform: translateY(-3px); }
+/* Drei Android-Karten nebeneinander, iPhone als breite Karte darunter: keine leeren Flächen mehr */
+.expr .stores { grid-template-columns: repeat(3, 1fr); }
+.expr .store#iphone { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; column-gap: 40px; align-items: start; }
+.expr .store#iphone > :not(.actions) { grid-column: 1; }
+.expr .store#iphone .actions { grid-column: 2; grid-row: 1 / span 9; align-self: center; margin: 0; padding: 0; }
+.expr .store#iphone p { max-width: 640px; }
+@media (max-width: 900px) {
+  .expr .stores { grid-template-columns: 1fr; }
+  .expr .store#iphone { display: flex; }
+}
+.expr .store#iphone .badge { justify-self: start; }
+/* Handy: Überschrift passt in die Breite, Sticker über dem Text, keine leeren Farbflächen */
+@media (max-width: 760px) {
+  .expr .hero h1 { font-size: clamp(2.4rem, 11.5vw, 3.4rem); line-height: .98; }
+  .expr .sticker { width: 64px; right: -6px; top: -70px; font-size: .62rem; }
+  .expr .demo { min-height: 0; padding: 24px 16px; }
+  .expr .lock-art { display: none; }
+  .expr .head h2, .expr .split h2, .expr .privacy h2 { font-size: clamp(2rem, 9vw, 2.6rem); }
+}
+@media (max-width: 760px) {
+  .expr .sticker { position: static; display: inline-grid; vertical-align: middle; width: 62px; margin-left: .15em; font-size: .6rem; rotate: 12deg; }
+}
+
+/* ===== Runde 4: Bewegung wieder da, aber gezielt ===== */
+/* Knöpfe: beim Drüberfahren etwas eckiger (Form-Wechsel wie in Android), beim Drücken federn */
+.expr .btn:hover { border-radius: 18px; }
+.expr .btn:active { transform: scale(.94); border-radius: 12px; }
+.expr .nav-links a:hover { border-radius: 12px; }
+/* Logo, Sticker, Avatar: kleine Spielerei beim Drüberfahren */
+.expr .brand:hover img { clip-path: var(--s-flower); rotate: 30deg; }
+.expr .sticker:hover { rotate: -8deg; scale: 1.08; }
+.expr .about:hover .about-avatar { clip-path: var(--s-flower); rotate: 20deg; }
+.expr .fan-shape.days:hover { clip-path: var(--s-flower); rotate: 8deg; scale: 1.05; }
+.expr .fan-shape.mem:hover { rotate: -2deg; scale: 1.04; }
+/* Funktions-Kacheln: die Karte bleibt ruhig, nur das Symbol wechselt die Form */
+.expr .tiles .card:hover .icon { clip-path: var(--s-burst); rotate: 25deg; }
+.expr .tiles .card:hover .icon svg { rotate: -25deg; }
+/* Momente: die Blüte dreht sich beim Drüberfahren einmal weich */
+.expr #moments .solo-wrap:hover::before { clip-path: var(--s-cookie); rotate: 40deg; }
+/* Widget/Teilen: Bild hebt sich leicht */
+.expr .demo img { transition: transform .5s var(--spring); }
+.expr .extras .card:hover .demo img { transform: translateY(-6px) rotate(-1.5deg); }
+/* Datenschutz: Ring dreht sich ganz langsam, Punkte reagieren beim Drüberfahren */
+.expr .lock-art .ring { animation: xspin 40s linear infinite; }
+.expr .privacy .checks li:hover { border-radius: 18px; background: rgba(255, 255, 255, .8); }
+.expr .privacy .checks li svg { transition: clip-path .5s var(--spring), rotate .5s var(--spring); }
+.expr .privacy .checks li:hover svg { clip-path: var(--s-burst); rotate: 30deg; }
+@media (prefers-reduced-motion: reduce) { .expr .lock-art .ring { animation: none; } }
+
+/* Download: Knöpfe in allen Karten auf einer Linie, Link daneben statt darunter */
+.expr .stores { align-items: stretch; }
+.expr .store { display: flex; flex-direction: column; transition: transform .45s var(--spring), background .2s ease; }
+.expr .store:hover { transform: translateY(-4px); background: rgba(255, 255, 255, .11); }
+.expr .store .actions { margin-top: auto; padding-top: 20px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 16px; min-height: 56px; }
+.expr .store .fdroid-badge img { height: 52px; width: auto; display: block; }
+.expr .store#iphone { display: flex; flex-direction: column; }
+.expr .store#iphone .actions { grid-column: auto; grid-row: auto; align-self: stretch; margin-top: auto; padding-top: 20px; }
+.expr .store#iphone p { max-width: 760px; }
+.expr .store#iphone .actions .more { margin-left: 4px; }
+
+/* ===== Zeitzonen-Finder ===== */
+.expr .doc.tz h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); letter-spacing: -.045em; line-height: .95; }
+.expr .doc.tz h1::after { content: ""; display: block; width: 132px; height: 14px; margin-top: 18px; background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 14'%3E%3Cpath d='M4 7q8-8 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 14'%3E%3Cpath d='M4 7q8-8 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat; }
+.expr .tz-search { border-radius: 999px; padding: 20px 28px 20px 64px; font-size: 1.1rem; border: 0; background: var(--surface-2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffb2b9'%3E%3Cpath d='M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 24px center; background-size: 26px;
+  transition: border-radius .4s var(--spring), box-shadow .2s ease; }
+.expr .tz-search:focus { outline: none; border-radius: 22px; box-shadow: 0 0 0 3px var(--accent); }
+.expr .tz-results { gap: 8px; }
+.expr .tz-results button { border-radius: 999px; border: 0; background: var(--surface-2); padding: 14px 24px;
+  transition: border-radius .35s var(--spring), background .2s ease, transform .35s var(--spring); }
+.expr .tz-results button:hover, .expr .tz-results button:focus-visible { border-radius: 18px; background: var(--rose); color: #2a0a10; }
+.expr .tz-results button:hover span, .expr .tz-results button:focus-visible span { color: rgba(42, 10, 16, .75); }
+.expr .tz-results button:active { transform: scale(.98); }
+.expr .tz-map { border-radius: 40px; border: 0; background: var(--surface-2); }
+.expr .tz-zoom button { width: 48px; height: 48px; border: 0; border-radius: 0; background: var(--rose); color: #3a0712; font-weight: 700; font-size: 1.4rem;
+  clip-path: var(--s-cookie); transition: clip-path .5s var(--spring), rotate .5s var(--spring); }
+.expr .tz-zoom button:hover, .expr .tz-zoom button:focus-visible { clip-path: var(--s-flower); rotate: 30deg; background: var(--rose); }
+.expr .tz-marker { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 0; background: var(--butter-x); clip-path: var(--s-burst); box-shadow: none;
+  animation: xpin .6s var(--spring); }
+@keyframes xpin { from { scale: .2; rotate: -90deg; } to { scale: 1; rotate: 0deg; } }
+.expr .tz-card { border: 0; border-radius: 40px; padding: 28px 32px; background: var(--rose); color: #2a0a10; animation: xcard .5s var(--spring); }
+@keyframes xcard { from { transform: translateY(14px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+.expr .tz-card h2 { font-size: 1.6rem; letter-spacing: -.02em; color: #2a0a10; }
+.expr .tz-card dl { grid-template-rows: auto auto auto; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px 20px; }
+.expr .tz-card dt { color: rgba(42, 10, 16, .7); font-weight: 600; }
+.expr .tz-card dd { color: #2a0a10; }
+.expr .tz-card .tz-big { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.04em; line-height: 1; }
+.expr .tz-card .tz-note { color: rgba(42, 10, 16, .8); margin: 18px 0 0; padding-top: 14px; border-top: 2px dashed rgba(58, 7, 18, .25); }
+@media (prefers-reduced-motion: reduce) { .expr .tz-marker, .expr .tz-card { animation: none; } }
+.expr .stores .store:not(#iphone) .actions { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 10px; }
+.expr .stores .store:not(#iphone) .actions .more { order: -1; }
+.expr .store#iphone .actions { flex-direction: row; }
+@media (max-width: 760px) { .expr .tz-card dl { grid-auto-flow: row; grid-template-rows: none; } }
+
+/* Knopf oben: neues Design ein- und ausschalten (auf jeder Seite sichtbar, auch ohne html.expr) */
+.design-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 8px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 600 .9rem/1 var(--sans); color: var(--fg); background: var(--surface-2); white-space: nowrap;
+  transition: border-radius .35s cubic-bezier(.34, 1.56, .64, 1), transform .35s cubic-bezier(.34, 1.56, .64, 1), background .2s ease; }
+.design-btn i { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #ffe08a; transition: rotate .5s cubic-bezier(.34, 1.56, .64, 1); }
+.design-btn i svg { width: 16px; height: 16px; fill: #3a0712; }
+.design-btn:hover { border-radius: 14px; }
+.design-btn:hover i { rotate: 45deg; }
+.design-btn:active { transform: scale(.94); }
+.design-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.expr .design-btn i { clip-path: var(--s-burst); border-radius: 0; }
+@media (max-width: 1100px) { .design-btn span { display: none; } .design-btn { width: 40px; padding: 0; justify-content: center; } }
+@media (max-width: 900px) { .js .design-btn { margin-left: auto; } .js .design-btn + .menu-btn { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .design-btn, .design-btn i { transition: none; } }
