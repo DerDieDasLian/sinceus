@@ -1,5 +1,5 @@
 // Neues Design zum Ausprobieren. Standard bleibt das bisherige Design.
-// Der Knopf "Neues Design" oben schaltet es ein und aus, die Wahl bleibt nur in diesem Browser gespeichert.
+// Der Schalter "Test-Design" oben schaltet es ein und aus, die Wahl bleibt nur in diesem Browser gespeichert.
 (function () {
   var N = 96, root = document.documentElement, KEY = "design";
 
@@ -35,14 +35,7 @@
       var src = on ? img.dataset.x : img.dataset.old;
       if (img.getAttribute("src") !== src) img.src = src;
     });
-    if (btn) {
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      var label = btn.querySelector("span");
-      var text = on ? btn.dataset.on : btn.dataset.off;
-      if (label) label.textContent = text;
-      btn.title = text;
-      btn.setAttribute("aria-label", text);
-    }
+    if (btn) btn.setAttribute("aria-pressed", on ? "true" : "false");
   }
 
   var on = root.classList.contains("expr");
