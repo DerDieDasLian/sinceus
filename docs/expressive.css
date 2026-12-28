@@ -1,4 +1,4 @@
-/* Neues Design (zum Ausprobieren). Gilt nur mit html.expr, eingeschaltet über den Knopf "Neues Design" oben */
+/* Neues Design (zum Ausprobieren). Gilt nur mit html.expr, eingeschaltet über den Schalter "Test-Design" oben */
 .expr { --spring: cubic-bezier(.34, 1.56, .64, 1); --butter-x: #ffe08a; }
 @media (prefers-color-scheme: dark) {
   :root.expr { --rose: #ffb2b9; --peach: #ffc9a8; --lilac: #d9c2ff; --butter: #ffe08a; --sage: #b8e0b4; --sky: #b3d1ff; }
@@ -25,11 +25,11 @@
 
 /* Knöpfe: rund, beim Drüberfahren eckiger, beim Drücken federn */
 .expr .btn { padding: 18px 30px; font-weight: 700; font-size: 1.05rem;
-  transition: border-radius .35s var(--spring), transform .35s var(--spring), background .2s ease, color .2s ease; }
+  transition: border-radius .35s ease-out, transform .35s var(--spring), background .2s ease, color .2s ease; }
 .expr .btn:hover { border-radius: 16px; }
 .expr .btn:active { transform: scale(.94); border-radius: 12px; }
 .expr .btn-ghost { background: var(--surface-2); box-shadow: none; }
-.expr .nav-links a { transition: border-radius .35s var(--spring), background .2s ease; }
+.expr .nav-links a { transition: border-radius .35s ease-out, background .2s ease; }
 .expr .nav-links a:hover { border-radius: 12px; }
 .expr .nav-links .lang { border-radius: 12px; }
 .expr .brand img { clip-path: var(--s-cookie); border-radius: 0; transition: clip-path .6s var(--spring), rotate .6s var(--spring); }
@@ -57,7 +57,7 @@
 
 /* Kräftige, einfarbige Kacheln mit dunkler Schrift, auch im Dunkelmodus */
 .expr .tiles .card { color: #2a0a10; border-radius: 36px; padding: 32px;
-  transition: border-radius .45s var(--spring), transform .45s var(--spring), box-shadow .3s ease; }
+  transition: border-radius .45s ease-out, transform .45s var(--spring), box-shadow .3s ease; }
 .expr .tiles .card h3 { font-size: 1.45rem; letter-spacing: -.02em; margin-top: 6px; }
 .expr .tiles .card p { color: rgba(42, 10, 16, .8); font-size: 1.02rem; }
 .expr .tiles .card:hover { border-radius: 64px 18px 64px 18px; transform: rotate(-1.2deg) scale(1.025); box-shadow: 0 18px 40px rgba(0, 0, 0, .28); }
@@ -91,12 +91,12 @@
 
 /* Download-Band und Karten */
 .expr #download .dl-band { border-radius: 56px; }
-.expr .store { border-radius: 32px; transition: border-radius .45s var(--spring), transform .45s var(--spring); }
+.expr .store { border-radius: 32px; transition: border-radius .45s ease-out, transform .45s var(--spring); }
 .expr .store:hover { border-radius: 56px 16px 56px 16px; transform: translateY(-4px); }
 .expr .store .badge { border-radius: 10px; }
-.expr .faq .card { border-radius: 28px; transition: border-radius .4s var(--spring); }
+.expr .faq .card { border-radius: 28px; transition: border-radius .4s ease-out; }
 .expr .faq .card[open] { border-radius: 40px 14px 40px 14px; }
-.expr .involve .card { transition: border-radius .4s var(--spring), transform .4s var(--spring); }
+.expr .involve .card { transition: border-radius .4s ease-out, transform .4s var(--spring); }
 .expr .involve .card:hover { border-radius: 48px 14px; transform: scale(1.02); }
 .expr .involve .icon { clip-path: var(--s-clover); border-radius: 0; }
 .expr footer { border-radius: 56px 56px 0 0; }
@@ -144,7 +144,7 @@
 .expr .checks li:nth-child(5n+5) svg { background: var(--sky); clip-path: var(--s-burst); }
 
 /* Widget und Teilen: kräftige Farbflächen, Bilder im neuen Stil */
-.expr .extras .card { border-radius: 48px; padding: 20px 20px 32px; transition: border-radius .45s var(--spring), transform .45s var(--spring); }
+.expr .extras .card { border-radius: 48px; padding: 20px 20px 32px; transition: border-radius .45s ease-out, transform .45s var(--spring); }
 .expr .extras .card h3, .expr .extras .card p { padding: 0 16px; }
 .expr .extras .card h3 { font-size: 1.6rem; letter-spacing: -.02em; }
 .expr .extras .card:hover { border-radius: 64px 20px 64px 20px; transform: translateY(-4px); }
@@ -162,7 +162,7 @@
 .expr .privacy h2::after { background: #3a0712; }
 .expr .privacy .privacy-note { color: rgba(42, 10, 16, .78); border-top: 2px dashed rgba(58, 7, 18, .25); }
 .expr .privacy .checks { display: grid; gap: 10px; }
-.expr .privacy .checks li { background: rgba(255, 255, 255, .55); border-radius: 999px; padding: 10px 22px 10px 10px; margin: 0; transition: border-radius .4s var(--spring), background .2s ease; }
+.expr .privacy .checks li { background: rgba(255, 255, 255, .55); border-radius: 999px; padding: 10px 22px 10px 10px; margin: 0; transition: border-radius .4s ease-out, background .2s ease; }
 .expr .privacy .checks li:hover { border-radius: 16px; background: rgba(255, 255, 255, .8); }
 .expr .privacy .checks svg { background: #3a0712; fill: var(--butter); width: 36px; height: 36px; padding: 8px; }
 .lock-art { display: none; }
@@ -323,11 +323,11 @@
 .expr .tz-search { border-radius: 999px; padding: 20px 28px 20px 64px; font-size: 1.1rem; border: 0; background: var(--surface-2);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffb2b9'%3E%3Cpath d='M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: 24px center; background-size: 26px;
-  transition: border-radius .4s var(--spring), box-shadow .2s ease; }
+  transition: border-radius .4s ease-out, box-shadow .2s ease; }
 .expr .tz-search:focus { outline: none; border-radius: 22px; box-shadow: 0 0 0 3px var(--accent); }
 .expr .tz-results { gap: 8px; }
 .expr .tz-results button { border-radius: 999px; border: 0; background: var(--surface-2); padding: 14px 24px;
-  transition: border-radius .35s var(--spring), background .2s ease, transform .35s var(--spring); }
+  transition: border-radius .35s ease-out, background .2s ease, transform .35s var(--spring); }
 .expr .tz-results button:hover, .expr .tz-results button:focus-visible { border-radius: 18px; background: var(--rose); color: #2a0a10; }
 .expr .tz-results button:hover span, .expr .tz-results button:focus-visible span { color: rgba(42, 10, 16, .75); }
 .expr .tz-results button:active { transform: scale(.98); }
@@ -352,17 +352,29 @@
 .expr .store#iphone .actions { flex-direction: row; }
 @media (max-width: 760px) { .expr .tz-card dl { grid-auto-flow: row; grid-template-rows: none; } }
 
-/* Knopf oben: neues Design ein- und ausschalten (auf jeder Seite sichtbar, auch ohne html.expr) */
-.design-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 8px; border: 0; border-radius: 999px; cursor: pointer;
-  font: 600 .9rem/1 var(--sans); color: var(--fg); background: var(--surface-2); white-space: nowrap;
-  transition: border-radius .35s cubic-bezier(.34, 1.56, .64, 1), transform .35s cubic-bezier(.34, 1.56, .64, 1), background .2s ease; }
-.design-btn i { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #ffe08a; transition: rotate .5s cubic-bezier(.34, 1.56, .64, 1); }
-.design-btn i svg { width: 16px; height: 16px; fill: #3a0712; }
-.design-btn:hover { border-radius: 14px; }
-.design-btn:hover i { rotate: 45deg; }
-.design-btn:active { transform: scale(.94); }
+/* Ecken: echte Werte statt 999px, damit der Wechsel beim Drüberfahren gleichmäßig läuft */
+.expr .btn { border-radius: 28px; }
+.expr .btn:hover { border-radius: 18px; }
+.expr .btn:active { border-radius: 12px; }
+.expr .nav-links a { border-radius: 20px; }
+.expr .nav-links a:hover { border-radius: 12px; }
+.expr .privacy .checks li, .expr .privacy .checks li:hover { border-radius: 30px; }
+.expr .privacy .checks li:hover { border-radius: 18px; }
+.expr .tz-search { border-radius: 34px; }
+.expr .tz-results button { border-radius: 28px; }
+
+/* Schalter "Test-Design" oben in der Leiste (auf jeder Seite, auch im bisherigen Design) */
+.design-btn { display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 8px 0 14px; cursor: pointer; white-space: nowrap;
+  font: 600 .85rem/1 var(--sans); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 19px;
+  transition: color .2s ease, border-color .2s ease; }
+.design-btn:hover { color: var(--fg); border-color: var(--muted); }
+.design-btn i { position: relative; width: 30px; height: 18px; flex: none; border-radius: 9px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); transition: background .2s ease; }
+.design-btn i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 6px; background: var(--muted);
+  transition: left .25s ease, background .2s ease; }
+.design-btn[aria-pressed="true"] { color: var(--fg); }
+.design-btn[aria-pressed="true"] i { background: var(--accent); box-shadow: none; }
+.design-btn[aria-pressed="true"] i::after { left: 15px; background: var(--on-accent); }
 .design-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.expr .design-btn i { clip-path: var(--s-burst); border-radius: 0; }
-@media (max-width: 1100px) { .design-btn span { display: none; } .design-btn { width: 40px; padding: 0; justify-content: center; } }
 @media (max-width: 900px) { .js .design-btn { margin-left: auto; } .js .design-btn + .menu-btn { margin-left: 0; } }
-@media (prefers-reduced-motion: reduce) { .design-btn, .design-btn i { transition: none; } }
+@media (max-width: 380px) { .design-btn span { display: none; } .design-btn { padding: 0 8px; } }
+@media (prefers-reduced-motion: reduce) { .design-btn, .design-btn i, .design-btn i::after { transition: none; } }
