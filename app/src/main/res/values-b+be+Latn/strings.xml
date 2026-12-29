@@ -288,4 +288,7 @@
     <string name="notify_daily_at">U asablivyja dni a %1$s</string>
     <string name="all_couples">Dla luboha kachańnia</string>
     <string name="all_couples_text">Since Us dla ŭsich, chto kachaje, i nia važna, chto vy, kaho kachajecie, i kolki vas.</string>
+    <string name="live_show_total">Pakazać sumu</string>
+    <string name="licenses_origin">Since Us — raspračoŭka Liana. Kopii i źmienienyja versii pavinny zachoŭvać paznaku «Zasnavana na Since Us ad Lian», sa spasyłkaj na aryhinalny zychodny kod (dadatkovaja ŭmova pavodle sekcyi 7(b) licenzii):</string>
+    <string name="moment_counter">Poŭny ličylnik</string>
 </resources>
