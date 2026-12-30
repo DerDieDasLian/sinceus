@@ -78,4 +78,144 @@
     <string name="delete_all_text">Noms, dates, photos, moments et tous les paramètres seront supprimés ce cet appareil et l\'installation recommencera. Cette action est irréversible.</string>
     <string name="your_names">Vos noms</string>
     <string name="save">Enregistrer</string>
+    <string name="ok">OK</string>
+    <string name="remove">Retirer</string>
+    <string name="close">Fermer</string>
+    <string name="done">Terminé</string>
+    <string name="next">Suivant</string>
+    <string name="skip">Passer</string>
+    <string name="lets_go">C’est parti</string>
+    <string name="together_since_title">Ensemble depuis</string>
+    <string name="notify_time_title">Heure de notification</string>
+    <string name="backgrounds">Arrières-plans</string>
+    <string name="preset_wine">Vin</string>
+    <string name="preset_sunset">Crepuscule</string>
+    <string name="preset_lavender">Lavande</string>
+    <string name="preset_night">Ciel nocturne</string>
+    <string name="preset_rose">Rosé</string>
+    <string name="preset_ocean">Océan</string>
+    <string name="ob_names_title">Quels sont vos noms ?</string>
+    <string name="ob_date_title">Quand vous êtes vous mis ensemble ?</string>
+    <string name="ob_date_sub">L’appli compte depuis ce jour.</string>
+    <string name="add_time_optional">Ajouter une heure (facultatif)</string>
+    <string name="ob_photo_title">Votre photo</string>
+    <string name="ob_photo_sub">Choisissez une photo de vous ensemble. Vous pourrez ajuster le cadrage plus tard.</string>
+    <string name="pick_photo">Choisir une photo</string>
+    <string name="presets_short">Arrières-plans</string>
+    <string name="ob_notify_title">Ne ratez jamais un jour spécial</string>
+    <string name="notifications_on">Les notifications sont activées</string>
+    <string name="allow_notifications">Autoriser les notifications</string>
+    <string name="welcome">Bienvenue</string>
+    <string name="welcome_sub">Compte votre temps ensemble et vous rappelle chaque jour spécial.</string>
+    <string name="tab_overview">Vue d’ensemble</string>
+    <string name="tab_live">Live</string>
+    <string name="together_for">Ensemble depuis</string>
+    <string name="starts_in">Commençant en</string>
+    <string name="today_word">aujourd’hui</string>
+    <string name="beginning">Le début de tout</string>
+    <string name="stat_months">Mois</string>
+    <string name="stat_weeks">Semaines</string>
+    <string name="stat_hours">Heures</string>
+    <string name="together_since_long">Ensemble depuis %1$s</string>
+    <string name="special_today">Aujourd’hui est un jour spécial !</string>
+    <string name="upcoming">Jours spéciaux à venir</string>
+    <string name="tomorrow">demain</string>
+    <string name="day_after_tomorrow">dans 2 jours</string>
+    <string name="live_together">Ensemble depuis</string>
+    <string name="live_until">Encore à venir</string>
+    <string name="share">Partager</string>
+    <string name="share_text">%1$s ont été ensemble pour %2$s</string>
+    <string name="live_hint">Tapez une valeur pour voir le total.</string>
+    <string name="live_show_total">Total</string>
+    <string name="your_photo">Votre photo</string>
+    <string name="editor_hint">Faites glisser avec un doigt, pincez avec deux pour zoomer.</string>
+    <string name="other_photo">Autre photo</string>
+    <string name="reset">Réinitialiser</string>
+    <string name="widget_manual_hint">Appuyez longuement sur votre écran d\'accueil, ouvrez les Widgets et choisissez Since Us</string>
+    <string name="test_notification">Vos notifications de jour spéciaux ressembleront à ça.</string>
+    <string name="widget_days_until">Jours à venir</string>
+    <string name="widget_next">Suivant : %1$s</string>
+    <string name="anniversary_title">%1$s anniversaire</string>
+    <string name="msg_exact">Aujourd\'hui vous êtes ensemble depuis exactement %1$s.</string>
+    <string name="msg_together">Aujourd\'hui vous êtes ensemble depuis %1$s.</string>
+    <string name="and_word">" et "</string>
+    <string name="update_available">Version %1$s disponible</string>
+    <string name="update_tap_to_open">Tapez pour installer</string>
+    <string name="update_downloading">Télécharger la mise à jour…</string>
+    <string name="update_downloading_percent">Télécharger la mise à jour... %1$d %%</string>
+    <string name="update_download_failed">La mise à jour n\'a pas pu être téléchargée. Veuillez réessayer plus tard.</string>
+    <string name="section_updates">Mises à jour</string>
+    <string name="update_auto">Vérifiez automatiquement les mises à jour</string>
+    <string name="update_auto_summary">Demande à GitHub une fois par jour s\'il y a une nouvelle version</string>
+    <string name="update_check_now">Vérifiez les mises à jour maintenant</string>
+    <string name="update_none">Vous avez la dernière version</string>
+    <string name="update_failed">GitHub n\'a pas pu être atteint</string>
+    <string name="version">Version</string>
+    <string name="licenses">Licences Open Source</string>
+    <string name="licenses_libraries">Bibliothèques utilisées</string>
+    <string name="licenses_show_text">Afficher la licence Apache 2.0</string>
+    <string name="licenses_hide_text">Masquer le texte de licence</string>
+    <plurals name="years">
+        <item quantity="one">%s an</item>
+        <item quantity="many">%s ans</item>
+        <item quantity="other">%s ans</item>
+    </plurals>
+    <plurals name="years_dative">
+        <item quantity="one">%s an</item>
+        <item quantity="many">%s ans</item>
+        <item quantity="other">%s ans</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%s mois</item>
+        <item quantity="many">%s mois</item>
+        <item quantity="other">%s mois</item>
+    </plurals>
+    <plurals name="months_dative">
+        <item quantity="one">%s mois</item>
+        <item quantity="many">%s mois</item>
+        <item quantity="other">%s mois</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%s jour</item>
+        <item quantity="many">%s jours</item>
+        <item quantity="other">%s jours</item>
+    </plurals>
+    <plurals name="days_dative">
+        <item quantity="one">%s jour</item>
+        <item quantity="many">%s jours</item>
+        <item quantity="other">%s jours</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%s semaine</item>
+        <item quantity="many">%s semaines</item>
+        <item quantity="other">%s semaines</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%s heure</item>
+        <item quantity="many">%s heures</item>
+        <item quantity="other">%s heures</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s minute</item>
+        <item quantity="many">%s minutes</item>
+        <item quantity="other">%s minutes</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%s seconde</item>
+        <item quantity="many">%s secondes</item>
+        <item quantity="other">%s secondes</item>
+    </plurals>
+    <plurals name="in_days">
+        <item quantity="one">dans %s jour</item>
+        <item quantity="many">dans %s jours</item>
+        <item quantity="other">dans %s jours</item>
+    </plurals>
+    <plurals name="unit_days_together">
+        <item quantity="one">jour ensemble</item>
+        <item quantity="many">jours ensemble</item>
+        <item quantity="other">jours ensemble</item>
+    </plurals>
+    <string name="moments_title">Vos événements</string>
+    <string name="moment_add">Ajouter un événement</string>
+    <string name="moments_empty_title">Gardez vos moments spéciaux</string>
 </resources>
