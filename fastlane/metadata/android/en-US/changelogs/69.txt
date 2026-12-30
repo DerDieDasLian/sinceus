@@ -1,2 +1,3 @@
+• New "Time there" widget: shows the time at the other place of your long distance relationship, without using extra battery.
 • The language picker now shows which languages come from me (English, German) and which ones volunteers from the community translate.
 • Under the hood: groundwork for foldable iPhones.
