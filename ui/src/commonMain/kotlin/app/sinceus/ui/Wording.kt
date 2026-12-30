@@ -58,8 +58,9 @@ fun periodText(p: DatePeriod, dative: Boolean = false): String {
             add(countText(if (dative) Res.plurals.days_dative else Res.plurals.days, p.days.toLong()))
         }
     }
-    // Leerzeichen selbst setzen, damit sie nicht vom Einlesen der Texte abhängen
-    val and = " " + stringResource(Res.string.and_word).trim() + " "
+    // Leerzeichen selbst setzen, damit sie nicht vom Einlesen der Texte abhängen.
+    // Auch Anführungszeichen weg, falls sie doch einmal durchrutschen (" y " aus Weblate)
+    val and = " " + stringResource(Res.string.and_word).trim(' ', '"') + " "
     return if (parts.size == 1) parts[0] else parts.dropLast(1).joinToString(", ") + and + parts.last()
 }
 

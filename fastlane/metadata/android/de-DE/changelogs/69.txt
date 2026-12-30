@@ -1,2 +1,3 @@
 • Die Sprachauswahl zeigt jetzt, welche Sprachen von mir kommen (Deutsch, Englisch) und welche Freiwillige aus der Community übersetzen.
 • Unter der Haube: Vorbereitung für aufklappbare iPhones.
+• Spanisch und weitere Sprachen: Bei Zeitangaben wie „4 Jahre und 8 Tage“ standen um das „und“ Anführungszeichen. Danke für den Hinweis per Mail!
