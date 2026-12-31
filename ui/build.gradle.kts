@@ -77,20 +77,41 @@ val sharedRes = layout.buildDirectory.dir("generated/sharedRes")
 @Suppress("UNCHECKED_CAST")
 val appLanguages = rootProject.extra["appLanguages"] as List<String>
 val stringFolders = listOf("values") + appLanguages.filter { it != "en" }.map { "values-" + it.replace("-", "-r") }
+// Inhalt von <string> und <item>, jeweils auf einer Zeile
+val androidTextTag = Regex("(<(string|item)\\b[^>]*>)(.*?)(</\\2>)")
+
+/** Löst einen Text so auf, wie Android ihn anzeigt: \' \" \@ \? werden zum Zeichen, " ohne Backslash fällt weg. */
+fun androidText(text: String): String {
+    val out = StringBuilder()
+    var i = 0
+    while (i < text.length) {
+        val c = text[i]
+        if (c == '\\' && i + 1 < text.length && text[i + 1] in "'\"@?") {
+            out.append(text[i + 1])
+            i += 2
+            continue
+        }
+        if (c != '"') out.append(c)
+        i++
+    }
+    return out.toString().replace("%%", "%")
+}
+
 val copyAppResources by tasks.registering(Sync::class) {
     from(appRes) {
         include(stringFolders.map { "$it/strings.xml" })
         // Compose Multiplatform ersetzt nur nummerierte Platzhalter (%1$s), Android auch %s und %d
         filter { line -> Regex("(?<!%)%([sd])").replace(line) { "%1\$" + it.groupValues[1] } }
         // Android schreibt ' " @ ? mit Backslash und ein festes Prozentzeichen als %%.
-        // Compose Multiplatform zeigt beides wörtlich an ("Alex\'s", "6%%"), daher hier auflösen.
-        filter { line ->
-            line.replace("\\'", "'").replace("\\\"", "\"").replace("\\@", "@").replace("\\?", "?").replace("%%", "%")
-        }
+        // Anführungszeichen ohne Backslash umschließen bei Android nur den Text (so bleiben Leerzeichen
+        // am Rand erhalten, Weblate schreibt z. B. " y "), Android zeigt sie nie an.
+        // Compose Multiplatform zeigt all das wörtlich an ("Alex\'s", "6%%", "4 años \" y \" 8 días"),
+        // daher hier wie Android auflösen.
+        filter { line -> androidTextTag.replace(line) { it.groupValues[1] + androidText(it.groupValues[3]) + it.groupValues[4] } }
     }
     filteringCharset = "UTF-8"
     // Ändert sich die Umwandlung, muss Gradle neu kopieren (sonst bleibt eine alte Kopie liegen)
-    inputs.property("placeholders", 4)
+    inputs.property("placeholders", 5)
     inputs.property("languages", stringFolders)
     // Zeichen von whirlybyte für den Hinweis ganz unten in den Einstellungen
     from(appRes) {

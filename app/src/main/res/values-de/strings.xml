@@ -351,7 +351,7 @@
     <string name="sync_scan">QR-Code scannen</string>
     <string name="sync_scan_summary">Den Code vom anderen Handy scannen</string>
     <string name="sync_scan_prompt">Scannt den QR-Code von Since Us auf dem anderen Handy</string>
-    <string name="sync_qr_text">Öffnet auf dem anderen Handy den Abgleich und tippt auf "QR-Code scannen". Zeigt diesen Code nur den Menschen, mit denen ihr koppelt.</string>
+    <string name="sync_qr_text">Öffnet auf dem anderen Handy den Abgleich und tippt auf \"QR-Code scannen\". Zeigt diesen Code nur den Menschen, mit denen ihr koppelt.</string>
     <string name="sync_paste_code">Code einfügen</string>
     <string name="sync_paste_code_summary">Wenn ihr nicht zusammen seid, zum Beispiel in einer Fernbeziehung</string>
     <string name="sync_paste_code_text">Füge die Nachricht mit dem Kopplungscode ein, die dir das andere Handy geschickt hat. Du kannst die ganze Nachricht einfügen.</string>

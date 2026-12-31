@@ -1,2 +1,3 @@
 • The language picker now shows which languages come from me (English, German) and which ones volunteers from the community translate.
 • Under the hood: groundwork for foldable iPhones.
+• Spanish and other languages: durations like "4 years and 8 days" showed quotation marks around the "and". Thanks for the report by mail!

@@ -357,7 +357,7 @@
     <string name="sync_scan">Scan QR code</string>
     <string name="sync_scan_summary">Scan the code shown on the other phone</string>
     <string name="sync_scan_prompt">Scan the QR code from Since Us on the other phone</string>
-    <string name="sync_qr_text">Open Sync on the other phone and tap "Scan QR code". Only show this code to the people you are pairing with.</string>
+    <string name="sync_qr_text">Open Sync on the other phone and tap \"Scan QR code\". Only show this code to the people you are pairing with.</string>
     <string name="sync_paste_code">Paste code</string>
     <string name="sync_paste_code_summary">If you are not together, for example in a long-distance relationship</string>
     <string name="sync_paste_code_text">Paste the message with the pairing code that the other phone sent you. You can paste the whole message.</string>
