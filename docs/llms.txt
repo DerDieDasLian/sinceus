@@ -12,7 +12,7 @@ Facts:
 - Privacy: no account and no sign-up. Data stays on the phone. The F-Droid and Google Play versions have no internet permission. The GitHub version only checks for app updates.
 - Poly relationships: unlimited people and relationships, each with its own start date, color and photo.
 - Sync without account or cloud: pair phones once by QR code or a shared code, then exchange an encrypted sync file through any messenger, or sync through a folder you sync yourself (for example Syncthing or Nextcloud). No Since Us server is involved.
-- Long distance: countdown to the next meeting, local time and city of the other person.
+- Long distance: countdown to the next meeting, local time and city of the other person, also as a home screen widget.
 - Other features: live counter, reminders for anniversaries, birthdays and every 100 days, moments timeline and calendar with photos, tags and places, home screen widgets, photo book as PDF (optionally password protected), backups, app lock, discreet mode, color themes, nine languages.
 - Not included on purpose: no chat, no streaks or points, no AI features.
 

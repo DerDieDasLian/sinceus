@@ -86,6 +86,33 @@ class WidgetRenderTest {
     }
 
     @Test
+    fun clockEmpty() = render(ClockWidget(), "clock_empty_2x2", DpSize(160.dp, 150.dp))
+
+    @Test
+    fun clock(): Unit = runBlocking {
+        farPlace()
+        render(ClockWidget(), "clock_3x2", DpSize(250.dp, 150.dp))
+    }
+
+    @Test
+    @Config(qualifiers = "en-night-xxhdpi")
+    fun clockEnglish(): Unit = runBlocking {
+        farPlace()
+        render(ClockWidget(), "clock_2x2_en", DpSize(160.dp, 150.dp))
+    }
+
+    @Test
+    fun clockFlat(): Unit = runBlocking {
+        farPlace()
+        render(ClockWidget(), "clock_4x1", DpSize(330.dp, 90.dp))
+    }
+
+    private suspend fun farPlace() {
+        val repo = LoveRepository(context)
+        repo.saveRelationship(repo.current().relationships.first().copy(distance = true, farZone = "Asia/Manila"))
+    }
+
+    @Test
     fun memoryEmpty() = render(MemoryWidget(), "memory_empty_3x2", DpSize(250.dp, 150.dp))
 
     @Test

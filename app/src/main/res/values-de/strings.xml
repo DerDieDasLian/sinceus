@@ -551,6 +551,13 @@
         <item quantity="one">Tag bis dahin</item>
         <item quantity="other">Tage bis dahin</item>
     </plurals>
+    <!-- Widget "Uhrzeit dort" (Issue #185) -->
+    <string name="widget_clock_name">Uhrzeit dort</string>
+    <string name="widget_clock_description">Die aktuelle Uhrzeit am anderen Ort eurer Fernbeziehung</string>
+    <string name="widget_clock_empty">Noch kein Ort eingetragen</string>
+    <string name="widget_clock_empty_hint">Schalte bei deiner Beziehung die Fernbeziehung ein und wähle den anderen Ort</string>
+    <string name="widget_clock_preview_place">Manila</string>
+    <string name="widget_clock_preview_diff">7 Stunden später als hier</string>
     <!-- Geplante Momente, Vorab-Erinnerung -->
     <string name="msg_planned">Heute ist es so weit: %1$s</string>
     <string name="remind_before">Vorab erinnern</string>

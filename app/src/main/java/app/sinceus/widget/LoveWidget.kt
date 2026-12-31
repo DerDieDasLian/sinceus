@@ -75,6 +75,12 @@ class LoveWidget : GlanceAppWidget() {
             update(context, PhotoWidgetReceiver::class.java, CardWidget())
             update(context, CountdownWidgetReceiver::class.java, CountdownWidget())
             update(context, MemoryWidgetReceiver::class.java, MemoryWidget())
+            refreshClock(context)
+        }
+
+        /** Nur die Uhrzeit-dort-Widgets, z. B. wenn sich die eigene Zeitzone ändert (Issue #185) */
+        suspend fun refreshClock(context: Context) {
+            update(context, ClockWidgetReceiver::class.java, ClockWidget())
         }
 
         /** Nur die Erinnerungs-Widgets, wenn sie den nächsten Moment zeigen sollen (Issue #112) */

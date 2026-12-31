@@ -560,6 +560,14 @@
         <item quantity="one">day to go</item>
         <item quantity="other">days to go</item>
     </plurals>
+    <!-- Widget "Uhrzeit dort" (Issue #185) -->
+    <string name="widget_clock_name">Time there</string>
+    <string name="widget_clock_description">The current time at the other place of your long distance relationship</string>
+    <string name="widget_clock_empty">No place set yet</string>
+    <string name="widget_clock_empty_hint">Turn on long distance for your relationship and choose the other place</string>
+    <string name="widget_clock_preview_place">Manila</string>
+    <string name="widget_clock_preview_time" translatable="false">21:45</string>
+    <string name="widget_clock_preview_diff">7 hours later than here</string>
     <!-- Geplante Momente, Vorab-Erinnerung -->
     <string name="msg_planned">Today\'s the day: %1$s</string>
     <string name="remind_before">Remind me early</string>

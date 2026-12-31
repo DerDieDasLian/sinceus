@@ -170,6 +170,21 @@
                 android:resource="@xml/countdown_widget" />
         </receiver>
 
+        <!-- Uhrzeit am anderen Ort (Issue #185). Zeitzone und Uhr des Handys: Zeitunterschied neu zeichnen -->
+        <receiver
+            android:name=".widget.ClockWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_clock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/clock_widget" />
+        </receiver>
+
         <!-- Weckt die Erinnerungs-Widgets, wenn eines öfter als einmal am Tag wechseln soll -->
         <receiver
             android:name=".widget.MemoryRotateReceiver"
