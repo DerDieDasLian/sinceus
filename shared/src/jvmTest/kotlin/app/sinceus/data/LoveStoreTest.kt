@@ -22,7 +22,7 @@ class LoveStoreTest {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val dataStore = PreferenceDataStoreFactory.create(scope = scope) { File(dir, "love.preferences_pb") }
     private val photo = File(dir, "photo.jpg").apply { writeText("x") }
-    private val store = LoveStore(dataStore, versionCode = 70) { File(it).exists() }
+    private val store = TestStore(dataStore) { File(it).exists() }
 
     @After
     fun cleanUp() {
@@ -98,4 +98,78 @@ class LoveStoreTest {
         val map = mapOf("r1" to r)
         assertEquals(map, RelationPhotoCodec.decode(RelationPhotoCodec.encode(map)) { it })
     }
+
+    @Test
+    fun removingPersonEndsTheirCoupleRelationships() = runBlocking {
+        store.setNames(listOf("Alex", "Sam"))
+        store.setStartDate(LocalDate.of(2025, 3, 15))
+        val (alex, sam) = store.current().people
+        val kim = Person("kim", "Kim")
+        store.savePerson(kim)
+        store.saveRelationship(Relationship("ak", listOf(alex.id, kim.id), LocalDate.of(2025, 6, 1)))
+        saveMoment("m", "ak")
+        store.setSelected("ak")
+        assertEquals(listOf("ak"), store.current().endingWithout(kim.id).map { it.id })
+
+        store.deletePerson(kim.id)
+        val s = store.current()
+        assertEquals(listOf(alex.id, sam.id), s.people.map { it.id })
+        // Die Beziehung mit Kim ist weg, die erste bleibt mit ihrem Startdatum
+        assertEquals(1, s.relationships.size)
+        assertEquals(listOf(alex.id, sam.id), s.relationships.single().members)
+        assertEquals(LocalDate.of(2025, 3, 15), s.relationships.single().startDate)
+        // Ihre Momente gelten danach für alle
+        assertNull(s.moments.single().relationshipId)
+    }
+
+    @Test
+    fun lastRelationshipIsNeverReplaced() = runBlocking {
+        store.setNames(listOf("Alex", "Sam"))
+        store.setStartDate(LocalDate.of(2025, 3, 15))
+        val (alex, sam) = store.current().people
+        // Kim ist eingetragen, aber noch in keiner Beziehung
+        store.savePerson(Person("kim", "Kim"))
+        assertFalse(store.current().canRemovePerson(sam.id))
+        store.deletePerson(sam.id)
+        val s = store.current()
+        assertEquals(3, s.people.size)
+        assertEquals(listOf(alex.id, sam.id), s.relationships.single().members)
+        assertEquals(LocalDate.of(2025, 3, 15), s.relationships.single().startDate)
+        assertTrue(s.canRemovePerson("kim"))
+    }
+
+    @Test
+    fun syncKeepsWhatWasSavedMeanwhile() = runBlocking {
+        store.setNames(listOf("Alex", "Sam"))
+        val remote = app.sinceus.data.sync.SyncData(
+            people = emptyList(),
+            relationships = emptyList(),
+            moments = listOf(Moment("there", "Von dort", LocalDate.of(2025, 5, 1), photos = listOf("there.jpg"), updatedAt = 10)),
+            deleted = emptyMap(),
+            from = null,
+        )
+        val prepared = mapOf("there" to remote.moments.single().mapPhotos { "/app/moments/$it" })
+        // Während der Abgleich die Fotos holt, kommt hier ein neuer Moment dazu
+        saveMoment("here", null)
+        val (result, unused) = store.commitSyncForTest(remote, prepared)
+        val moments = store.current().moments
+        assertEquals(setOf("here", "there"), moments.map { it.id }.toSet())
+        assertEquals(listOf("/app/moments/there.jpg"), moments.first { it.id == "there" }.photos)
+        assertEquals(1, result.added)
+        assertTrue(unused.isEmpty())
+    }
+
+    private suspend fun saveMoment(id: String, relationship: String?) = dataStore.edit { prefs ->
+        val list = MomentCodec.decode(prefs[StoreKeys.moments]) + Moment(id, id, LocalDate.of(2025, 4, 1), relationshipId = relationship, updatedAt = 5)
+        prefs[StoreKeys.moments] = MomentCodec.encode(list)
+    }
+
+}
+
+/** Macht die geschützten Teile des Abgleichs für Tests erreichbar */
+private class TestStore(
+    dataStore: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>,
+    exists: (String) -> Boolean,
+) : LoveStore(dataStore, versionCode = 70, exists = exists) {
+    suspend fun commitSyncForTest(remote: app.sinceus.data.sync.SyncData, prepared: Map<String, Moment>) = commitSync(remote, prepared)
 }

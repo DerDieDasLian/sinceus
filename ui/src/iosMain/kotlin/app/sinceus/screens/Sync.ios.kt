@@ -67,6 +67,7 @@ import app.sinceus.data.sync.MergeResult
 import app.sinceus.data.sync.PairingCode
 import app.sinceus.data.sync.SyncCodec
 import app.sinceus.data.sync.SyncCrypto
+import app.sinceus.data.sync.SyncLock
 import app.sinceus.data.toByteArray
 import app.sinceus.ui.res.Res
 import app.sinceus.ui.res.cancel
@@ -126,6 +127,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import okio.FileSystem
@@ -273,7 +275,7 @@ internal object IosSync {
     }
 
     /** Schreibt die verschlüsselte Abgleich-Datei für [p] nach [target] */
-    suspend fun writeFile(data: AppData, p: IosPairing, target: String) {
+    suspend fun writeFile(data: AppData, p: IosPairing, target: String) = SyncLock.mutex.withLock {
         val c = crypto ?: throw IllegalStateException("not started")
         val zip = NSTemporaryDirectory().trimEnd('/') + "/sync-out-" + nowMillis() + ".zip"
         try {
@@ -298,7 +300,7 @@ internal object IosSync {
      * Entschlüsselt die Abgleich-Datei unter [path] und führt sie mit den eigenen Daten zusammen.
      * Wirft eine Exception, wenn sie nicht passt oder beschädigt ist; dann bleibt alles, wie es war.
      */
-    suspend fun merge(data: AppData, path: String, p: IosPairing): MergeResult {
+    suspend fun merge(data: AppData, path: String, p: IosPairing): MergeResult = SyncLock.mutex.withLock {
         val c = crypto ?: throw IllegalStateException("not started")
         val zip = NSTemporaryDirectory().trimEnd('/') + "/sync-in-" + nowMillis() + ".zip"
         try {
@@ -309,7 +311,7 @@ internal object IosSync {
             }
             val result = FileSource(zip).use { data.mergeSync(ZipReader(it)) }
             pairing.value?.let { save(IosPairing(it.key, it.me, it.since, nowMillis())) }
-            return result
+            result
         } finally {
             // Auch nach einem Fehler nichts Entschlüsseltes liegen lassen
             runCatching { FileSystem.SYSTEM.delete(zip.toPath(), mustExist = false) }

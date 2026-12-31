@@ -224,10 +224,24 @@ open class LoveStore(
     }
 
     /** Entfernt einen Menschen; Beziehungen mit weniger als zwei Menschen fallen dabei weg. */
-    suspend fun deletePerson(id: String) = dataStore.edit { prefs ->
-        val (people, relationships) = prefs.model()
-        if (people.size <= 2) return@edit
-        prefs.writeModel(people.filterNot { it.id == id }, relationships)
+    /**
+     * Entfernt einen Menschen. Beziehungen, in denen danach keine zwei Menschen mehr sind, enden
+     * mit (samt eigenem Foto); die letzte Beziehung nie, siehe [LoveSettings.canRemovePerson].
+     */
+    suspend fun deletePerson(id: String) {
+        val s = current()
+        if (!s.canRemovePerson(id)) return
+        s.endingWithout(id).forEach { endRelationship(it.id) }
+        dataStore.edit { prefs ->
+            val (people, relationships) = prefs.model()
+            if (people.size <= 2) return@edit
+            prefs.writeModel(people.filterNot { it.id == id }, relationships)
+        }
+    }
+
+    /** Beendet eine Beziehung beim Entfernen eines Menschen; die Apps räumen dabei auch Fotos weg */
+    protected open suspend fun endRelationship(id: String) {
+        deleteRelationshipData(id)
     }
 
     /** Neue oder geänderte Beziehung */
@@ -294,6 +308,45 @@ open class LoveStore(
         val now = nowMillis()
         prefs[StoreKeys.moments] = MomentCodec.encode(MomentTags.remove(MomentCodec.decode(prefs[StoreKeys.moments]), tag, now))
         prefs[StoreKeys.tagIcons] = TagIcons.encode(TagIcons.decode(prefs[StoreKeys.tagIcons]) - MomentTags.key(tag))
+    }
+
+    /**
+     * Speichert das Ergebnis eines Abgleichs. Zusammengeführt wird dabei noch einmal mit dem Stand,
+     * der in diesem Augenblick gespeichert ist. So geht nichts verloren, was während des Abgleichs
+     * gespeichert oder gelöscht wurde (zum Beispiel ein neuer Moment, während der Ordner-Abgleich läuft).
+     *
+     * [prepared] sind die übernommenen Momente aus einem ersten Durchgang, ihre Fotos liegen schon
+     * im App-Speicher. Liefert das Ergebnis und die Fotos, die danach kein Moment mehr braucht;
+     * die darf die App löschen.
+     */
+    protected suspend fun commitSync(
+        remote: app.sinceus.data.sync.SyncData,
+        prepared: Map<String, Moment>,
+    ): Pair<app.sinceus.data.sync.MergeResult, Set<String>> {
+        var outcome: app.sinceus.data.sync.MergeResult? = null
+        var unused = emptySet<String>()
+        dataStore.edit { prefs ->
+            val (people, relationships) = prefs.model()
+            val moments = MomentCodec.decode(prefs[StoreKeys.moments])
+            val result = app.sinceus.data.sync.SyncMerge.merge(
+                people,
+                relationships,
+                moments,
+                decodeDeleted(prefs[StoreKeys.deleted]),
+                remote,
+                nowMillis(),
+            )
+            val takenIds = result.taken.map { it.id }.toSet()
+            // Ohne vorbereitete Fotos (sollte nicht vorkommen) lieber ohne Fotos als mit kaputten Pfaden
+            val final = result.moments.map { m -> if (m.id in takenIds) prepared[m.id] ?: m.mapPhotos { null } else m }
+            val keep = final.flatMap { it.photos }.toSet()
+            unused = (moments.flatMap { it.photos } + prepared.values.flatMap { it.photos }).filter { it !in keep }.toSet()
+            prefs.writeModel(result.people, result.relationships, stamp = false)
+            prefs[StoreKeys.moments] = MomentCodec.encode(final)
+            prefs[StoreKeys.deleted] = encodeDeleted(result.deleted)
+            outcome = result.copy(moments = final)
+        }
+        return checkNotNull(outcome) to unused
     }
 
     /** Merker gelöschter Momente: ID und Zeitpunkt */

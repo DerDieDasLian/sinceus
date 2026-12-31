@@ -260,6 +260,9 @@ private fun cleanTemporaryFiles() {
     val names = fm.contentsOfDirectoryAtPath(tmp, error = null).orEmpty().filterIsInstance<String>()
     names.filter { it.startsWith("since-us-") && (it.endsWith(".zip") || it.endsWith(".${SyncCodec.EXTENSION}")) }
         .forEach { fm.removeItemAtPath("$tmp/$it", error = null) }
+    // Entschlüsselte Reste, falls die App mitten im Abgleich oder beim Öffnen einer geschützten Datei endete
+    names.filter { it.startsWith("sync-in-") || it.startsWith("sync-out-") || it.startsWith("unlocked-") }
+        .forEach { fm.removeItemAtPath("$tmp/$it", error = null) }
     // Fotobücher (PDF) und geschützte Dateien zum Teilen; Name hängt von der Sprache ab
     names.filter { it.endsWith(".pdf") || it.endsWith(".${LockedFileWriter.EXTENSION}") }
         .forEach { fm.removeItemAtPath("$tmp/$it", error = null) }

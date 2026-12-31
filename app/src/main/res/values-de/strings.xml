@@ -295,6 +295,8 @@
     <string name="edit_person">Person bearbeiten</string>
     <string name="remove_person">Person entfernen</string>
     <string name="remove_person_confirm">Zum Entfernen nochmal tippen</string>
+    <string name="remove_person_ends">Damit endet auch: %1$s</string>
+    <string name="remove_person_blocked">Um diese Person zu entfernen, lege zuerst eine weitere Beziehung an. Sonst wäre keine Beziehung mehr übrig.</string>
     <string name="pronouns">Pronomen (optional)</string>
     <string name="pronouns_hint">z. B. sie/ihr, they/them</string>
     <string name="ob_names_poly_hint">Ihr seid mehr als zwei? Fügt weitere Personen hinzu. Mehrere Beziehungen mit eigenem Datum könnt ihr später in den Einstellungen anlegen.</string>
