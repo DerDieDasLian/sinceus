@@ -301,6 +301,8 @@
     <string name="edit_person">Edit person</string>
     <string name="remove_person">Remove person</string>
     <string name="remove_person_confirm">Tap again to remove</string>
+    <string name="remove_person_ends">Removing them also ends: %1$s</string>
+    <string name="remove_person_blocked">To remove this person, first add another relationship. Otherwise no relationship would be left.</string>
     <string name="pronouns">Pronouns (optional)</string>
     <string name="pronouns_hint">e.g. she/her, they/them</string>
     <string name="ob_names_poly_hint">More than two of you? Add more people. You can set up several relationships with their own dates later in the settings.</string>

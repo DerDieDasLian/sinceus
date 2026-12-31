@@ -111,6 +111,17 @@ data class LoveSettings(
 
     fun namesOf(r: Relationship): String = Names.join(memberNames(r))
 
+    /** Beziehungen, die enden, wenn [personId] entfernt wird: Danach wären darin keine zwei Menschen mehr */
+    fun endingWithout(personId: String): List<Relationship> =
+        relationships.filter { r -> personId in r.members && r.members.count { it != personId && person(it) != null } < 2 }
+
+    /**
+     * [personId] darf weg, wenn danach noch zwei Menschen und mindestens eine Beziehung bleiben.
+     * Sonst müsste die App sich selbst eine neue Beziehung ausdenken.
+     */
+    fun canRemovePerson(personId: String): Boolean =
+        people.size > 2 && person(personId) != null && endingWithout(personId).size < relationships.size
+
     /** Namen für Widgets und Mitteilungen, im diskreten Modus nur Anfangsbuchstaben */
     fun shownNames(r: Relationship = relationship): List<String> =
         memberNames(r).map { if (discreet) Names.initial(it) else it }

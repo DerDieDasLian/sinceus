@@ -59,7 +59,7 @@ struct Snapshot: Decodable {
         let key = Snapshot.key(date)
         if let day = days.first(where: { $0.date == key }) { return day }
         guard let last = days.last, key > last.date, let start = Snapshot.date(start) else { return nil }
-        let count = Calendar.current.dateComponents([.day], from: start, to: Calendar.current.startOfDay(for: date)).day ?? 0
+        let count = Snapshot.calendar.dateComponents([.day], from: start, to: Snapshot.calendar.startOfDay(for: date)).day ?? 0
         let number = NumberFormatter.localizedString(from: NSNumber(value: max(count, 0)), number: .decimal)
         return Day(
             date: key, count: number, label: last.label, next: nil, progress: nil,
@@ -77,15 +77,25 @@ struct Snapshot: Decodable {
         }
     }
 
+    /**
+     * Die App rechnet immer im gregorianischen Kalender (Datum wie 2026-12-31). Ist am iPhone ein
+     * anderer Kalender eingestellt (z. B. buddhistisch oder japanisch), muss das Widget trotzdem so zählen.
+     */
+    static let calendar: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = .autoupdatingCurrent
+        return c
+    }()
+
     static func key(_ date: Date) -> String {
-        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
     static func date(_ key: String) -> Date? {
         let parts = key.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
-        return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
     }
 
     /** Beispiel für die Widget-Galerie, bevor die App Daten abgelegt hat */
@@ -122,7 +132,7 @@ struct DayProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DayEntry>) -> Void) {
         let s = Snapshot.load()
-        let calendar = Calendar.current
+        let calendar = Snapshot.calendar
         let today = calendar.startOfDay(for: Date())
         var entries = [DayEntry(date: Date(), snapshot: s, day: s?.day(for: Date()))]
         for offset in 1...7 {

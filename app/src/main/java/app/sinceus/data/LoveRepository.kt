@@ -1,6 +1,7 @@
 package app.sinceus.data
 
 import app.sinceus.BuildConfig
+import app.sinceus.data.sync.SyncLock
 import android.content.Context
 import android.net.Uri
 import androidx.datastore.preferences.core.edit
@@ -8,6 +9,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -34,6 +36,8 @@ class LoveRepository(private val context: Context) : LoveStore(
         removeRelationPhoto(id)
         deleteRelationshipData(id)
     }
+
+    override suspend fun endRelationship(id: String) = deleteRelationship(id)
 
     /**
      * Speichert einen neuen oder geänderten Moment. [photos] ist die gewünschte Fotoreihenfolge:
@@ -84,11 +88,12 @@ class LoveRepository(private val context: Context) : LoveStore(
      * Schreibt eine verschlüsselte Abgleich-Datei für das gekoppelte Handy: Menschen, Beziehungen,
      * Momente mit Fotos und gelöschte Momente. Der Stream wird danach geschlossen.
      */
-    suspend fun exportSync(out: OutputStream, pairing: Pairing) {
+    suspend fun exportSync(out: OutputStream, pairing: Pairing) = SyncLock.mutex.withLock {
         val s = current()
         val deleted = decodeDeleted(dataStore.data.first()[StoreKeys.deleted])
         withContext(Dispatchers.IO) {
-            val zipFile = File(context.cacheDir, "sync-out.zip")
+            // Eigener Name je Lauf: Ordner-Abgleich und Senden können gleichzeitig schreiben
+            val zipFile = File.createTempFile("sync-out-", ".zip", context.cacheDir)
             try {
                 ZipOutputStream(zipFile.outputStream().buffered()).use { zip ->
                     zip.putNextEntry(ZipEntry(SyncCodec.JSON))
@@ -129,21 +134,28 @@ class LoveRepository(private val context: Context) : LoveStore(
      * Übernimmt eine Abgleich-Datei vom gekoppelten Handy und führt sie mit den eigenen Daten
      * zusammen. Gehört die Datei zu keiner Kopplung mit diesem Handy oder ist sie beschädigt,
      * wird eine Exception geworfen und nichts verändert.
+     *
+     * Immer nur ein Abgleich gleichzeitig (geöffnete Datei und Ordner-Abgleich), jeder mit eigenem
+     * Zwischenordner. Sonst könnte einer die ausgepackten Fotos des anderen wegräumen.
      */
-    suspend fun importSync(input: InputStream, pairing: Pairing): MergeResult {
-        val dir = File(context.cacheDir, "sync-in")
-        try {
-            return mergeSync(input, pairing, dir)
-        } finally {
-            // Auch nach einem Fehler nichts im Zwischenspeicher liegen lassen
-            withContext(NonCancellable + Dispatchers.IO) { dir.deleteRecursively() }
+    suspend fun importSync(input: InputStream, pairing: Pairing): app.sinceus.data.sync.MergeResult =
+        SyncLock.mutex.withLock {
+            val dir = withContext(Dispatchers.IO) {
+                // Reste früherer Läufe (App mittendrin beendet) wegräumen; gerade läuft kein anderer
+                context.cacheDir.listFiles { f -> f.name.startsWith("sync-in") || f.name.startsWith("sync-out") }
+                    ?.forEach { it.deleteRecursively() }
+                File(context.cacheDir, "sync-in-${System.nanoTime()}").apply { mkdirs() }
+            }
+            try {
+                mergeSync(input, pairing, dir)
+            } finally {
+                // Auch nach einem Fehler nichts im Zwischenspeicher liegen lassen
+                withContext(NonCancellable + Dispatchers.IO) { dir.deleteRecursively() }
+            }
         }
-    }
 
-    private suspend fun mergeSync(input: InputStream, pairing: Pairing, dir: File): MergeResult {
+    private suspend fun mergeSync(input: InputStream, pairing: Pairing, dir: File): app.sinceus.data.sync.MergeResult {
         val remote = withContext(Dispatchers.IO) {
-            dir.deleteRecursively()
-            dir.mkdirs()
             val zipFile = File(dir, "sync.zip")
             zipFile.outputStream().buffered().use { SyncCrypto.decrypt(input.buffered(), it, pairing.key) }
             var json: String? = null
@@ -163,24 +175,25 @@ class LoveRepository(private val context: Context) : LoveStore(
                 }
             }
             zipFile.delete()
-            SyncCodec.decode(json ?: throw IOException("sync.json missing"))
+            SyncCodec.decode(json ?: throw IOException("sync.json missing")).let {
+                app.sinceus.data.sync.SyncData(it.people, it.relationships, it.moments, it.deleted, it.from)
+            }
         }
 
+        // Erster Durchgang: welche Momente kommen dazu? Deren Fotos in den App-Speicher holen
         val local = current()
-        val result = SyncMerge.merge(
+        val first = app.sinceus.data.sync.SyncMerge.merge(
             local.people,
             local.relationships,
             local.moments,
             decodeDeleted(dataStore.data.first()[StoreKeys.deleted]),
             remote,
+            System.currentTimeMillis(),
         )
-        // Fotos der übernommenen Momente in den App-Speicher holen, alte Fotos aufräumen
-        val takenIds = result.taken.map { it.id }.toSet()
-        val moments = withContext(Dispatchers.IO) {
+        val prepared = withContext(Dispatchers.IO) {
             val moved = mutableSetOf<String>()
-            val merged = result.moments.map { m ->
-                if (m.id !in takenIds) return@map m
-                m.mapPhotos { name ->
+            first.taken.associate { m ->
+                m.id to m.mapPhotos { name ->
                     val target = File(momentDir(), name)
                     // Dasselbe Foto in einem zweiten Moment: Es wurde schon verschoben
                     if (name in moved) return@mapPhotos target.absolutePath
@@ -190,16 +203,10 @@ class LoveRepository(private val context: Context) : LoveStore(
                     target.absolutePath
                 }
             }
-            val keep = merged.flatMap { it.photos }.toSet()
-            local.moments.flatMap { it.photos }.filter { it !in keep }.forEach { File(it).delete() }
-            dir.deleteRecursively()
-            merged
         }
-        dataStore.edit { prefs ->
-            prefs.writeModel(result.people, result.relationships, stamp = false)
-            prefs[StoreKeys.moments] = MomentCodec.encode(moments)
-            prefs[StoreKeys.deleted] = encodeDeleted(result.deleted)
-        }
+        // Zweiter Durchgang mit dem Stand von jetzt, dann nicht mehr gebrauchte Fotos löschen
+        val (result, unused) = commitSync(remote, prepared)
+        withContext(Dispatchers.IO) { unused.forEach { File(it).delete() } }
         PairingStore.save(context, pairing.copy(lastSync = System.currentTimeMillis()))
         return result
     }

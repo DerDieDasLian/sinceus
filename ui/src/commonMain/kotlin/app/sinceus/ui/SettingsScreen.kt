@@ -273,7 +273,9 @@ import app.sinceus.ui.res.remind_day
 import app.sinceus.ui.res.remind_off
 import app.sinceus.ui.res.remind_week
 import app.sinceus.ui.res.remove_person
+import app.sinceus.ui.res.remove_person_blocked
 import app.sinceus.ui.res.remove_person_confirm
+import app.sinceus.ui.res.remove_person_ends
 import app.sinceus.ui.res.report_bug
 import app.sinceus.ui.res.report_bug_summary
 import app.sinceus.ui.res.report_bug_text
@@ -1103,7 +1105,14 @@ fun SettingsScreen(
             PersonDialog(
                 person = settings.person(id) ?: fresh,
                 isNew = settings.person(id) == null,
-                canDelete = settings.people.size > 2 && settings.person(id) != null,
+                canDelete = settings.canRemovePerson(id),
+                // Welche Beziehungen mit enden, oder warum Entfernen gerade nicht geht
+                deleteNote = when {
+                    settings.people.size <= 2 || settings.person(id) == null -> null
+                    !settings.canRemovePerson(id) -> stringResource(Res.string.remove_person_blocked)
+                    else -> settings.endingWithout(id).takeIf { it.isNotEmpty() }
+                        ?.let { ends -> stringResource(Res.string.remove_person_ends, ends.joinToString(", ") { settings.titleOf(it) }) }
+                },
                 // Ausblenden lohnt sich erst, wenn das Poly-Bild voll wird (Issue #180)
                 pictureOption = settings.people.size > 2,
                 onDismiss = { dialog = null },
@@ -1688,6 +1697,7 @@ internal fun PersonDialog(
     person: Person,
     isNew: Boolean,
     canDelete: Boolean,
+    deleteNote: String? = null,
     pictureOption: Boolean = false,
     onDismiss: () -> Unit,
     onDelete: () -> Unit,
@@ -1745,6 +1755,14 @@ internal fun PersonDialog(
                         trailingContent = { Switch(checked = inPicture, onCheckedChange = null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         modifier = Modifier.toggleable(inPicture, role = Role.Switch) { inPicture = it },
+                    )
+                }
+                if (deleteNote != null) {
+                    Text(
+                        deleteNote,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
                     )
                 }
                 if (canDelete) {

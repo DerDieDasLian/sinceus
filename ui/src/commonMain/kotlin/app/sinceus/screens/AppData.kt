@@ -194,6 +194,8 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
         deleteRelationshipData(id)
     }
 
+    override suspend fun endRelationship(id: String) = deleteRelationship(id)
+
     /** Löscht alle Daten und Fotos, danach startet die Einrichtung neu */
     suspend fun resetAll() {
         withContext(Dispatchers.IO) {
@@ -267,8 +269,9 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
         val json = withContext(Dispatchers.IO) { zip.read(SyncCodec.JSON, BackupReader.MAX_JSON_BYTES.toLong()) }
             ?: throw IllegalArgumentException("sync.json missing")
         val remote = SyncCodec.decode(json.decodeToString())
+        // Erster Durchgang: welche Momente kommen dazu? Deren Fotos in den App-Speicher holen
         val local = current()
-        val result = SyncMerge.merge(
+        val first = SyncMerge.merge(
             local.people,
             local.relationships,
             local.moments,
@@ -276,13 +279,10 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
             remote,
             nowMillis(),
         )
-        // Fotos der übernommenen Momente in den App-Speicher holen, alte Fotos aufräumen
-        val takenIds = result.taken.map { it.id }.toSet()
-        val moments = withContext(Dispatchers.IO) {
+        val prepared = withContext(Dispatchers.IO) {
             val done = mutableMapOf<String, String?>()
-            val merged = result.moments.map { m ->
-                if (m.id !in takenIds) return@map m
-                m.mapPhotos { name ->
+            first.taken.associate { m ->
+                m.id to m.mapPhotos { name ->
                     done.getOrPut(name) {
                         val target = folder(BackupReader.MOMENTS) / name
                         val bytes = runCatching { zip.read("${BackupReader.MOMENTS}/$name", BackupReader.MAX_PHOTO_BYTES) }.getOrNull()
@@ -298,15 +298,10 @@ class AppData(dir: String, versionCode: Int) : LoveStore(
                     }
                 }
             }
-            val keep = merged.flatMap { it.photos }.toSet()
-            local.moments.flatMap { it.photos }.filter { it !in keep }.forEach(::delete)
-            merged
         }
-        dataStore.edit { prefs ->
-            prefs.writeModel(result.people, result.relationships, stamp = false)
-            prefs[StoreKeys.moments] = MomentCodec.encode(moments)
-            prefs[StoreKeys.deleted] = encodeDeleted(result.deleted)
-        }
+        // Zweiter Durchgang mit dem Stand von jetzt: Was während des Abgleichs gespeichert wurde, bleibt
+        val (result, unused) = commitSync(remote, prepared)
+        withContext(Dispatchers.IO) { unused.forEach(::delete) }
         return result
     }
 
