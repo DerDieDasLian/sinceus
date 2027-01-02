@@ -96,12 +96,12 @@ class PolyculeLayoutTest {
             Relationship("bd", listOf(b.id, d.id), startDate = LocalDate.now())
         )
 
-        PolyculeLayout.minimizeCrossings(persons, relationships)
+        val sorted = PolyculeLayout.minimizeCrossings(persons, relationships)
 
         assertEquals(
             0,
             PolyculeLayout.countCrossings(
-                persons,
+                sorted,
                 listOf(a to c, b to d)
             )
         )
@@ -134,12 +134,9 @@ class PolyculeLayoutTest {
             Relationship("ab", listOf(a.id, b.id), LocalDate.now()),
             Relationship("cd", listOf(c.id, d.id), LocalDate.now())
         )
+        val sorted = PolyculeLayout.minimizeCrossings(persons, relationships)
 
-        val original = persons.toList()
-
-        PolyculeLayout.minimizeCrossings(persons, relationships)
-
-        assertEquals(original, persons)
+        assertEquals(persons, sorted)
     }
 
 
@@ -161,7 +158,7 @@ class PolyculeLayoutTest {
         val toni = Person("Toni", "Toni")
 
         // Initial circular ordering from the screenshot.
-        val persons = mutableListOf(
+        var persons = listOf(
             alex, sam, robin, noa, jo, eli, charlie, mika, luca, sasha, kim, jules, ari, toni
         )
 
@@ -220,7 +217,7 @@ class PolyculeLayoutTest {
         val initialCrossings = PolyculeLayout.countCrossings(persons.asIterable().map{it.id}, edges)
         assertEquals(1, initialCrossings)
 
-        PolyculeLayout.minimizeCrossings(persons, relationships)
+        persons = PolyculeLayout.minimizeCrossings(persons, relationships)
 
         val finalCrossings = PolyculeLayout.countCrossings(persons.asIterable().map{it.id}, edges)
 
@@ -243,10 +240,10 @@ class PolyculeLayoutTest {
         val l = Person("l", "l")
         val j = Person("j", "j")
         val k = Person("k", "k")
-        val p = Person("p", "p")
+        val p = Person("p", "p", "", null, 0, false)
 
         // Initial circular ordering from the screenshot.
-        val persons = mutableListOf(
+        var persons = listOf(
             r, c, t, l, j, k, p
         )
 
@@ -268,7 +265,7 @@ class PolyculeLayoutTest {
         val initialCrossings = PolyculeLayout.score(persons, edges)
         assertEquals(1, initialCrossings)
 
-        PolyculeLayout.minimizeCrossings(persons, relationships)
+        persons = PolyculeLayout.minimizeCrossings(persons, relationships)
 
         val finalCrossings = PolyculeLayout.score(persons, edges)
 

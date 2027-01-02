@@ -3,13 +3,15 @@ package app.sinceus.data
 object PolyculeLayout {
 
     fun minimizeCrossings(
-        persons: MutableList<Person>,
+        persons: List<Person>,
         relationships: List<Relationship>
-    ) {
-        if (persons.size < 3) return
+    ): List<Person> {
+        if (persons.size < 3) return persons
+
+        val visiblePersons = persons.filter{it.inPicture}.map{it.id}.toSet()
 
         val edges = relationships
-            .flatMap { it.members.combinations2() }
+            .flatMap { rel -> rel.members.filter(visiblePersons::contains).combinations2() }
             .distinct()
 
         val starts = listOf(
@@ -74,8 +76,7 @@ object PolyculeLayout {
             if (bestScore == 0) break
         }
 
-        persons.clear()
-        persons.addAll(bestOrder)
+        return bestOrder
     }
 
     fun score(
